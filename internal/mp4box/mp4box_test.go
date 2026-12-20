@@ -95,9 +95,6 @@ func TestLocate(t *testing.T) {
 	})
 
 	t.Run("not found anywhere", func(t *testing.T) {
-		if _, err := extractEmbedded(runtime.GOOS, runtime.GOARCH); err == nil {
-			t.Skip("embedded MP4Box available in this build")
-		}
 		t.Setenv("ADOBECONNECTDL_MP4BOX", "")
 		t.Setenv("PATH", t.TempDir())
 
@@ -118,9 +115,6 @@ func TestNew(t *testing.T) {
 }
 
 func TestNewNotFound(t *testing.T) {
-	if _, err := extractEmbedded(runtime.GOOS, runtime.GOARCH); err == nil {
-		t.Skip("embedded MP4Box available in this build")
-	}
 	t.Setenv("ADOBECONNECTDL_MP4BOX", "")
 	t.Setenv("PATH", t.TempDir())
 
