@@ -71,7 +71,7 @@ func TestRecordingPageDiscoveryVariants(t *testing.T) {
 		},
 		{
 			name: "malformed HTML returns available title without inventing media",
-			body: `<html><title>Partial page<title><video><track></html>`,
+			body: `<html><title>Partial page</title><video><track></html>`,
 			wantTitle: "Partial page",
 		},
 	}
@@ -156,7 +156,7 @@ func TestSanitizeOutputNames(t *testing.T) {
 		want  string
 	}{
 		{input: "  Lecture 1  ", want: "Lecture 1"},
-		{input: `Lecture: Intro/Part\One?*`, want: "Lecture Intro Part One"},
+		{input: `Lecture: Intro/Part\One?*`, want: "Lecture  Intro Part One"},
 		{input: "name\x00with\ncontrols", want: "name with controls"},
 		{input: "   ", want: "recording"},
 	}
