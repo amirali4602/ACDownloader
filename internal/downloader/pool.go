@@ -77,6 +77,7 @@ type DownloadPool struct {
 	started    atomic.Bool
 	stopped    atomic.Bool
 	mu         sync.Mutex
+	stopDone   chan struct{}
 	logger     Logger
 
 	// Stats
@@ -112,6 +113,7 @@ func NewDownloadPool(client HTTPClient, config PoolConfig) *DownloadPool {
 		client:     client,
 		numWorkers: config.NumWorkers,
 		jobs:       make(chan DownloadJob, config.QueueSize),
+		stopDone:   make(chan struct{}),
 		logger:     config.Logger,
 	}
 }
@@ -138,13 +140,16 @@ func (p *DownloadPool) Start() {
 func (p *DownloadPool) Stop() {
 	p.mu.Lock()
 	if p.stopped.Load() {
+		done := p.stopDone
 		p.mu.Unlock()
+		<-done
 		return
 	}
 	p.stopped.Store(true)
 	close(p.jobs)
 	p.mu.Unlock()
 	p.wg.Wait()
+	close(p.stopDone)
 	if p.logger != nil {
 		p.logger.Info("download pool stopped", "completed", p.completed.Load(), "failed", p.failed.Load())
 	}
