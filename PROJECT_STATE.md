@@ -10,7 +10,7 @@
 - Default branch: `main`
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
-- Latest merged work: PR #11; working tree should start from `main` at `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`.
+- Latest product merge: PR #11 merged as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; subsequent commits on `main` only synchronize project documentation.
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
 - Sprint 1 Issue #6: complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 closed.
@@ -164,4 +164,4 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 
 ## Current next action
 
-Sprint 1 downloader-core hardening issues #5, #6 and #7 are complete. PR #11 merged into `main` as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; Issue #7 is closed. Next, refresh the roadmap and inspect the next Sprint 2 issue(s) for recording inspection and asset inventory before starting implementation. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
+Sprint 1 downloader-core hardening issues #5, #6 and #7 are complete. PR #11 merged into `main` as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; Issue #7 is closed. No GitHub issues are currently open. Next, define and create the first Sprint 2 issue for recording inspection and asset inventory, with concrete fixtures and acceptance criteria, before implementation. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
