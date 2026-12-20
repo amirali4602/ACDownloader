@@ -175,10 +175,10 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 			defer close(zipDownloadDone)
 			logInfo(logger, "downloading recording data", "url", redactURL(zipURL))
 			if err := d.downloadFile(ctx, zipURL, tempZipPath, downloadOptions{
-				Cookies: initialCookies,
-				Referer: rawURL,
-				Kind:    fileKindZip,
-				Overwrite: opts.Overwrite,
+				Cookies:    initialCookies,
+				Referer:    rawURL,
+				Kind:       fileKindZip,
+				Overwrite:  opts.Overwrite,
 			}, logger); err != nil {
 				zipDownloadErr = err
 			}
@@ -652,7 +652,7 @@ func (d *Downloader) downloadFile(
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return ctxErr
 		}
-		return fmt.Errorf("%w: request failed: %v", ErrTransient, err)
+		return fmt.Errorf("%w: request failed: %w", ErrTransient, err)
 	}
 	defer resp.Body.Close()
 
@@ -667,7 +667,8 @@ func (d *Downloader) downloadFile(
 		if resp.StatusCode == http.StatusForbidden {
 			return fmt.Errorf("returned 403 (token may be expired or already used): %w", statusErr)
 		}
-		if resp.StatusCode == http.StatusRequestTimeout || resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+		if resp.StatusCode == http.StatusRequestTimeout ||
+			resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
 			return fmt.Errorf("%w: %w", ErrTransient, statusErr)
 		}
 		return statusErr
@@ -732,7 +733,7 @@ func (d *Downloader) downloadFile(
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return ctxErr
 		}
-		return fmt.Errorf("%w: transfer body: %v", ErrTransient, err)
+		return fmt.Errorf("%w: transfer body: %w", ErrTransient, err)
 	}
 	totalWritten := int64(n) + written
 	if opts.Kind == fileKindVideo && totalWritten < 1024 {
