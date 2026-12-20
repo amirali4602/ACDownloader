@@ -26,7 +26,7 @@ const (
 var ErrUnsupportedXMLKind = errors.New("unsupported Adobe Connect XML evidence kind")
 
 var secretQueryValue = regexp.MustCompile(
-	`(?i)([?&](?:session|token|auth|signature|sig|cookie|key|password|credential)=)[^&\\s"'<>]+`,
+	`(?i)([?&](?:session|token|auth|signature|sig|cookie|key|password|credential)=)[^&\s"'<>]+`,
 )
 
 type XMLEvidenceKind string
