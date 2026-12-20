@@ -175,10 +175,10 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 			defer close(zipDownloadDone)
 			logInfo(logger, "downloading recording data", "url", redactURL(zipURL))
 			if err := d.downloadFile(ctx, zipURL, tempZipPath, downloadOptions{
-				Cookies:    initialCookies,
-				Referer:    rawURL,
-				Kind:       fileKindZip,
-				Overwrite:  opts.Overwrite,
+				Cookies:   initialCookies,
+				Referer:   rawURL,
+				Kind:      fileKindZip,
+				Overwrite: opts.Overwrite,
 			}, logger); err != nil {
 				zipDownloadErr = err
 			}
@@ -725,7 +725,12 @@ func (d *Downloader) downloadFile(
 
 	var reader io.Reader = resp.Body
 	if opts.OnProgress != nil && resp.ContentLength > 0 {
-		reader = &progressReader{reader: resp.Body, total: resp.ContentLength, downloaded: int64(n), onProgress: opts.OnProgress}
+		reader = &progressReader{
+			reader:     resp.Body,
+			total:      resp.ContentLength,
+			downloaded: int64(n),
+			onProgress: opts.OnProgress,
+		}
 		opts.OnProgress(int64(n), resp.ContentLength)
 	}
 	written, err := io.Copy(tmp, reader)
