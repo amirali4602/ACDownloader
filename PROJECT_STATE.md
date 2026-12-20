@@ -10,7 +10,7 @@
 - Default branch: `main`
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
-- Latest product merge: PR #11 merged as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; subsequent commits on `main` only synchronize project documentation.
+- Latest product merge: PR #11 merged as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`. Latest `main` baseline for Sprint 2: `1b2a0053c8bef20270daeb136aaa5b8f794aa207`.
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
 - Sprint 1 Issue #6: complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 closed.
@@ -26,6 +26,15 @@ Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
 
 The validated PR head was `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b`; PR #11 is now merged. Final PR-head checks passed.
 
+
+## Sprint 2 — Recording inspection (in progress)
+
+- First task: [Issue #12 — Add a read-only recording asset inventory and manifest](https://github.com/amirali4602/ACDownloader/issues/12).
+- Working branch: `feat/sprint-02-recording-inventory`.
+- Current branch head: `5cb8e4f85a06b882c68416e8c981bb318b0c3b8a` (manifest model and initial tests committed).
+- Implemented in this branch: `internal/recording/manifest.go` and `manifest_test.go`. The scanner is read-only, deterministic, uses relative slash-normalized paths, conservatively classifies known file types, retains unknown regular files, skips symlinks/non-regular entries and never reads metadata contents.
+- Validation status: not yet run. The available local Go toolchain is 1.23.2 while the repository requires Go 1.25.0; use GitHub Actions for authoritative Go 1.25 validation. Do not mark Issue #12 accepted until CI passes and review is complete.
+- Next: format/review implementation, complete docs and fixtures, run CI on a draft PR, fix any failures, then request user review. Do not merge without explicit approval.
 
 ## Objective
 
@@ -116,7 +125,7 @@ CI now includes Linux full quality gates plus a Windows runtime downloader job. 
 
 0. Research, licensing, architecture and repository baseline — complete; PR #8 merged.
 1. Harden and modularize the existing acquisition/downloader core.
-2. Recording inspection and asset inventory.
+2. Recording inspection and asset inventory — in progress (Issue #12).
 3. Media processing and reconstruction pipeline.
 4. MP4/MKV export and validation.
 5. Persistent batch/job management, retries and resume.
@@ -164,4 +173,4 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 
 ## Current next action
 
-Sprint 1 downloader-core hardening issues #5, #6 and #7 are complete. PR #11 merged into `main` as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; Issue #7 is closed. No GitHub issues are currently open. Next, define and create the first Sprint 2 issue for recording inspection and asset inventory, with concrete fixtures and acceptance criteria, before implementation. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
+Sprint 1 issues #5, #6 and #7 are complete and merged. Sprint 2 is active: Issue #12 is being implemented on `feat/sprint-02-recording-inventory`. Review the branch and its CI before opening the PR for review. Do not merge without explicit user approval. See [Sprint 2 report](docs/sprint-reports/sprint-02.md).
