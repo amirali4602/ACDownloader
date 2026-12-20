@@ -155,6 +155,55 @@ func TestParseXMLEvidenceFileShareFixture(t *testing.T) {
 	}
 }
 
+func TestParseXMLEvidenceResourcePodUsesSyntheticDownloaderFixtureShape(t *testing.T) {
+	xmlData := []byte(`<root>
+<Message><Array><Object>
+  <code><![CDATA[change]]></code>
+  <newValue>
+    <downloadUrl><![CDATA[/system/download?download-url=/_a7/upload/source/&name=Topic.pdf&session=private-secret]]></downloadUrl>
+    <encodedName><![CDATA[Topic.pdf]]></encodedName>
+    <name><![CDATA[Topic.pdf]]></name>
+    <playbackFileName><![CDATA[/system/download?download-url=/_a7/p123/output/&name=Topic.pdf]]></playbackFileName>
+    <resourceType><![CDATA[file]]></resourceType>
+    <size><![CDATA[675335]]></size>
+  </newValue>
+</Object></Array></Message>
+<Message><Array><Object>
+  <newValue>
+    <name><![CDATA[Library]]></name>
+    <resourceType><![CDATA[link]]></resourceType>
+    <url><![CDATA[https://example.test/library?token=private-secret]]></url>
+  </newValue>
+</Object></Array></Message>
+</root>`)
+	evidence, err := ParseXMLEvidence("ftresource7.xml", xmlData)
+	if err != nil {
+		t.Fatalf("ParseXMLEvidence() error = %v", err)
+	}
+	if evidence.Kind != XMLEvidenceResource || len(evidence.Records) != 2 {
+		t.Fatalf("unexpected resource evidence: %+v", evidence)
+	}
+	file := evidence.Records[0].Resources
+	if len(file) != 1 || file[0].Name != "Topic.pdf" ||
+		file[0].Type != "file" || file[0].SizeRaw != "675335" ||
+		file[0].EncodedName != "Topic.pdf" {
+		t.Fatalf("file resource = %+v", file)
+	}
+	link := evidence.Records[1].Resources
+	if len(link) != 1 || link[0].Name != "Library" || link[0].Type != "link" {
+		t.Fatalf("link resource = %+v", link)
+	}
+	encoded, err := json.Marshal(evidence)
+	if err != nil {
+		t.Fatalf("marshal evidence: %v", err)
+	}
+	if strings.Contains(string(encoded), "private-secret") ||
+		strings.Contains(string(encoded), "example.test") ||
+		strings.Contains(string(encoded), "download-url") {
+		t.Fatal("resource URLs or credentials leaked into normalized evidence")
+	}
+}
+
 func TestParseXMLEvidenceIsDeterministicAndReportsUnknownNamesOnly(t *testing.T) {
 	xmlData := []byte(`<root><Message time="7" type="data" privateAttribute="do-not-copy">
 <Method>playEvent</Method><Object><String>ok</String><UnknownField>secret-value</UnknownField></Object>
