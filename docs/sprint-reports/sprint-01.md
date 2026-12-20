@@ -32,10 +32,10 @@
 - Linked the supported-recording document from README and testing strategy.
 - Existing fixtures remain anonymized and tests require no Adobe Connect credentials.
 
-### Validation evidence — latest PR head `b09bacd`
+### Validation evidence — latest PR head `e75c194`
 
-- [Test / quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50648668470)
-- [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50648668469)
+- [Test / quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50648854567)
+- [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50648854573)
 - The test workflow passed module tidy, dependency graph, license report, `go test -race`, `go vet` and `go build`.
 - Coverage: `cmd` 25.7%, `internal/downloader` 85.4%, `internal/mp4box` 92.2%, `internal/version` 100.0%.
 - Verified on Ubuntu 26.04 / Go 1.25.0 only; Windows/macOS remain unverified.
