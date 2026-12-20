@@ -3,7 +3,6 @@ module github.com/keanucz/AdobeConnectDL
 go 1.25.0
 
 require (
-	github.com/bodgit/sevenzip v1.6.1
 	github.com/charmbracelet/log v0.4.2
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/net v0.55.0
