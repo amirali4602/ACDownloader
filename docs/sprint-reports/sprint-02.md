@@ -108,6 +108,17 @@ Validated implementation revision: `dac6e69c40efd7c2635a58bf768ec5131c19cabf`.
 
 Branch: `feat/sprint-02-ffprobe-inspection`, based on merge commit `5383324b7f6db30db47b6ea6336d1348cd4b58e1`.
 
-Implement a read-only adapter for inspecting an already-downloaded local media file using an installed FFprobe executable. Output a versioned deterministic report containing allowlisted container and stream facts with explicit units. Use safe argument passing, bounded execution/output, context cancellation, and typed errors that do not leak raw tool output or sensitive metadata. Tests must use a fake executable and cover successful multi-stream JSON, optional fields, malformed JSON, non-zero exit, missing executable, cancellation/timeouts and output limits.
+### Implementation added (repository CI pending)
+
+- Added `internal/recording/media_inspection.go`: `InspectMedia`, schema version 1, typed format/stream models, allowlisted FFprobe JSON fields, explicit units, stable stream ordering, local regular-file/symlink checks and URL rejection.
+- FFprobe runs with argument arrays (no shell), `-show_entries` allowlisting, `context.WithTimeout`, 30-second default / 5-minute hard timeout, 8 MiB default stdout limit / 64 MiB hard cap, and discarded stderr. Raw tags, filenames and process diagnostics are not retained.
+- Added `internal/recording/media_inspection_test.go` using the Go test executable as a cross-platform fake FFprobe child. It covers multi-stream audio/video, optional fields, deterministic JSON, malformed/trailing/empty JSON, process failure and stderr secrecy, missing executable, timeout/cancellation, output bounds, URL/directory/empty input and symlink rejection.
+- Local isolated harness (Go 1.23.2): `go test -race -cover ./...` passed at 85.7% statement coverage. A generated two-stream MP4 also passed an additional smoke test against the installed FFprobe binary. This is not a full repository test run; GitHub Actions validation is pending.
+
+### Remaining acceptance work
+
+- Review the adapter and ensure the latest branch content is gofmt-clean.
+- Open/update the PR and run the repository's Go 1.25 quality gates, Windows runtime tests, vet/build and lint.
+- Fix any CI findings and update the validation evidence before requesting review.
 
 Do not correlate XML and media timelines, reconstruct, remux, transcode, download, extract archives, probe remote URLs, add CLI/UI or persist jobs in this issue. Those are later tasks.
