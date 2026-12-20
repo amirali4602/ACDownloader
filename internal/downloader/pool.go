@@ -155,7 +155,7 @@ func (p *DownloadPool) Stop() {
 func (p *DownloadPool) Submit(job DownloadJob) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.stopped.Load() {
+	if p.stopped.Load() || !p.started.Load() {
 		return false
 	}
 	select {
