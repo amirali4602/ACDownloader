@@ -156,7 +156,6 @@ func parseVideoElement(body []byte) (videoSrc, vttPath string) {
 	}
 }
 
-
 // redactURL removes credentials and signed query values before a URL is written
 // to logs. Non-sensitive query parameters are retained to aid diagnostics.
 func redactURL(raw string) string {
