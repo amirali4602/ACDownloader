@@ -18,7 +18,8 @@ You are my senior Go/software architect, media-processing engineer and technical
 - PR #10 is merged. Current active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
 - On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) both passed. The test job passed module checks, license report, race tests, vet and build.
 - Issue #6 is merged and closed. Issue #7 is the active task; refresh live branch and CI state before acting.
-- Issue #7 implementation and acceptance work are complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) is still unmerged and awaiting review and explicit user approval.
+- Issue #7 implementation and acceptance work are complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) is unmerged and awaiting review and explicit user approval.
+- Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
 - Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
 
 ## Product objective
@@ -71,7 +72,7 @@ PR #11 implements:
 
 The transfer layer does not implement automatic retry scheduling or byte-range resume. Those remain higher-level/future work; `Retry-After` is retained as metadata for that layer.
 
-The latest verified code revision before the final documentation sync passed Linux test/quality gates and Windows downloader runtime tests. The final docs commit must be followed by a fresh CI check; use live GitHub state rather than relying on this snapshot.
+Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test / Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50673832984), including Linux race tests, module/license checks, Windows cross-compilation, vet/build and the Windows downloader runtime job; [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50673833014). Coverage: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%. The final documentation-only commits should be followed by a fresh check; always refresh live GitHub state.
 
 **Next steps:** refresh final PR head and CI, inspect the final diff, request review, and wait for explicit user merge approval. Never merge PR #11 without approval.
 
