@@ -54,4 +54,47 @@ Validated implementation revision: `c6d336a3883368286f42c1e6d10eb9bc819054cb`. M
 
 Start by inspecting the anonymized XML fixtures already in the repository and recording the observed formats. Then implement typed, versioned and deterministic parsing for fixture-supported fields, with source-file provenance and explicit timestamp units. Do not infer schemas or timestamp semantics from filenames. Keep parsing read-only/local and separate from FFprobe, cross-file timeline correlation heuristics, reconstruction, CLI, persistence and GUI.
 
+## Issue #14 — structured XML evidence parsing (in progress)
+
+### Fixture inspection
+
+Inspected the complete XML fixture set at `internal/downloader/testdata`. The six XML files are:
+
+- `lecture1/indexstream.xml`
+- `lecture1/transcriptstream.xml`
+- `lecture1/fttitle2.xml`
+- `lecture1/ftfileshare10.xml`
+- `lecture2/fttitle0.xml`
+- `lecture5/transcriptstream.xml`
+
+Observed data shapes:
+- Index stream: header values, an `onMetaData` record with attendee Objects (anonymous/full/custom names and optional product IDs), and a `playEvent` record with String/Number values.
+- Transcript stream: `CYCLEFORMAT/MSG` stage records, optional `SND` speaker in lecture5, and chat Objects with `iconType`, `label`, `name`, and child `time` in lecture1.
+- Title pods: `Object/newValue` CDATA containing rich-text markup. It is retained as opaque text rather than interpreted as HTML.
+- File-share pod: message time/type and Object fields `filePath`, `fileName`, `fileSize`, and `userName`.
+- No `ftresource*.xml` file exists in the checked-in anonymized fixtures. Although the inherited downloader has separate resource-pod extraction logic and synthetic tests, this new normalized parser does not claim a fixture-validated resource schema.
+
+### Implementation added (CI pending)
+
+- `internal/recording/xml_evidence.go`: typed schema-versioned evidence models and `ParseXMLEvidence`.
+- Supports only the four fixture-observed filename families: indexstream, transcriptstream, fttitle and ftfileshare.
+- Stores the relative source path, header metadata, source-order message ordinal, message type/method and observed typed payloads.
+- Timestamp strings are preserved raw with unit `unspecified`; no millisecond conversion or cross-file timeline inference is performed.
+- Unknown element/attribute names are reported deterministically without copying their values. Common credential-bearing query values in retained strings are redacted.
+- The parser is local and read-only, with input size, nesting-depth and node-count limits. It does not resolve URLs or use external entities.
+- `internal/recording/xml_evidence_test.go` covers all six real XML fixtures plus malformed/empty/wrong-root/unsupported inputs, missing optional values, duplicate records, raw timestamps, deterministic JSON, unknown-field exclusion, secret redaction, path traversal and size limits.
+
+### Current validation status
+
+- GitHub Actions has not yet been verified for the current parser revision.
+- Do not claim tests, race checks, vet, build or lint passed until the corresponding workflow runs complete successfully.
+- The local installed Go toolchain is 1.23.2, below the repository's Go 1.25.0 requirement; authoritative CI must use the configured Go 1.25.0 environment.
+
+### Next steps
+
+1. Refresh the branch head and inspect the Actions runs triggered by these commits.
+2. Fix any compile, test, race, vet, build or lint failures; add regression tests as needed.
+3. Review parser scope and secret-redaction behavior, then complete acceptance documentation.
+4. Open/update a focused PR for Issue #14 only after all checks pass; do not merge without explicit user approval.
+
 Later Sprint 2 work: FFprobe-based stream inspection, evidence-backed timeline correlation, and an inspection report. Reconstruction remains a later phase.
