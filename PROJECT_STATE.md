@@ -98,7 +98,7 @@ The upstream downloader currently prioritizes direct MP4/VTT extraction and down
 - **Issue #3 — MP4Box/GPAC:** embedded binary provenance, per-platform versions/checksums/build options and LGPL source/relinking obligations remain unresolved. `BINARIES.md` also lists aria2 as GPL v2; its actual presence/use/distribution scope needs inspection.
 - **Issue #4 — baseline tests/CI:** no local Go tests have been executed in this workflow. Test and lint workflows are configured for pull requests; a workflow-run lookup for the previously verified PR head returned zero runs. Do not claim CI passed.
 - Connector does not expose a repository-settings mutation, fork action, or milestone-creation action. No milestones have been created.
-- No local build/test has been run through the GitHub connector. Executable verification requires a local checkout or successful GitHub Actions run.
+- The local execution container reports Go 1.23.2 (below the go.mod requirement of 1.25.0); cloning the repository from this runtime failed at DNS resolution for github.com. Therefore go list -m all, go test, go vet and build have not been executed. Use a Go 1.25 local checkout or successful Actions run.
 
 ## GitHub tracking
 
