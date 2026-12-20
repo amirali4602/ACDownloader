@@ -15,4 +15,4 @@ See `DEPENDENCIES.md`. This notice file must be expanded with exact license text
 
 ## Distribution hold — inherited MP4Box/GPAC archives
 
-The repository still contains the four upstream 7z-compressed MP4Box archives described in `BINARIES.md`. Their exact build provenance and LGPL v2.1 compliance package are not verified. The GoReleaser configuration has been changed so release builds do not enable the `embed_mp4box` build tag. This is a precaution, not a declaration that the archives are cleared for redistribution. Do not ship them or manually enable the build tag until issue #3 is resolved. The original upstream MIT license remains in `LICENSE` and does not supersede GPAC's separate terms.
+The four upstream 7z-compressed MP4Box archives and their `embed_mp4box` implementation have been removed from the current source tree. No GPAC/MP4Box binary is included in configured release builds. Historical Git commits retain the inherited files, but they must not be reintroduced into release artifacts. MP4Box is external-only if needed. The original upstream MIT license remains in `LICENSE` and does not supersede GPAC's separate terms.
