@@ -763,7 +763,7 @@ func (d *Downloader) downloadFile(
 			return fmt.Errorf("inspect destination: %w", err)
 		}
 	}
-	if err := os.Rename(tmpPath, dest); err != nil {
+	if err := promoteFile(tmpPath, dest); err != nil {
 		return fmt.Errorf("promote completed download: %w", err)
 	}
 	logInfo(logger, "downloaded", "path", filepath.Base(dest), "bytes", totalWritten)
