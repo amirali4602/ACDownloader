@@ -1,6 +1,6 @@
 # Sprint 1 — Downloader core hardening and tests
 
-**Status:** Issue #5 merged and verified; Issue #6 implementation and CI acceptance complete. [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open and awaiting explicit merge approval.
+**Status:** Issues #5 and #6 complete and merged; Issue #7 implementation and acceptance work complete on PR #11, which remains unmerged pending review and explicit user approval.
 
 ## Sprint baseline
 
@@ -47,8 +47,50 @@
 - [x] Output collision and archive traversal tests pass.
 - [x] Current supported page patterns and limitations are documented.
 - [x] Go test/race/vet/build and lint pass on the PR head.
-- [ ] Issue #6 is closed only after the user-approved PR is merged.
+- [x] Issue #6 was closed after user-approved PR #10 merged.
 
-## Next
+## Issue #7 — Define acquisition interfaces and safe transfer lifecycle
 
-Review PR #10 and obtain explicit merge approval. After merge, proceed to Issue #7: acquisition boundaries, context cancellation, safe temporary-file transfer, error classification and preservation of existing outputs.
+**Status:** Implementation and acceptance work complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) remains unmerged. Issue #7 stays open until the user-approved PR is merged.
+
+### Implementation
+
+- `downloadFile` stages each response in a unique temporary file beside the destination.
+- The response is checked for non-success HTTP status, HTML error pages, invalid ZIP signatures, undersized video and incomplete bodies before publication.
+- The staged file is synced and closed before promotion. Temporary files are cleaned up after HTTP, read, write, validation and cancellation failures.
+- Existing outputs are preserved by default. Explicit overwrite is propagated through direct and pooled MP4, ZIP, VTT and document downloads.
+- Non-Windows no-overwrite publication uses atomic hard-link creation; explicit overwrite uses same-filesystem rename.
+- Windows promotion uses `MoveFileExW` with write-through semantics. The replace-existing flag is used only when overwrite was explicitly requested; the old output is not deleted before replacement.
+- Network request failures, interrupted bodies, HTTP 408, 429 and 5xx are classified as transient. HTTP 404 wraps `ErrNotFound`; other non-success 4xx responses remain permanent typed status errors. `HTTPStatusError` retains status code and raw `Retry-After`.
+- Pool submission is non-blocking and rejects jobs when the pool has not started, is stopped or its bounded queue is full. Convenience methods complete their result channels on rejection; batch submissions account for each rejected job. Concurrent shutdown calls wait for pool shutdown completion.
+- Active HTTP requests use context cancellation; queued jobs are checked when workers begin them.
+
+### Regression coverage
+
+- Local HTTP-server tests cover successful promotion, existing-output preservation, explicit overwrite, truncated responses, temporary-file cleanup, cancellation, HTTP status classification and `Retry-After`.
+- Pool tests cover pre-start and stopped submission rejection, full-queue rejection, completed result channels, concurrent Submit/Stop, and MP4/ZIP/VTT/document overwrite propagation and batch results.
+- Windows runtime tests execute the downloader package, including preservation and explicit replacement of existing files.
+
+### CI evidence
+
+Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
+
+- [Test / Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50673832984) — passed, including module tidy, license report, `go test -race`, Windows cross-compilation, vet and build.
+- The same workflow's Windows downloader job passed on `windows-latest`, including explicit overwrite and preservation tests.
+- [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50673833014) — passed on the same code revision.
+- Coverage on the Linux test job: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%.
+
+Automatic retry scheduling and byte-range resume are not implemented by this issue. The transfer layer classifies failures and retains Retry-After metadata for future higher-level orchestration.
+
+### Acceptance checklist
+
+- [x] Transfer code is testable with local HTTP servers.
+- [x] Cancellation and temporary-file cleanup are tested.
+- [x] Incomplete or invalid responses are not published as completed downloads.
+- [x] Existing valid output is preserved unless explicit overwrite is requested.
+- [x] Pool full/stopped/not-started submissions do not leave callers blocked on result channels.
+- [x] HTTP status classification and Retry-After metadata are tested.
+- [x] Windows replacement behavior is implemented and exercised by Windows runtime CI.
+- [x] Linux race/quality gates, Windows cross-compilation, vet, build and lint are validated on the final PR head before review.
+
+Issue #6 PR #10 was merged with explicit user approval as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 is closed.

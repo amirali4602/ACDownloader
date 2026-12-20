@@ -2,7 +2,6 @@ package downloader
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -47,11 +46,12 @@ type DownloadJob struct {
 	RecordingID string // Which recording this belongs to
 
 	// Download parameters (for download jobs)
-	URL      string
-	DestPath string
-	Cookies  []*http.Cookie
-	Referer  string
-	Kind     fileKind
+	URL       string
+	DestPath  string
+	Overwrite bool
+	Cookies   []*http.Cookie
+	Referer   string
+	Kind      fileKind
 
 	// Extraction parameters (for extract jobs)
 	SourcePath string // ZIP file to extract
@@ -75,6 +75,8 @@ type DownloadPool struct {
 	wg         sync.WaitGroup
 	started    atomic.Bool
 	stopped    atomic.Bool
+	mu         sync.Mutex
+	stopDone   chan struct{}
 	logger     Logger
 
 	// Stats
@@ -110,21 +112,24 @@ func NewDownloadPool(client HTTPClient, config PoolConfig) *DownloadPool {
 		client:     client,
 		numWorkers: config.NumWorkers,
 		jobs:       make(chan DownloadJob, config.QueueSize),
+		stopDone:   make(chan struct{}),
 		logger:     config.Logger,
 	}
 }
 
 // Start launches the worker goroutines. Must be called before submitting jobs.
 func (p *DownloadPool) Start() {
-	if p.started.Swap(true) {
-		return // Already started
+	p.mu.Lock()
+	if p.started.Load() || p.stopped.Load() {
+		p.mu.Unlock()
+		return
 	}
-
+	p.started.Store(true)
 	for i := range make([]struct{}, p.numWorkers) {
 		p.wg.Add(1)
 		go p.worker(i)
 	}
-
+	p.mu.Unlock()
 	if p.logger != nil {
 		p.logger.Info("download pool started", "workers", p.numWorkers)
 	}
@@ -132,37 +137,52 @@ func (p *DownloadPool) Start() {
 
 // Stop gracefully shuts down the pool, waiting for all pending jobs to complete.
 func (p *DownloadPool) Stop() {
-	if p.stopped.Swap(true) {
-		return // Already stopped
+	p.mu.Lock()
+	if p.stopped.Load() {
+		done := p.stopDone
+		p.mu.Unlock()
+		<-done
+		return
 	}
-
+	p.stopped.Store(true)
 	close(p.jobs)
+	p.mu.Unlock()
 	p.wg.Wait()
-
+	close(p.stopDone)
 	if p.logger != nil {
 		p.logger.Info("download pool stopped", "completed", p.completed.Load(), "failed", p.failed.Load())
 	}
 }
 
-// Submit adds a download job to the queue. Non-blocking if queue has space.
-// Returns false if the pool is stopped or queue is full.
+// Submit adds a download job when the pool is running and the queue has space.
+// It never blocks. A false result means the caller must handle the rejected job.
 func (p *DownloadPool) Submit(job DownloadJob) bool {
-	if p.stopped.Load() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.stopped.Load() || !p.started.Load() {
 		return false
 	}
-
 	select {
 	case p.jobs <- job:
 		return true
 	default:
-		// Queue is full - this shouldn't happen with proper sizing
-		if p.logger != nil {
-			p.logger.Warn("download pool queue full, blocking", "job", job.Name)
-		}
-		// Block and wait for space
-		p.jobs <- job
-		return true
+		return false
 	}
+}
+
+// reject completes a job that could not be queued and accounts for its failure.
+func (p *DownloadPool) reject(job DownloadJob, err error) {
+	p.failed.Add(1)
+	if job.OnComplete != nil {
+		job.OnComplete(err)
+	}
+}
+
+func submissionError(job DownloadJob) error {
+	if job.Ctx != nil && job.Ctx.Err() != nil {
+		return job.Ctx.Err()
+	}
+	return ErrPoolUnavailable
 }
 
 // SubmitAndWait submits a job and waits for it to complete, returning any error.
@@ -178,7 +198,7 @@ func (p *DownloadPool) SubmitAndWait(job DownloadJob) error {
 	}
 
 	if !p.Submit(job) {
-		return errors.New("failed to submit job: pool stopped")
+		p.reject(job, submissionError(job))
 	}
 
 	return <-done
@@ -243,6 +263,7 @@ func (p *DownloadPool) processJob(job DownloadJob) {
 			Cookies:    job.Cookies,
 			Referer:    job.Referer,
 			Kind:       job.Kind,
+			Overwrite:  job.Overwrite,
 			OnProgress: job.OnProgress,
 		}, p.logger)
 	}
@@ -297,11 +318,14 @@ func (p *DownloadPool) SubmitMP4(
 	referer string,
 	cookies []*http.Cookie,
 	onProgress ProgressCallback,
+	overwrite ...bool,
 ) <-chan DownloadResult {
 	result := make(chan DownloadResult, 1)
 
+	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	job := DownloadJob{
 		Type:       JobTypeMP4,
+		Overwrite:  overwriteExisting,
 		Name:       filepath.Base(destPath),
 		URL:        url,
 		DestPath:   destPath,
@@ -320,7 +344,9 @@ func (p *DownloadPool) SubmitMP4(
 		},
 	}
 
-	p.Submit(job)
+	if !p.Submit(job) {
+		p.reject(job, submissionError(job))
+	}
 	return result
 }
 
@@ -331,18 +357,21 @@ func (p *DownloadPool) SubmitZip(
 	destPath string,
 	referer string,
 	cookies []*http.Cookie,
+	overwrite ...bool,
 ) <-chan DownloadResult {
 	result := make(chan DownloadResult, 1)
 
+	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	job := DownloadJob{
-		Type:     JobTypeZip,
-		Name:     filepath.Base(destPath),
-		URL:      url,
-		DestPath: destPath,
-		Cookies:  cookies,
-		Referer:  referer,
-		Kind:     fileKindZip,
-		Ctx:      ctx,
+		Type:      JobTypeZip,
+		Overwrite: overwriteExisting,
+		Name:      filepath.Base(destPath),
+		URL:       url,
+		DestPath:  destPath,
+		Cookies:   cookies,
+		Referer:   referer,
+		Kind:      fileKindZip,
+		Ctx:       ctx,
 		OnComplete: func(err error) {
 			if err != nil {
 				result <- DownloadResult{Err: err}
@@ -353,7 +382,9 @@ func (p *DownloadPool) SubmitZip(
 		},
 	}
 
-	p.Submit(job)
+	if !p.Submit(job) {
+		p.reject(job, submissionError(job))
+	}
 	return result
 }
 
@@ -364,18 +395,21 @@ func (p *DownloadPool) SubmitVTT(
 	destPath string,
 	referer string,
 	cookies []*http.Cookie,
+	overwrite ...bool,
 ) <-chan DownloadResult {
 	result := make(chan DownloadResult, 1)
 
+	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	job := DownloadJob{
-		Type:     JobTypeVTT,
-		Name:     filepath.Base(destPath),
-		URL:      url,
-		DestPath: destPath,
-		Cookies:  cookies,
-		Referer:  referer,
-		Kind:     fileKindBinary,
-		Ctx:      ctx,
+		Type:      JobTypeVTT,
+		Overwrite: overwriteExisting,
+		Name:      filepath.Base(destPath),
+		URL:       url,
+		DestPath:  destPath,
+		Cookies:   cookies,
+		Referer:   referer,
+		Kind:      fileKindBinary,
+		Ctx:       ctx,
 		OnComplete: func(err error) {
 			if err != nil {
 				result <- DownloadResult{Err: err}
@@ -386,7 +420,9 @@ func (p *DownloadPool) SubmitVTT(
 		},
 	}
 
-	p.Submit(job)
+	if !p.Submit(job) {
+		p.reject(job, submissionError(job))
+	}
 	return result
 }
 
@@ -410,7 +446,9 @@ func (p *DownloadPool) SubmitExtract(ctx context.Context, zipPath, extractDir, n
 		},
 	}
 
-	p.Submit(job)
+	if !p.Submit(job) {
+		p.reject(job, submissionError(job))
+	}
 	return result
 }
 
@@ -422,8 +460,10 @@ func (p *DownloadPool) SubmitDocuments(
 	destDir string,
 	cookies []*http.Cookie,
 	referer string,
+	overwrite ...bool,
 ) <-chan DownloadResult {
 	results := make(chan DownloadResult, len(docs))
+	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 
 	if len(docs) == 0 {
 		close(results)
@@ -446,14 +486,15 @@ func (p *DownloadPool) SubmitDocuments(
 		capturedDestPath := destPath
 
 		job := DownloadJob{
-			Type:     JobTypeDocument,
-			Name:     doc.Name,
-			URL:      doc.DownloadURL,
-			DestPath: destPath,
-			Cookies:  cookies,
-			Referer:  referer,
-			Kind:     fileKindBinary,
-			Ctx:      ctx,
+			Type:      JobTypeDocument,
+			Name:      doc.Name,
+			URL:       doc.DownloadURL,
+			DestPath:  destPath,
+			Cookies:   cookies,
+			Referer:   referer,
+			Kind:      fileKindBinary,
+			Overwrite: overwriteExisting,
+			Ctx:       ctx,
 			OnComplete: func(err error) {
 				if err != nil {
 					results <- DownloadResult{Err: err}
@@ -463,8 +504,9 @@ func (p *DownloadPool) SubmitDocuments(
 				pending.Done()
 			},
 		}
-
-		p.Submit(job)
+		if !p.Submit(job) {
+			p.reject(job, submissionError(job))
+		}
 	}
 
 	// Close results channel when all documents are done
@@ -484,8 +526,9 @@ func (p *DownloadPool) WaitForDocuments(
 	destDir string,
 	cookies []*http.Cookie,
 	referer string,
+	overwrite ...bool,
 ) int {
-	results := p.SubmitDocuments(ctx, docs, destDir, cookies, referer)
+	results := p.SubmitDocuments(ctx, docs, destDir, cookies, referer, overwrite...)
 
 	var downloaded int
 	for result := range results {

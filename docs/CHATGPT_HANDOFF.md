@@ -12,12 +12,14 @@ You are my senior Go/software architect, media-processing engineer and technical
 - Sprint 0 PR #8 merged as `7994f237f1e735fb2eae1a722de496da3afc39ae`.
 - Sprint 1 Issue #5 PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.
 - On PR #9 head `c68812e579668d09fd862ba6c435a7aac237bcbf`, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50647126227) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50647126233) both passed.
-- Active branch: `test/sprint-01-downloader-characterization`, based on merged main at the start of Issue #6 (`aa577351b4376d879b2aace2dff0a5dc6803d1be`).
-- Active issue: [#6 — Characterize existing downloader behavior](https://github.com/amirali4602/ACDownloader/issues/6).
-- [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open on branch `test/sprint-01-downloader-characterization`, (refresh live PR head before acting).
+- Main branch baseline after PR #10: `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`.
+- Active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
+- Issue #6 is complete and closed; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`.
+- PR #10 is merged. Current active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
 - On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) both passed. The test job passed module checks, license report, race tests, vet and build.
-- Issue #6 implementation and CI acceptance are complete; PR #10 is unmerged and awaits explicit user approval. Refresh live state before acting.
-- Issue #7 remains open and is next after Issue #6 is accepted.
+- Issue #6 is merged and closed. Issue #7 is the active task; refresh live branch and CI state before acting.
+- Issue #7 implementation and acceptance work are complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) is unmerged and awaiting review and explicit user approval.
+- Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
 - Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
 
 ## Product objective
@@ -36,7 +38,7 @@ PR #8 is merged. Sprint 0 established CI quality gates, dependency/license inven
 
 PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`. The new module path, self-imports, linker paths, Docker and GoReleaser metadata were updated. Test/quality gates and lint passed on PR head `c68812e`.
 
-### Issue #6 — downloader characterization — active
+### Issue #6 — downloader characterization — complete
 
 Branch: `test/sprint-01-downloader-characterization`.
 
@@ -49,11 +51,30 @@ Implemented in current branch:
 
 **Acceptance evidence on the latest validated branch revision:** [Test / quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50649023246); [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50649023178). Test coverage: `cmd` 25.7%, `internal/downloader` 85.4%, `internal/mp4box` 92.2%, `internal/version` 100.0%. The PR's test workflow passed module tidy, dependency/license checks, `go test -race`, vet and build. Verified Linux only.
 
-**Next actions:** review PR #10 and obtain explicit user approval to merge. Do not close Issue #6 or merge without approval. After merge, and once the user confirms proceeding, start Issue #7.
+**Completion:** User approved merge. PR #10 merged as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 is closed. CI passed on the final PR head.
 
 Current behavior limitations are deliberately documented, not solved in this task. In particular, transfers still write directly to destination paths and are not yet protected by the safe temp-file/promotion lifecycle. Do not silently expand Issue #6 into Issue #7.
 
-### Issue #7 — safe acquisition lifecycle — next
+### Issue #7 — safe acquisition lifecycle — implementation complete; PR not merged
+
+Branch: `feat/sprint-01-safe-acquisition-lifecycle`.
+
+PR #11 implements:
+- Unique sibling temporary-file downloads; response/body validation before promotion; sync and close before publication.
+- Cleanup on HTTP, read, write, validation and cancellation errors; preservation of prior outputs unless explicit overwrite is requested.
+- Atomic no-overwrite publication on non-Windows systems and Windows `MoveFileExW` with `MOVEFILE_WRITE_THROUGH`; `MOVEFILE_REPLACE_EXISTING` is used only for explicit overwrite.
+- Explicit overwrite propagation through MP4, ZIP, VTT and document paths, including pool job submission.
+- Non-blocking pool submission; explicit rejection when not started, stopped or full; convenience methods complete their result channels; concurrent Stop calls wait for shutdown.
+- Context cancellation through active HTTP requests and queued-job processing.
+- Typed HTTP status errors, transient classification for network failures, incomplete bodies, 408, 429 and 5xx, permanent 4xx handling, and raw `Retry-After` retention.
+- Regression tests for pool rejection, full queue, concurrent shutdown, cancellation, existing-output preservation, explicit overwrite and HTTP status classification.
+- CI includes Linux race/quality gates, Windows cross-compilation, and a Windows runtime downloader test job.
+
+The transfer layer does not implement automatic retry scheduling or byte-range resume. Those remain higher-level/future work; `Retry-After` is retained as metadata for that layer.
+
+Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test / Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50673832984), including Linux race tests, module/license checks, Windows cross-compilation, vet/build and the Windows downloader runtime job; [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50673833014). Coverage: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%. The final documentation-only commits should be followed by a fresh check; always refresh live GitHub state.
+
+**Next steps:** refresh final PR head and CI, inspect the final diff, request review, and wait for explicit user merge approval. Never merge PR #11 without approval.
 
 - [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7).
 - After Issue #6's PR is accepted and merged with user approval, proceed to Issue #7: testable discovery/transfer boundaries, context cancellation, temporary downloads, validation before promotion, transient/permanent error classification and preserving valid existing outputs.
@@ -62,8 +83,8 @@ Current behavior limitations are deliberately documented, not solved in this tas
 
 - Modes: download-only; download-and-process; process existing assets without downloading; validate existing output.
 - Batch manifest supports URL plus custom lecture name. Bounded workers, progress, cancellation, continue after per-job failure, per-job results and non-zero batch exit if any required job fails.
-- Configurable bounded retries for transient errors only (timeouts/network resets, 408, 429, selected 5xx); exponential backoff+jitter; honor Retry-After. Do not blindly retry invalid URLs/auth failures.
-- Safe resume only with range support and matching ETag/Last-Modified and valid Content-Range.
+- Future retry scheduling must use bounded attempts for transient errors only (timeouts/network resets, 408, 429, selected 5xx), exponential backoff+jitter and the retained Retry-After value. Do not blindly retry invalid URLs/auth failures. Automatic retries are not implemented yet.
+- Safe resume is future work and requires range support, matching ETag/Last-Modified and valid Content-Range.
 - Failed processing must be retryable without downloading again. Separate acquisition and processing state.
 - Temp-file download, validate then atomic promote; preserve prior valid outputs; explicit overwrite.
 - Preserve captions, transcripts, chat, metadata, docs and raw archives where available.
@@ -100,4 +121,4 @@ Current behavior limitations are deliberately documented, not solved in this tas
 
 ## First response in a new chat
 
-Briefly confirm live main SHA, active branch, Issue #6 PR/CI status and Issue #7 status. Continue validating Issue #6 without repeating Sprint 0 or Issue #5 research.
+Briefly confirm live main SHA, active branch, PR #11 head/draft status, Issue #7 status and final CI checks. Issue #7 implementation is complete; do not repeat it or merge without explicit user approval. Address review feedback or follow-up work only. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.

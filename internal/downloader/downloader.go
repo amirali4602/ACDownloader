@@ -1,7 +1,6 @@
 package downloader
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"errors"
@@ -163,7 +162,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 
 	if d.pool != nil {
 		// Use shared download pool
-		zipResult := d.pool.SubmitZip(ctx, zipURL, tempZipPath, rawURL, initialCookies)
+		zipResult := d.pool.SubmitZip(ctx, zipURL, tempZipPath, rawURL, initialCookies, opts.Overwrite)
 		go func() {
 			defer close(zipDownloadDone)
 			logInfo(logger, "downloading recording data via pool", "url", redactURL(zipURL))
@@ -176,9 +175,10 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 			defer close(zipDownloadDone)
 			logInfo(logger, "downloading recording data", "url", redactURL(zipURL))
 			if err := d.downloadFile(ctx, zipURL, tempZipPath, downloadOptions{
-				Cookies: initialCookies,
-				Referer: rawURL,
-				Kind:    fileKindZip,
+				Cookies:   initialCookies,
+				Referer:   rawURL,
+				Kind:      fileKindZip,
+				Overwrite: opts.Overwrite,
 			}, logger); err != nil {
 				zipDownloadErr = err
 			}
@@ -249,7 +249,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 		startMP4 := func(dest string) <-chan DownloadResult {
 			if d.pool != nil {
 				logInfo(logger, "downloading video via pool", "url", redactURL(pageInfo.VideoSrc))
-				return d.pool.SubmitMP4(ctx, pageInfo.VideoSrc, dest, referer, cookies, opts.OnProgress)
+				return d.pool.SubmitMP4(ctx, pageInfo.VideoSrc, dest, referer, cookies, opts.OnProgress, opts.Overwrite)
 			}
 
 			resultCh := make(chan DownloadResult, 1)
@@ -260,6 +260,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 					Referer:    referer,
 					Kind:       fileKindVideo,
 					OnProgress: opts.OnProgress,
+					Overwrite:  opts.Overwrite,
 				}, logger); err != nil {
 					log(logger, "video src download failed", "error", err)
 					resultCh <- DownloadResult{Err: err}
@@ -377,7 +378,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 				}
 				docsDir := filepath.Join(rootDir, "documents")
 				logInfo(logger, "downloading documents via pool", "count", len(docs))
-				downloaded := d.downloadDocuments(ctx, docs, docsDir, cookies, referer, logger)
+				downloaded := d.downloadDocuments(ctx, docs, docsDir, cookies, referer, logger, opts.Overwrite)
 				log(logger, "documents downloaded", "downloaded", downloaded, "total", len(docs))
 			}
 
@@ -467,9 +468,10 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 			vttPath = filepath.Join(rootDir, "captions.vtt")
 			logInfo(logger, "downloading captions", "url", redactURL(vttURL))
 			if err := d.downloadFile(ctx, vttURL, vttPath, downloadOptions{
-				Cookies: captionCookies,
-				Referer: referer,
-				Kind:    fileKindBinary,
+				Cookies:   captionCookies,
+				Referer:   referer,
+				Kind:      fileKindBinary,
+				Overwrite: opts.Overwrite,
 			}, logger); err != nil {
 				log(logger, "vtt download failed", "error", err)
 				vttPath = ""
@@ -617,6 +619,7 @@ type downloadOptions struct {
 	Referer    string
 	Kind       fileKind
 	OnProgress ProgressCallback
+	Overwrite  bool
 }
 
 // downloadFile downloads a file from the given URL to the destination path.
@@ -627,129 +630,163 @@ func (d *Downloader) downloadFile(
 	dest string,
 	opts downloadOptions,
 	logger Logger,
-) error {
+) (retErr error) {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fileURL, nil)
 	if err != nil {
 		return err
 	}
 
-	reqOpts := requestOptions{
-		Cookies: opts.Cookies,
-		Referer: opts.Referer,
-	}
+	reqOpts := requestOptions{Cookies: opts.Cookies, Referer: opts.Referer}
 	if opts.Kind == fileKindVideo || opts.Kind == fileKindBinary {
 		reqOpts.AcceptType = "video"
 	}
 	applyRequestOptions(req, reqOpts)
 
 	log(logger, "downloading file", "url", redactURL(fileURL), "kind", opts.Kind)
-
 	resp, err := d.client.Do(req)
 	if err != nil {
-		return fmt.Errorf("request failed: %w", err)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
+		return fmt.Errorf("%w: request failed: %w", ErrTransient, err)
 	}
 	defer resp.Body.Close()
 
-	log(
-		logger,
-		"download response",
-		"url",
-		redactURL(fileURL),
-		"status",
-		resp.StatusCode,
-		"content-type",
-		resp.Header.Get("Content-Type"),
-	)
+	log(logger, "download response", "url", redactURL(fileURL), "status", resp.StatusCode,
+		"content-type", resp.Header.Get("Content-Type"))
 
-	// Handle error status codes
-	if resp.StatusCode == http.StatusForbidden {
-		return errors.New("returned 403 (token may be expired or already used)")
-	}
-	if resp.StatusCode == http.StatusNotFound {
-		return ErrNotFound
-	}
-	if resp.StatusCode >= 300 {
-		return fmt.Errorf("unexpected status %d", resp.StatusCode)
-	}
-
-	// For video files, check Content-Type header early
-	if opts.Kind == fileKindVideo {
-		contentType := resp.Header.Get("Content-Type")
-		if strings.Contains(contentType, "text/html") {
-			return errors.New("returned HTML instead of video")
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		statusErr := &HTTPStatusError{StatusCode: resp.StatusCode, RetryAfter: resp.Header.Get("Retry-After")}
+		if resp.StatusCode == http.StatusNotFound {
+			return fmt.Errorf("%w: %w", ErrNotFound, statusErr)
 		}
+		if resp.StatusCode == http.StatusForbidden {
+			return fmt.Errorf("returned 403 (token may be expired or already used): %w", statusErr)
+		}
+		if resp.StatusCode == http.StatusRequestTimeout ||
+			resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+			return fmt.Errorf("%w: %w", ErrTransient, statusErr)
+		}
+		return statusErr
 	}
 
-	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
-		return err
+	if opts.Kind == fileKindVideo && strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "text/html") {
+		return errors.New("returned HTML instead of video")
 	}
-	file, err := os.Create(dest)
+
+	dir := filepath.Dir(dest)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return fmt.Errorf("create download directory: %w", err)
+	}
+
+	// Stage beside the destination so promotion stays on the same filesystem.
+	tmp, err := os.CreateTemp(dir, "."+filepath.Base(dest)+".*.part")
 	if err != nil {
-		return err
+		return fmt.Errorf("create temporary download: %w", err)
 	}
-	defer file.Close()
+	tmpPath := tmp.Name()
+	tmpClosed := false
+	defer func() {
+		if !tmpClosed {
+			if closeErr := tmp.Close(); retErr == nil && closeErr != nil {
+				retErr = fmt.Errorf("close temporary download: %w", closeErr)
+			}
+		}
+		if retErr != nil {
+			_ = os.Remove(tmpPath)
+		}
+	}()
 
-	// Use buffered writer for better I/O performance (64KB buffer)
-	// This reduces the number of syscalls when writing to disk
-	bufferedFile := bufio.NewWriterSize(file, 64*1024)
-	defer bufferedFile.Flush()
-
-	// Read initial bytes for validation
 	var head [4096]byte
 	n, readErr := io.ReadFull(resp.Body, head[:])
 	if readErr != nil && !errors.Is(readErr, io.ErrUnexpectedEOF) && !errors.Is(readErr, io.EOF) {
-		return readErr
+		return fmt.Errorf("read response: %w", readErr)
 	}
-
-	// Validate content based on file kind
 	if isHTMLResponse(resp.Header, head[:n]) {
 		log(logger, "html response detected", "url", redactURL(fileURL))
 		return ErrNotFound
 	}
-
 	if opts.Kind == fileKindZip && n >= 4 && !isZipSignature(head[:n]) {
 		log(logger, "invalid zip signature", "url", redactURL(fileURL))
 		return ErrInvalidZip
 	}
 
-	// Write the head bytes we already read
-	if _, err := bufferedFile.Write(head[:n]); err != nil {
-		return err
+	writtenHead, err := tmp.Write(head[:n])
+	if err != nil {
+		return fmt.Errorf("write temporary download: %w", err)
+	}
+	if writtenHead != n {
+		return io.ErrShortWrite
 	}
 
-	// Copy the rest, with optional progress reporting
 	var reader io.Reader = resp.Body
 	if opts.OnProgress != nil && resp.ContentLength > 0 {
 		reader = &progressReader{
 			reader:     resp.Body,
 			total:      resp.ContentLength,
-			downloaded: int64(n), // Already read head bytes
+			downloaded: int64(n),
 			onProgress: opts.OnProgress,
 		}
-		// Report initial progress
 		opts.OnProgress(int64(n), resp.ContentLength)
 	}
-
-	written, err := io.Copy(bufferedFile, reader)
+	written, err := io.Copy(tmp, reader)
 	if err != nil {
-		return fmt.Errorf("write file: %w", err)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
+		return fmt.Errorf("%w: transfer body: %w", ErrTransient, err)
 	}
-
-	// Ensure all buffered data is written
-	if err := bufferedFile.Flush(); err != nil {
-		return fmt.Errorf("flush buffer: %w", err)
-	}
-
 	totalWritten := int64(n) + written
-	logInfo(logger, "downloaded", "path", filepath.Base(dest), "bytes", totalWritten)
-
-	// Video files must have minimum size
 	if opts.Kind == fileKindVideo && totalWritten < 1024 {
 		return fmt.Errorf("file too small (%d bytes), likely an error page", totalWritten)
 	}
+	if resp.ContentLength >= 0 && totalWritten != resp.ContentLength {
+		return fmt.Errorf(
+			"%w: incomplete response: received %d of %d bytes",
+			ErrTransient, totalWritten, resp.ContentLength,
+		)
+	}
+	if err := tmp.Sync(); err != nil {
+		return fmt.Errorf("sync temporary download: %w", err)
+	}
+	if err := tmp.Close(); err != nil {
+		tmpClosed = true
+		return fmt.Errorf("close temporary download: %w", err)
+	}
+	tmpClosed = true
 
+	if err := promoteFile(tmpPath, dest, opts.Overwrite); err != nil {
+		if !opts.Overwrite && errors.Is(err, os.ErrExist) {
+			return fmt.Errorf("%w: %s", ErrOutputExists, dest)
+		}
+		return fmt.Errorf("promote completed download: %w", err)
+	}
+	logInfo(logger, "downloaded", "path", filepath.Base(dest), "bytes", totalWritten)
 	return nil
 }
+
+// HTTPStatusError describes a non-success HTTP response.
+type HTTPStatusError struct {
+	StatusCode int
+	RetryAfter string
+}
+
+func (e *HTTPStatusError) Error() string {
+	return fmt.Sprintf("unexpected HTTP status %d", e.StatusCode)
+}
+
+// ErrTransient marks a network or HTTP failure that may succeed on retry.
+var ErrTransient = errors.New("transient download failure")
+
+// ErrOutputExists prevents accidental replacement of an existing asset.
+var ErrOutputExists = errors.New("output file already exists")
+
+// ErrPoolUnavailable indicates that a job could not be accepted by the pool.
+var ErrPoolUnavailable = errors.New("download pool is stopped or its queue is full")
 
 // DefaultConcurrency is the optimal number of concurrent downloads (benchmark-proven).
 const DefaultConcurrency = 12
@@ -784,7 +821,9 @@ func (d *Downloader) downloadDocuments(
 	cookies []*http.Cookie,
 	referer string,
 	logger Logger,
+	overwrite ...bool,
 ) int {
+	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	if len(docs) == 0 {
 		return 0
 	}
@@ -792,7 +831,7 @@ func (d *Downloader) downloadDocuments(
 	// Use shared pool if available
 	if d.pool != nil {
 		logInfo(logger, "downloading documents via pool", "count", len(docs))
-		return d.pool.WaitForDocuments(ctx, docs, destDir, cookies, referer)
+		return d.pool.WaitForDocuments(ctx, docs, destDir, cookies, referer, overwriteExisting)
 	}
 
 	// Fall back to local worker pool
@@ -826,9 +865,10 @@ func (d *Downloader) downloadDocuments(
 				logInfo(logger, "downloading document", "num", numStr, "name", job.Doc.Name)
 
 				if err := d.downloadFile(ctx, job.Doc.DownloadURL, destPath, downloadOptions{
-					Cookies: job.Cookies,
-					Referer: job.Referer,
-					Kind:    fileKindBinary,
+					Cookies:   job.Cookies,
+					Referer:   job.Referer,
+					Kind:      fileKindBinary,
+					Overwrite: overwriteExisting,
 				}, logger); err != nil {
 					log(logger, "document download failed", "name", job.Doc.Name, "error", err)
 					results <- false

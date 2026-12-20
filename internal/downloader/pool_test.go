@@ -507,3 +507,180 @@ func TestDownloadWithPool(t *testing.T) {
 		t.Fatalf("expected pool to do the downloads, got %d completed, %d failed", completed, failed)
 	}
 }
+
+func TestPoolConvenienceMethodsCompleteRejectedSubmissions(t *testing.T) {
+	pool := NewDownloadPool(http.DefaultClient, PoolConfig{NumWorkers: 1})
+
+	assertRejected := func(name string, results <-chan DownloadResult) {
+		t.Helper()
+		result, ok := <-results
+		if !ok {
+			t.Fatalf("%s result channel closed without a result", name)
+		}
+		if !errors.Is(result.Err, ErrPoolUnavailable) {
+			t.Fatalf("%s error = %v, want ErrPoolUnavailable", name, result.Err)
+		}
+		if _, ok := <-results; ok {
+			t.Fatalf("%s result channel should close after rejection", name)
+		}
+	}
+
+	assertRejected("MP4", pool.SubmitMP4(context.Background(), "https://example.test/a.mp4", "a.mp4", "", nil, nil))
+	assertRejected("ZIP", pool.SubmitZip(context.Background(), "https://example.test/a.zip", "a.zip", "", nil))
+	assertRejected("VTT", pool.SubmitVTT(context.Background(), "https://example.test/a.vtt", "a.vtt", "", nil))
+	assertRejected("extract", pool.SubmitExtract(context.Background(), "a.zip", "raw", "a.zip"))
+
+	docs := pool.SubmitDocuments(context.Background(), []DocumentInfo{{Name: "doc.pdf"}}, t.TempDir(), nil, "")
+	result, ok := <-docs
+	if !ok || !errors.Is(result.Err, ErrPoolUnavailable) {
+		t.Fatalf("document rejection = %+v (ok=%v), want ErrPoolUnavailable", result, ok)
+	}
+	if _, ok := <-docs; ok {
+		t.Fatal("document results channel should close after rejection")
+	}
+}
+
+func TestPoolRejectsSubmissionsBeforeStart(t *testing.T) {
+	pool := NewDownloadPool(http.DefaultClient, PoolConfig{NumWorkers: 1})
+	if pool.Submit(DownloadJob{Name: "not-started"}) {
+		t.Fatal("expected submission to be rejected before Start")
+	}
+	if err := pool.SubmitAndWait(DownloadJob{Name: "not-started"}); !errors.Is(err, ErrPoolUnavailable) {
+		t.Fatalf("SubmitAndWait error = %v, want ErrPoolUnavailable", err)
+	}
+}
+
+func TestPoolConcurrentSubmitAndStopDoesNotPanic(_ *testing.T) {
+	pool := NewDownloadPool(http.DefaultClient, PoolConfig{NumWorkers: 1, QueueSize: 1})
+	pool.Start()
+
+	var submitters sync.WaitGroup
+	for range 20 {
+		submitters.Go(func() {
+			for range 100 {
+				pool.Submit(DownloadJob{Name: "concurrent"})
+			}
+		})
+	}
+	pool.Stop()
+	submitters.Wait()
+}
+
+func TestPoolFullQueueRejectsConvenienceSubmission(t *testing.T) {
+	started := make(chan struct{})
+	release := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/hold" {
+			close(started)
+			<-release
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	pool := startPool(t, server.Client(), PoolConfig{NumWorkers: 1, QueueSize: 1})
+	if !pool.Submit(DownloadJob{
+		Type:     JobTypeDocument,
+		Name:     "active",
+		URL:      server.URL + "/hold",
+		DestPath: filepath.Join(t.TempDir(), "active.bin"),
+		Kind:     fileKindBinary,
+	}) {
+		t.Fatal("expected first job to be accepted")
+	}
+	<-started
+	if !pool.Submit(DownloadJob{Name: "queued"}) {
+		t.Fatal("expected second job to fill the queue")
+	}
+
+	result := <-pool.SubmitMP4(
+		context.Background(), server.URL+"/third.mp4", filepath.Join(t.TempDir(), "third.mp4"), "", nil, nil,
+	)
+	if !errors.Is(result.Err, ErrPoolUnavailable) {
+		t.Fatalf("rejected submission error = %v, want ErrPoolUnavailable", result.Err)
+	}
+	if result.Path != "" {
+		t.Fatalf("rejected submission returned path %q", result.Path)
+	}
+
+	close(release)
+	pool.Stop()
+}
+
+func TestPoolExplicitOverwriteReplacesExistingOutput(t *testing.T) {
+	video := make([]byte, 2048)
+	copy(video, "new-video-content")
+	server := newPoolServer(t, map[string][]byte{"/video.mp4": video})
+	pool := startPool(t, server.Client(), PoolConfig{NumWorkers: 1})
+
+	dest := filepath.Join(t.TempDir(), "video.mp4")
+	if err := os.WriteFile(dest, []byte("old-valid-output"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	result := <-pool.SubmitMP4(
+		context.Background(), server.URL+"/video.mp4", dest, "", nil, nil, true,
+	)
+	if result.Err != nil {
+		t.Fatalf("explicit overwrite failed: %v", result.Err)
+	}
+	assertFileContent(t, dest, video)
+}
+
+func TestPoolSubmitDocumentsHonorsExplicitOverwrite(t *testing.T) {
+	server := newPoolServer(t, map[string][]byte{"/doc.pdf": []byte("new-document")})
+	pool := startPool(t, server.Client(), PoolConfig{NumWorkers: 1})
+	destDir := t.TempDir()
+	dest := filepath.Join(destDir, "doc.pdf")
+	if err := os.WriteFile(dest, []byte("old-document"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	results := pool.SubmitDocuments(
+		context.Background(),
+		[]DocumentInfo{{Name: "doc.pdf", DownloadURL: server.URL + "/doc.pdf"}},
+		destDir, nil, "", true,
+	)
+	result, ok := <-results
+	if !ok || result.Err != nil {
+		t.Fatalf("document overwrite result = %+v (ok=%v)", result, ok)
+	}
+	assertFileContent(t, dest, []byte("new-document"))
+}
+
+func TestPoolSubmitVTTHonorsExplicitOverwrite(t *testing.T) {
+	server := newPoolServer(t, map[string][]byte{"/captions.vtt": []byte("new-caption")})
+	pool := startPool(t, server.Client(), PoolConfig{NumWorkers: 1})
+	dest := filepath.Join(t.TempDir(), "captions.vtt")
+	if err := os.WriteFile(dest, []byte("old-caption"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	result := <-pool.SubmitVTT(
+		context.Background(), server.URL+"/captions.vtt", dest, "", nil, true,
+	)
+	if result.Err != nil {
+		t.Fatalf("explicit VTT overwrite failed: %v", result.Err)
+	}
+	assertFileContent(t, dest, []byte("new-caption"))
+}
+
+func TestPoolConvenienceMethodsCompleteAfterStop(t *testing.T) {
+	pool := NewDownloadPool(http.DefaultClient, PoolConfig{NumWorkers: 1})
+	pool.Start()
+	pool.Stop()
+
+	mp4 := <-pool.SubmitMP4(context.Background(), "https://example.test/a.mp4", "a.mp4", "", nil, nil)
+	if !errors.Is(mp4.Err, ErrPoolUnavailable) {
+		t.Fatalf("MP4 error after Stop = %v, want ErrPoolUnavailable", mp4.Err)
+	}
+	docs := pool.SubmitDocuments(
+		context.Background(), []DocumentInfo{{Name: "doc.pdf"}}, t.TempDir(), nil, "",
+	)
+	result, ok := <-docs
+	if !ok || !errors.Is(result.Err, ErrPoolUnavailable) {
+		t.Fatalf("document error after Stop = %+v (ok=%v), want ErrPoolUnavailable", result, ok)
+	}
+	if _, ok := <-docs; ok {
+		t.Fatal("document result channel should close after stopped-pool rejection")
+	}
+}

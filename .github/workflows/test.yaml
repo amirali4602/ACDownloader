@@ -38,8 +38,28 @@ jobs:
       - name: Run tests
         run: go test -v -race -coverprofile=coverage.out ./...
 
+      - name: Cross-compile Windows packages
+        run: GOOS=windows GOARCH=amd64 go build ./...
       - name: Run go vet
         run: go vet ./...
 
       - name: Build all packages
         run: go build ./...
+
+  windows-downloader:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: "go.mod"
+          cache: true
+
+      - name: Test downloader on Windows
+        run: go test -v ./internal/downloader
