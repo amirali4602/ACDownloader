@@ -32,6 +32,11 @@ jobs:
       - name: Report dependency licenses
         run: go run github.com/google/go-licenses@v1.6.0 report ./...
 
+      - name: Report embedded-build dependency licenses
+        env:
+          GOFLAGS: -tags=embed_mp4box
+        run: go run github.com/google/go-licenses@v1.6.0 report ./...
+
       - name: Run tests
         run: go test -v -race -coverprofile=coverage.out ./...
 
