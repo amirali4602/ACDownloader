@@ -51,8 +51,8 @@ type DownloadJob struct {
 	DestPath  string
 	Overwrite bool
 	Cookies   []*http.Cookie
-	Referer  string
-	Kind     fileKind
+	Referer   string
+	Kind      fileKind
 
 	// Extraction parameters (for extract jobs)
 	SourcePath string // ZIP file to extract
@@ -76,6 +76,7 @@ type DownloadPool struct {
 	wg         sync.WaitGroup
 	started    atomic.Bool
 	stopped    atomic.Bool
+	mu         sync.Mutex
 	logger     Logger
 
 	// Stats
@@ -117,15 +118,17 @@ func NewDownloadPool(client HTTPClient, config PoolConfig) *DownloadPool {
 
 // Start launches the worker goroutines. Must be called before submitting jobs.
 func (p *DownloadPool) Start() {
-	if p.started.Swap(true) {
-		return // Already started
+	p.mu.Lock()
+	if p.started.Load() || p.stopped.Load() {
+		p.mu.Unlock()
+		return
 	}
-
+	p.started.Store(true)
 	for i := range make([]struct{}, p.numWorkers) {
 		p.wg.Add(1)
 		go p.worker(i)
 	}
-
+	p.mu.Unlock()
 	if p.logger != nil {
 		p.logger.Info("download pool started", "workers", p.numWorkers)
 	}
@@ -133,36 +136,41 @@ func (p *DownloadPool) Start() {
 
 // Stop gracefully shuts down the pool, waiting for all pending jobs to complete.
 func (p *DownloadPool) Stop() {
-	if p.stopped.Swap(true) {
-		return // Already stopped
+	p.mu.Lock()
+	if p.stopped.Load() {
+		p.mu.Unlock()
+		return
 	}
-
+	p.stopped.Store(true)
 	close(p.jobs)
+	p.mu.Unlock()
 	p.wg.Wait()
-
 	if p.logger != nil {
 		p.logger.Info("download pool stopped", "completed", p.completed.Load(), "failed", p.failed.Load())
 	}
 }
 
-// Submit adds a download job to the queue. Non-blocking if queue has space.
-// Returns false if the pool is stopped or queue is full.
+// Submit adds a download job when the pool is running and the queue has space.
+// It never blocks. A false result means the caller must handle the rejected job.
 func (p *DownloadPool) Submit(job DownloadJob) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	if p.stopped.Load() {
 		return false
 	}
-
 	select {
 	case p.jobs <- job:
 		return true
 	default:
-		// Queue is full - this shouldn't happen with proper sizing
-		if p.logger != nil {
-			p.logger.Warn("download pool queue full, blocking", "job", job.Name)
-		}
-		// Block and wait for space
-		p.jobs <- job
-		return true
+		return false
+	}
+}
+
+// reject completes a job that could not be queued and accounts for its failure.
+func (p *DownloadPool) reject(job DownloadJob, err error) {
+	p.failed.Add(1)
+	if job.OnComplete != nil {
+		job.OnComplete(err)
 	}
 }
 
@@ -179,7 +187,7 @@ func (p *DownloadPool) SubmitAndWait(job DownloadJob) error {
 	}
 
 	if !p.Submit(job) {
-		return errors.New("failed to submit job: pool stopped")
+		p.reject(job, ErrPoolUnavailable)
 	}
 
 	return <-done
@@ -325,7 +333,9 @@ func (p *DownloadPool) SubmitMP4(
 		},
 	}
 
-	p.Submit(job)
+	if !p.Submit(job) {
+		p.reject(job, ErrPoolUnavailable)
+	}
 	return result
 }
 
@@ -361,7 +371,9 @@ func (p *DownloadPool) SubmitZip(
 		},
 	}
 
-	p.Submit(job)
+	if !p.Submit(job) {
+		p.reject(job, ErrPoolUnavailable)
+	}
 	return result
 }
 
@@ -394,7 +406,9 @@ func (p *DownloadPool) SubmitVTT(
 		},
 	}
 
-	p.Submit(job)
+	if !p.Submit(job) {
+		p.reject(job, ErrPoolUnavailable)
+	}
 	return result
 }
 
@@ -418,7 +432,9 @@ func (p *DownloadPool) SubmitExtract(ctx context.Context, zipPath, extractDir, n
 		},
 	}
 
-	p.Submit(job)
+	if !p.Submit(job) {
+		p.reject(job, ErrPoolUnavailable)
+	}
 	return result
 }
 
@@ -471,8 +487,9 @@ func (p *DownloadPool) SubmitDocuments(
 				pending.Done()
 			},
 		}
-
-		p.Submit(job)
+		if !p.Submit(job) {
+			p.reject(job, ErrPoolUnavailable)
+		}
 	}
 
 	// Close results channel when all documents are done
