@@ -132,6 +132,13 @@ func TestInspectDirectoryIsStableAndDoesNotExposeMetadataContents(t *testing.T) 
 	if strings.Contains(string(firstJSON), secret) {
 		t.Fatal("manifest leaked metadata contents or credentials")
 	}
+	metadataAfter, err := os.ReadFile(filepath.Join(root, "metadata.json"))
+	if err != nil {
+		t.Fatalf("read metadata after inspection: %v", err)
+	}
+	if string(metadataAfter) != content {
+		t.Fatal("inspection modified metadata.json")
+	}
 	if first.Assets[0].Path != "a.bin" || first.Assets[1].Path != "b.bin" {
 		t.Fatalf("assets are not sorted by relative path: %+v", first.Assets)
 	}
