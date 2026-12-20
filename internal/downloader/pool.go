@@ -47,10 +47,10 @@ type DownloadJob struct {
 	RecordingID string // Which recording this belongs to
 
 	// Download parameters (for download jobs)
-	URL      string
-	DestPath string
+	URL       string
+	DestPath  string
 	Overwrite bool
-	Cookies  []*http.Cookie
+	Cookies   []*http.Cookie
 	Referer  string
 	Kind     fileKind
 
