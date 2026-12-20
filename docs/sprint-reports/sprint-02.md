@@ -1,6 +1,6 @@
 # Sprint 2 — Recording inspection
 
-**Status:** In progress. First task: [Issue #12 — Add a read-only recording asset inventory and manifest](https://github.com/amirali4602/ACDownloader/issues/12).
+**Status:** Issue #12 implementation complete; [draft PR #13](https://github.com/amirali4602/ACDownloader/pull/13) is open for review.
 
 ## Objective
 
@@ -26,20 +26,26 @@ Branch: `feat/sprint-02-recording-inventory`
 
 ### Validation status
 
-No Go tests, vet, build or lint have been run yet for this branch. The local container has Go 1.23.2, while the repository requires Go 1.25.0. GitHub Actions on the project toolchain is the authoritative validation path.
+Validated implementation revision: `c6d336a3883368286f42c1e6d10eb9bc819054cb`.
+
+- [Go quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50678318849): Go 1.25.0, module tidy, resolved module graph, dependency/license report, `go test -v -race -coverprofile=coverage.out ./...`, Windows cross-compilation, `go vet ./...` and `go build ./...`.
+- Windows runtime downloader job — passed (`go test -v ./internal/downloader` on `windows-latest`).
+- [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50678318846) with golangci-lint v2.16.0, including gofmt/goimports.
+- Coverage: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/recording` 89.8%, `internal/version` 100.0%.
+- The local container has Go 1.23.2, below the repository's Go 1.25.0 requirement; all authoritative Go validation was performed in GitHub Actions.
 
 ### Acceptance checklist
 
-- [ ] Domain model documented and independent of CLI/downloader internals.
-- [ ] Read-only recursive inventory with relative slash-normalized paths.
-- [ ] Conservative classifications and unknown-file retention.
-- [ ] Deterministic ordering and versioned JSON schema.
-- [ ] No credential or signed URL leakage from metadata.
-- [ ] Missing optional assets represented without failure.
-- [ ] Root/traversal errors handled; symlink/non-regular behavior safe and tested.
-- [ ] Unit tests cover normal, nested, empty, malformed, unknown and failure cases.
-- [ ] Go 1.25 CI passes race tests, vet, build, Windows downloader tests and lint.
-- [ ] Architecture, testing, supported-recording, project-state, handoff and this report updated.
+- [x] Domain model documented and independent of CLI/downloader internals.
+- [x] Read-only recursive inventory with relative slash-normalized paths.
+- [x] Conservative classifications and unknown-file retention.
+- [x] Deterministic ordering and versioned JSON schema.
+- [x] No credential or signed URL leakage from metadata.
+- [x] Missing optional assets represented without failure (empty/missing asset sets are valid manifests).
+- [x] Root/traversal errors handled; symlink and non-regular entries are skipped safely and tested.
+- [x] Unit tests cover normal, nested, empty, malformed, unknown, symlink, named-pipe and root failure cases.
+- [x] Go 1.25 CI passes race tests, vet, build, Windows downloader tests and lint.
+- [x] Architecture, testing, supported-recording, project-state, handoff and this report updated.
 - [ ] User reviews and explicitly approves merge; do not merge automatically.
 
 ## Follow-up candidates (not yet issues)
