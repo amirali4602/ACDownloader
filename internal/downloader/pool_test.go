@@ -507,3 +507,64 @@ func TestDownloadWithPool(t *testing.T) {
 		t.Fatalf("expected pool to do the downloads, got %d completed, %d failed", completed, failed)
 	}
 }
+
+
+func TestPoolConvenienceMethodsCompleteRejectedSubmissions(t *testing.T) {
+	pool := NewDownloadPool(http.DefaultClient, PoolConfig{NumWorkers: 1})
+
+	assertRejected := func(name string, results <-chan DownloadResult) {
+		t.Helper()
+		result, ok := <-results
+		if !ok {
+			t.Fatalf("%s result channel closed without a result", name)
+		}
+		if !errors.Is(result.Err, ErrPoolUnavailable) {
+			t.Fatalf("%s error = %v, want ErrPoolUnavailable", name, result.Err)
+		}
+		if _, ok := <-results; ok {
+			t.Fatalf("%s result channel should close after rejection", name)
+		}
+	}
+
+	assertRejected("MP4", pool.SubmitMP4(context.Background(), "https://example.test/a.mp4", "a.mp4", "", nil, nil))
+	assertRejected("ZIP", pool.SubmitZip(context.Background(), "https://example.test/a.zip", "a.zip", "", nil))
+	assertRejected("VTT", pool.SubmitVTT(context.Background(), "https://example.test/a.vtt", "a.vtt", "", nil))
+	assertRejected("extract", pool.SubmitExtract(context.Background(), "a.zip", "raw", "a.zip"))
+
+	docs := pool.SubmitDocuments(context.Background(), []DocumentInfo{{Name: "doc.pdf"}}, t.TempDir(), nil, "")
+	result, ok := <-docs
+	if !ok || !errors.Is(result.Err, ErrPoolUnavailable) {
+		t.Fatalf("document rejection = %+v (ok=%v), want ErrPoolUnavailable", result, ok)
+	}
+	if _, ok := <-docs; ok {
+		t.Fatal("document results channel should close after rejection")
+	}
+}
+
+func TestPoolRejectsSubmissionsBeforeStart(t *testing.T) {
+	pool := NewDownloadPool(http.DefaultClient, PoolConfig{NumWorkers: 1})
+	if pool.Submit(DownloadJob{Name: "not-started"}) {
+		t.Fatal("expected submission to be rejected before Start")
+	}
+	if err := pool.SubmitAndWait(DownloadJob{Name: "not-started"}); !errors.Is(err, ErrPoolUnavailable) {
+		t.Fatalf("SubmitAndWait error = %v, want ErrPoolUnavailable", err)
+	}
+}
+
+func TestPoolConcurrentSubmitAndStopDoesNotPanic(t *testing.T) {
+	pool := NewDownloadPool(http.DefaultClient, PoolConfig{NumWorkers: 1, QueueSize: 1})
+	pool.Start()
+
+	var submitters sync.WaitGroup
+	for range 20 {
+		submitters.Add(1)
+		go func() {
+			defer submitters.Done()
+			for range 100 {
+				pool.Submit(DownloadJob{Name: "concurrent"})
+			}
+		}()
+	}
+	pool.Stop()
+	submitters.Wait()
+}
