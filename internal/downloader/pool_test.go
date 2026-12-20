@@ -646,3 +646,21 @@ func TestPoolSubmitDocumentsHonorsExplicitOverwrite(t *testing.T) {
 	}
 	assertFileContent(t, dest, []byte("new-document"))
 }
+
+
+func TestPoolSubmitVTTHonorsExplicitOverwrite(t *testing.T) {
+	server := newPoolServer(t, map[string][]byte{"/captions.vtt": []byte("new-caption")})
+	pool := startPool(t, server.Client(), PoolConfig{NumWorkers: 1})
+	dest := filepath.Join(t.TempDir(), "captions.vtt")
+	if err := os.WriteFile(dest, []byte("old-caption"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	result := <-pool.SubmitVTT(
+		context.Background(), server.URL+"/captions.vtt", dest, "", nil, true,
+	)
+	if result.Err != nil {
+		t.Fatalf("explicit VTT overwrite failed: %v", result.Err)
+	}
+	assertFileContent(t, dest, []byte("new-caption"))
+}
