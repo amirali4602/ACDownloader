@@ -49,6 +49,29 @@
 - [x] Go test/race/vet/build and lint pass on the PR head.
 - [x] Issue #6 was closed after user-approved PR #10 merged.
 
-## Next
+## Issue #7 — Define acquisition interfaces and safe transfer lifecycle
 
-Issue #6 PR #10 was merged with explicit user approval as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 is closed. Issue #7 is active on `feat/sprint-01-safe-acquisition-lifecycle`: safe temporary-file transfer, cancellation, HTTP/network error classification and preservation of existing outputs.
+**Status:** In progress on `feat/sprint-01-safe-acquisition-lifecycle`; [draft PR #11](https://github.com/amirali4602/ACDownloader/pull/11) opened for early validation.
+
+Implemented so far:
+- `downloadFile` stages response bytes in a unique temporary file in the destination directory.
+- HTML/ZIP signature and minimum video-size checks run before promotion.
+- The temporary file is flushed, synced and closed before rename into the destination.
+- Temporary files are cleaned up on errors and cancellation.
+- Existing destination files are preserved by default; explicit overwrite is carried through the top-level MP4/ZIP download paths and pool jobs.
+- Network failures, incomplete bodies, HTTP 408, 429 and 5xx are marked transient; HTTP status and Retry-After are retained in a typed error.
+- Added deterministic tests for successful promotion, existing-output preservation, truncated responses and context cancellation.
+
+Early CI on draft PR #11, head `2f103af2ac612098d9e7c41477dfd14e7224cc03`:
+- [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50670055406) — queued at last check.
+- [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50670055444) — in progress at last check.
+
+Remaining acceptance work:
+- Check CI results and fix failures; verify Go formatting/build.
+- Ensure all pool submission paths preserve the overwrite policy and handle stopped/cancelled queue submissions without blocked result channels.
+- Add focused HTTP status classification tests, including Retry-After.
+- Review atomic replacement behavior on Windows and failure cleanup.
+- Inspect the complete PR diff and document API/behavior changes.
+- Run full race/vet/build/lint gates and update this report/handoff with exact final evidence.
+
+Issue #6 PR #10 was merged with explicit user approval as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 is closed.
