@@ -14,8 +14,8 @@ You are my senior Go/software architect, media-processing engineer and technical
 - On PR #9 head `c68812e579668d09fd862ba6c435a7aac237bcbf`, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50647126227) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50647126233) both passed.
 - Active branch: `test/sprint-01-downloader-characterization`, based on merged main at the start of Issue #6 (`aa577351b4376d879b2aace2dff0a5dc6803d1be`).
 - Active issue: [#6 — Characterize existing downloader behavior](https://github.com/amirali4602/ACDownloader/issues/6).
-- [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open on branch `test/sprint-01-downloader-characterization`, head `aebddf2`.
-- On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649023246) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649023178) both passed. The test job passed module checks, license report, race tests, vet and build.
+- [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open on branch `test/sprint-01-downloader-characterization`, (refresh live PR head before acting).
+- On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) both passed. The test job passed module checks, license report, race tests, vet and build.
 - Issue #6 implementation and CI acceptance are complete; PR #10 is unmerged and awaits explicit user approval. Refresh live state before acting.
 - Issue #7 remains open and is next after Issue #6 is accepted.
 - Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
@@ -47,7 +47,7 @@ Implemented in current branch:
 - README and `docs/TESTING.md` link the behavior document.
 - `docs/sprint-reports/sprint-01.md` and `PROJECT_STATE.md` track current progress.
 
-**Acceptance evidence on head `aebddf2`:** [Test / quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50649023246); [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50649023178). Test coverage: `cmd` 25.7%, `internal/downloader` 85.4%, `internal/mp4box` 92.2%, `internal/version` 100.0%. The PR's test workflow passed module tidy, dependency/license checks, `go test -race`, vet and build. Verified Linux only.
+**Acceptance evidence on the latest validated branch revision:** [Test / quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50649023246); [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50649023178). Test coverage: `cmd` 25.7%, `internal/downloader` 85.4%, `internal/mp4box` 92.2%, `internal/version` 100.0%. The PR's test workflow passed module tidy, dependency/license checks, `go test -race`, vet and build. Verified Linux only.
 
 **Next actions:** review PR #10 and obtain explicit user approval to merge. Do not close Issue #6 or merge without approval. After merge, and once the user confirms proceeding, start Issue #7.
 
