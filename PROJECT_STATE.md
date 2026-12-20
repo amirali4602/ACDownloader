@@ -13,7 +13,7 @@
 - Latest branch commit at this update: recorded by the PR head; update this field after each subsequent commit.
 - Baseline upstream commit observed on fork: `dba8401e8599f5dacc4f042707f39681df548770`
 - Current sprint: Sprint 0 — research, licensing, architecture and repository baseline
-- Sprint status: In progress; documentation baseline committed to the work branch. No new application implementation has started.
+- Sprint status: In progress; documentation baseline committed and draft PR #1 open. Issues are now enabled; six tracking issues have been created. No new application implementation has started.
 
 ## Objective
 
@@ -93,11 +93,21 @@ The upstream downloader currently prioritizes direct MP4/VTT extraction and down
 
 ## Current blockers / limitations
 
-- GitHub Issues were disabled on the fork at baseline inspection; enable Issues in repository Settings before creating milestones/issues. The documentation PR is open as draft #1.
+- GitHub Issues are now enabled (verified via repository metadata). Tracking issues #2–#7 are open. The connector exposes issue creation but no milestone-creation action, so milestones still need to be created through the GitHub UI if desired. Documentation PR #1 remains draft/open.
 - Connector does not expose a repository-settings mutation or fork action. File/branch/commit/PR operations are available.
 - No local build/test has been run through the GitHub connector. Any code changes must be tested in a local checkout or CI before acceptance.
 - Embedded MP4Box binary provenance and redistribution obligations need a per-platform audit; upstream `BINARIES.md` identifies GPAC/MP4Box as LGPL-2.1 but does not by itself establish all notices/source-offer/build details.
 
+## GitHub tracking
+
+- [PR #1 — Sprint 0 project baseline](https://github.com/amirali4602/ACDownloader/pull/1)
+- [Issue #2 — Go dependency license inventory](https://github.com/amirali4602/ACDownloader/issues/2)
+- [Issue #3 — MP4Box/GPAC binary audit](https://github.com/amirali4602/ACDownloader/issues/3)
+- [Issue #4 — Baseline Go tests and CI evidence](https://github.com/amirali4602/ACDownloader/issues/4)
+- [Issue #5 — Go module path migration (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/5)
+- [Issue #6 — Downloader characterization tests (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/6)
+- [Issue #7 — Acquisition interfaces and safe transfer lifecycle (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/7)
+
 ## Current next action
 
-Finish Sprint 0 by reviewing dependency and binary licensing, agreeing the architecture and acceptance criteria, enabling GitHub Issues, and completing the baseline documentation. Do not begin Sprint 1 until Sprint 0 acceptance checks are met.
+Finish Sprint 0 by completing the dependency and embedded-binary licensing audits and recording baseline Go test/CI evidence. Create project milestones through GitHub UI if desired; the connected GitHub tools currently do not expose milestone creation. Do not begin Sprint 1 until Sprint 0 acceptance checks are met.
