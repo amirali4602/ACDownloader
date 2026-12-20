@@ -178,7 +178,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 				Cookies:   initialCookies,
 				Referer:   rawURL,
 				Kind:      fileKindZip,
-				Overwrite:  opts.Overwrite,
+				Overwrite: opts.Overwrite,
 			}, logger); err != nil {
 				zipDownloadErr = err
 			}
@@ -468,9 +468,9 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 			vttPath = filepath.Join(rootDir, "captions.vtt")
 			logInfo(logger, "downloading captions", "url", redactURL(vttURL))
 			if err := d.downloadFile(ctx, vttURL, vttPath, downloadOptions{
-				Cookies: captionCookies,
-				Referer: referer,
-				Kind:    fileKindBinary,
+				Cookies:   captionCookies,
+				Referer:   referer,
+				Kind:      fileKindBinary,
 				Overwrite: opts.Overwrite,
 			}, logger); err != nil {
 				log(logger, "vtt download failed", "error", err)
@@ -862,8 +862,8 @@ func (d *Downloader) downloadDocuments(
 				logInfo(logger, "downloading document", "num", numStr, "name", job.Doc.Name)
 
 				if err := d.downloadFile(ctx, job.Doc.DownloadURL, destPath, downloadOptions{
-					Cookies: job.Cookies,
-					Referer: job.Referer,
+					Cookies:   job.Cookies,
+					Referer:   job.Referer,
 					Kind:      fileKindBinary,
 					Overwrite: overwriteExisting,
 				}, logger); err != nil {
