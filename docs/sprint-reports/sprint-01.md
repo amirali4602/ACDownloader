@@ -1,6 +1,6 @@
 # Sprint 1 — Downloader core hardening and tests
 
-**Status:** Issue #5 merged and verified; Issue #6 implementation and CI acceptance complete. [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open and awaiting explicit merge approval.
+**Status:** Issue #5 and Issue #6 complete and merged; Issue #7 is now in progress.
 
 ## Sprint baseline
 
@@ -47,8 +47,8 @@
 - [x] Output collision and archive traversal tests pass.
 - [x] Current supported page patterns and limitations are documented.
 - [x] Go test/race/vet/build and lint pass on the PR head.
-- [ ] Issue #6 is closed only after the user-approved PR is merged.
+- [x] Issue #6 was closed after user-approved PR #10 merged.
 
 ## Next
 
-Review PR #10 and obtain explicit merge approval. After merge, proceed to Issue #7: acquisition boundaries, context cancellation, safe temporary-file transfer, error classification and preservation of existing outputs.
+Issue #6 PR #10 was merged with explicit user approval as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 is closed. Issue #7 is active on `feat/sprint-01-safe-acquisition-lifecycle`: safe temporary-file transfer, cancellation, HTTP/network error classification and preservation of existing outputs.
