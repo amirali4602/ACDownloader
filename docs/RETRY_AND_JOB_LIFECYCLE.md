@@ -38,4 +38,4 @@ If these conditions cannot be established, restart the transfer safely rather th
 
 ## Output safety
 
-Write to unique temporary paths. Validate the completed artifact before atomically promoting it to its final name. Never truncate a previously valid output before the replacement is ready. Preserve raw assets by default.
+Write to unique temporary paths. Validate the completed artifact before atomically promoting it to its final name. Never truncate a previously valid output before the replacement is ready. On Windows, use the native replace-existing move operation so explicit overwrite does not first delete the previous file. Preserve raw assets by default.
