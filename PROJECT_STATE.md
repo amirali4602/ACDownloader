@@ -9,9 +9,11 @@
 - Upstream: https://github.com/keanucz/AdobeConnectDL
 - Default branch: `main`
 - Current work branch: `docs/sprint-00-project-baseline`
+- Open pull request: [#1 — Sprint 0 project baseline](https://github.com/amirali4602/ACDownloader/pull/1)
+- Latest branch commit at this update: recorded by the PR head; update this field after each subsequent commit.
 - Baseline upstream commit observed on fork: `dba8401e8599f5dacc4f042707f39681df548770`
 - Current sprint: Sprint 0 — research, licensing, architecture and repository baseline
-- Sprint status: In progress; baseline documentation being added. No new application implementation has started.
+- Sprint status: In progress; documentation baseline committed to the work branch. No new application implementation has started.
 
 ## Objective
 
@@ -91,7 +93,7 @@ The upstream downloader currently prioritizes direct MP4/VTT extraction and down
 
 ## Current blockers / limitations
 
-- GitHub Issues are disabled on the fork at the time of baseline inspection; enable Issues in repository Settings before creating milestones/issues.
+- GitHub Issues were disabled on the fork at baseline inspection; enable Issues in repository Settings before creating milestones/issues. The documentation PR is open as draft #1.
 - Connector does not expose a repository-settings mutation or fork action. File/branch/commit/PR operations are available.
 - No local build/test has been run through the GitHub connector. Any code changes must be tested in a local checkout or CI before acceptance.
 - Embedded MP4Box binary provenance and redistribution obligations need a per-platform audit; upstream `BINARIES.md` identifies GPAC/MP4Box as LGPL-2.1 but does not by itself establish all notices/source-offer/build details.
