@@ -35,6 +35,10 @@ The raw archive URL is constructed from the recording base path as `output/{reco
 - The current archive parser recognizes legacy `ftfileshare*.xml` and newer `ftresource*.xml` document pods, as well as resource pods containing shared web links.
 - Transcript, chat, lecturer/user mapping and document extraction depend on the raw XML/VTT structures found in the archive.
 
+## Local asset inventory (Sprint 2, Issue #12)
+
+The `internal/recording` package now exposes `InspectDirectory`, a read-only scanner for an already-downloaded recording directory. It returns a versioned JSON-ready manifest with slash-normalized relative paths, conservative asset kinds, byte sizes and extensions in deterministic path order. Known categories include canonical MP4, FLV/F4V segments, ZIP archives, VTT/SRT captions, transcript/chat text, `metadata.json`, recognized Adobe Connect XML evidence files, common office/PDF documents and unknown files. Unknown regular files are retained. The scanner does not parse file contents, inspect media streams, extract archives, write a manifest, or follow symlinks; symlinks and non-regular entries are skipped. It does not read `metadata.json`, so URLs, cookies and session values are not copied into the manifest.
+
 ## Known limitations and unverified cases
 
 - No real Adobe Connect account or credential is needed for the automated test suite; local `httptest` servers exercise the observed request/response behavior. Real-world compatibility across Adobe Connect releases remains unverified.
@@ -43,10 +47,10 @@ The raw archive URL is constructed from the recording base path as `output/{reco
 - The implementation classifies HTTP 500 as an authentication error for page requests. This is inherited behavior and may misclassify unrelated server failures.
 - MP4 validation is intentionally shallow: a non-HTML response and a minimum size do not prove that the file is a valid, complete MP4. Content length, checksums and FFprobe validation are not currently enforced by the acquisition path.
 - ZIP validation initially checks the ZIP signature; full archive parsing occurs later during extraction. Malformed or truncated archives may therefore fail after the ZIP has been downloaded.
-- The existing transfer path writes directly to its destination. Safe temporary-file promotion, cleanup of all partial downloads, retry classification, validated resume and preservation of old files during replacement are separate hardening work tracked by Issue #7.
+- The initial recording inventory classifies files from conservative path/extension patterns only. It does not validate MP4/ZIP contents, parse XML payloads, infer timeline relationships, or run FFprobe.
 - Archive extraction path-containment checks are covered by tests, but additional platform-specific path forms and symlink/hardlink behavior require further security review before treating extraction as fully hardened.
 - There is no exhaustive matrix for private recordings, expired CAS signatures, all caption endpoint variants, all document-pod schemas, very large recordings, or Windows/macOS filesystem semantics.
 
 ## Verification scope
 
-See `internal/downloader/characterization_test.go` and `internal/downloader/downloader_test.go` for deterministic fixtures. The tests cover URL parsing, page discovery patterns, redirects, selected HTTP status handling, missing media, output-name sanitization, existing-output collisions, archive traversal rejection and URL credential redaction. These tests characterize selected behavior; they do not imply that every limitation above has been resolved.
+See `internal/downloader/characterization_test.go`, `internal/downloader/downloader_test.go` and `internal/recording/manifest_test.go` for deterministic fixtures. The tests cover URL parsing, page discovery patterns, redirects, selected HTTP status handling, missing media, output-name sanitization, existing-output collisions, archive traversal rejection and URL credential redaction. These tests characterize selected behavior; they do not imply that every limitation above has been resolved.
