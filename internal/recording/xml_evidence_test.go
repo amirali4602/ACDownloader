@@ -58,7 +58,10 @@ func TestParseXMLEvidenceIndexStreamFixture(t *testing.T) {
 
 func TestParseXMLEvidenceTranscriptFixturesPreservesDistinctEventShapes(t *testing.T) {
 	t.Run("lecture1 includes cycle and chat records", func(t *testing.T) {
-		evidence, err := ParseXMLEvidence("transcriptstream.xml", readEvidenceFixture(t, "lecture1/transcriptstream.xml"))
+		evidence, err := ParseXMLEvidence(
+			"transcriptstream.xml",
+			readEvidenceFixture(t, "lecture1/transcriptstream.xml"),
+		)
 		if err != nil {
 			t.Fatalf("ParseXMLEvidence() error = %v", err)
 		}
