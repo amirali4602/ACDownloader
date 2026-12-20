@@ -34,6 +34,9 @@ func TestParseXMLEvidenceIndexStreamFixture(t *testing.T) {
 		t.Fatalf("record count = %d, want 2", len(evidence.Records))
 	}
 	first := evidence.Records[0]
+	if first.SourcePath != "raw/indexstream.xml" {
+		t.Fatalf("record source path = %q", first.SourcePath)
+	}
 	if first.Method != "onMetaData" || len(first.Attendees) != 5 {
 		t.Fatalf("metadata record = %+v", first)
 	}
@@ -214,6 +217,7 @@ func TestParseXMLEvidenceRejectsMalformedEmptyUnsupportedAndUnsafePaths(t *testi
 		{name: "wrong root", path: "indexstream.xml", data: []byte("<recording/>")},
 		{name: "unsupported resource pod", path: "ftresource7.xml", data: []byte("<root/>")},
 		{name: "absolute path", path: "/tmp/indexstream.xml", data: []byte("<root/>")},
+		{name: "windows absolute path", path: `C:\\recordings\\indexstream.xml`, data: []byte("<root/>")},
 		{name: "parent traversal", path: "../indexstream.xml", data: []byte("<root/>")},
 		{name: "nested traversal", path: "raw/../../indexstream.xml", data: []byte("<root/>")},
 	}
