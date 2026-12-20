@@ -629,3 +629,25 @@ func TestPoolExplicitOverwriteReplacesExistingOutput(t *testing.T) {
 	}
 	assertFileContent(t, dest, video)
 }
+
+
+func TestPoolSubmitDocumentsHonorsExplicitOverwrite(t *testing.T) {
+	server := newPoolServer(t, map[string][]byte{"/doc.pdf": []byte("new-document")})
+	pool := startPool(t, server.Client(), PoolConfig{NumWorkers: 1})
+	destDir := t.TempDir()
+	dest := filepath.Join(destDir, "doc.pdf")
+	if err := os.WriteFile(dest, []byte("old-document"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	results := pool.SubmitDocuments(
+		context.Background(),
+		[]DocumentInfo{{Name: "doc.pdf", DownloadURL: server.URL + "/doc.pdf"}},
+		destDir, nil, "", true,
+	)
+	result, ok := <-results
+	if !ok || result.Err != nil {
+		t.Fatalf("document overwrite result = %+v (ok=%v)", result, ok)
+	}
+	assertFileContent(t, dest, []byte("new-document"))
+}
