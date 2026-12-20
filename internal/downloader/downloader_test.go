@@ -858,3 +858,27 @@ func TestDownloadFileExplicitOverwriteReplacesExistingOutput(t *testing.T) {
 	}
 	assertFileContent(t, dest, payload)
 }
+
+
+func TestDownloadDocumentsHonorsExplicitOverwrite(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("new-document"))
+	}))
+	defer server.Close()
+
+	destDir := t.TempDir()
+	dest := filepath.Join(destDir, "doc.pdf")
+	if err := os.WriteFile(dest, []byte("old-document"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dl := New(server.Client())
+	got := dl.downloadDocuments(
+		context.Background(),
+		[]DocumentInfo{{Name: "doc.pdf", DownloadURL: server.URL}},
+		destDir, nil, "", nil, true,
+	)
+	if got != 1 {
+		t.Fatalf("downloadDocuments() = %d, want 1", got)
+	}
+	assertFileContent(t, dest, []byte("new-document"))
+}
