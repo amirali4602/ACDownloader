@@ -433,7 +433,7 @@ func collectUnsupported(node *xmlEvidenceNode, parent string, elements, attrs ma
 		elements[current] = struct{}{}
 	}
 	for name := range node.attrs {
-		if (node.name == "Message" && (name == "time" || name == "type")) {
+		if node.name == "Message" && (name == "time" || name == "type") {
 			continue
 		}
 		attrs[node.name+"@"+name] = struct{}{}
