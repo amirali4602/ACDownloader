@@ -16,10 +16,10 @@ import (
 
 func TestParseRecordingURLCases(t *testing.T) {
 	tests := []struct {
-		name	string
-		input	string
-		wantID	string
-		wantErr	bool
+		name    string
+		input   string
+		wantID  string
+		wantErr bool
 	}{
 		{name: "https recording", input: "https://example.com/room/recording-1/", wantID: "recording-1"},
 		{name: "scheme is inferred", input: "example.com/room/recording-2", wantID: "recording-2"},
@@ -48,11 +48,11 @@ func TestParseRecordingURLCases(t *testing.T) {
 
 func TestRecordingPageDiscoveryVariants(t *testing.T) {
 	tests := []struct {
-		name	string
-		body	string
-		wantTitle	string
-		wantVideo	string
-		wantVTT	string
+		name      string
+		body      string
+		wantTitle string
+		wantVideo string
+		wantVTT   string
 	}{
 		{
 			name: "HTML video and track elements",
@@ -97,14 +97,14 @@ func TestRecordingPageDiscoveryVariants(t *testing.T) {
 
 func TestFetchPageInfoHTTPStatuses(t *testing.T) {
 	tests := []struct {
-		name	string
-		status	int
-		wantAuth	bool
-		wantErr	bool
+		name     string
+		status   int
+		wantAuth bool
+		wantErr  bool
 	}{
 		{name: "unauthorized", status: http.StatusUnauthorized, wantAuth: true, wantErr: true},
 		{name: "forbidden", status: http.StatusForbidden, wantAuth: true, wantErr: true},
-		{name: "server error is treated as auth required by inherited behavior", status: http.StatusInternalServerError, wantAuth: true, wantErr: true},
+		{\n\t\t\tname:     "server error is treated as auth required by inherited behavior",\n\t\t\tstatus:   http.StatusInternalServerError,\n\t\t\twantAuth: true,\n\t\t\twantErr:  true,\n\t\t},
 		{name: "not found is unexpected status", status: http.StatusNotFound, wantErr: true},
 		{name: "bad gateway is unexpected status", status: http.StatusBadGateway, wantErr: true},
 	}
