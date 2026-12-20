@@ -276,6 +276,7 @@ func (p *DownloadPool) processJob(job DownloadJob) {
 
 // truncateURL shortens a URL for logging purposes.
 func truncateURL(u string) string {
+	u = redactURL(u)
 	if len(u) <= 80 {
 		return u
 	}
