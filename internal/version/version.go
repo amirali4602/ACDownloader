@@ -8,9 +8,9 @@ import (
 // These variables are set at build time using ldflags.
 // Example:
 //
-//	go build -ldflags "-X github.com/keanucz/AdobeConnectDL/internal/version.Version=v1.0.0 \
-//	  -X github.com/keanucz/AdobeConnectDL/internal/version.Commit=abc123 \
-//	  -X github.com/keanucz/AdobeConnectDL/internal/version.Date=2025-01-01T00:00:00Z"
+//	go build -ldflags "-X github.com/amirali4602/ACDownloader/internal/version.Version=v1.0.0 \
+//	  -X github.com/amirali4602/ACDownloader/internal/version.Commit=abc123 \
+//	  -X github.com/amirali4602/ACDownloader/internal/version.Date=2025-01-01T00:00:00Z"
 var (
 	// Version is the semantic version (e.g., v1.0.0).
 	Version = "dev"
