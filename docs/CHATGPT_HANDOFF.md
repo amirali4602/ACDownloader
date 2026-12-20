@@ -12,7 +12,7 @@ You are my senior Go/software architect, media-processing engineer and technical
 - Sprint 0 baseline PR #1 is merged.
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8).
 - Work branch: `chore/sprint-00-ci-acceptance`.
-- Latest verified PR head before this handoff update: `db2211497f4123c49b53e1992480233fc1c3606a`; Test and Lint both pass. Refresh because this document itself creates a new commit.
+- Latest verified PR head before this handoff update: `f5d54177b1fabb198449370a8910030d97d082c2`; Test and Lint both pass. Refresh because this document itself creates a new commit.
 - Sprint 0 acceptance checks pass on the last verified head. PR #8 is open and must not be merged until I explicitly approve merge.
 - Read [PROJECT_STATE.md](../PROJECT_STATE.md), [Sprint 0 report](sprint-reports/sprint-00.md), [architecture](ARCHITECTURE.md), [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md), [licensing](LICENSING.md), [dependencies](../DEPENDENCIES.md), [third-party notices](../THIRD_PARTY_NOTICES.md), [binary disposition](../BINARIES.md), [retry lifecycle](RETRY_AND_JOB_LIFECYCLE.md), and [testing strategy](TESTING.md). Repository docs are authoritative if they contain newer verified information.
 
@@ -33,8 +33,8 @@ PR #8 contains:
 ### Latest verified CI evidence (2026-12-20)
 
 On PR #8 head `1c9d3b946098c222edf89ef172183dcf7bc856a6`, Ubuntu 26.04, Go 1.25.0:
-- [Test / quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50643537571)
-- [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50643537579)
+- [Test / quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50643695666)
+- [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50643695656)
 
 Commands that passed:
 - `go mod download`
