@@ -363,7 +363,7 @@ func (p *DownloadPool) SubmitZip(
 
 	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	job := DownloadJob{
-		Type:      JobTypeZip,
+		Type:       JobTypeZip,
 		Overwrite:  overwriteExisting,
 		Name:       filepath.Base(destPath),
 		URL:        url,
