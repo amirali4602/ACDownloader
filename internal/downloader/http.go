@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 
@@ -153,4 +154,31 @@ func parseVideoElement(body []byte) (videoSrc, vttPath string) {
 			// Ignore other token types (text, end tag, comment, doctype)
 		}
 	}
+}
+
+
+// redactURL removes credentials and signed query values before a URL is written
+// to logs. Non-sensitive query parameters are retained to aid diagnostics.
+func redactURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "[invalid URL]"
+	}
+	if u.User != nil {
+		u.User = url.User("REDACTED")
+	}
+	q := u.Query()
+	for key := range q {
+		lower := strings.ToLower(key)
+		if lower == "session" || lower == "cookie" || lower == "authorization" ||
+			lower == "auth" || lower == "password" || lower == "passwd" ||
+			lower == "secret" || lower == "sig" || lower == "signature" ||
+			lower == "key" || strings.Contains(lower, "token") ||
+			strings.Contains(lower, "secret") || strings.Contains(lower, "signature") {
+			q.Set(key, "[REDACTED]")
+		}
+	}
+	u.RawQuery = q.Encode()
+	u.Fragment = ""
+	return u.String()
 }
