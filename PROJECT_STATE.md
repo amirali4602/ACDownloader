@@ -139,4 +139,4 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 
 ## Current next action
 
-Review [PR #10](https://github.com/amirali4602/ACDownloader/pull/10). Issue #6 implementation and CI acceptance are complete on head `aebddf2`; both [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649023246) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649023178) pass. Do not merge without explicit user approval. After merge and user approval, proceed to Issue #7. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
+Review [PR #10](https://github.com/amirali4602/ACDownloader/pull/10). Issue #6 implementation and CI acceptance are complete on the active PR branch; both [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) pass. Do not merge without explicit user approval. After merge and user approval, proceed to Issue #7. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
