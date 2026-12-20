@@ -81,28 +81,22 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 
 ## Sprint 2 — Recording inspection (in progress)
 
-### Issue #12 — read-only recording asset inventory — complete and merged
+### Completed Issue #12 — read-only recording asset inventory
+- [Issue #12](https://github.com/amirali4602/ACDownloader/issues/12) and [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) are complete; merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`.
 
-- [Issue #12](https://github.com/amirali4602/ACDownloader/issues/12) is closed; [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) merged into `main` as `38bb614e03b02f761f00acee913b7a840796a6dc`.
-- Implemented `internal/recording` with a versioned, deterministic, read-only local asset manifest; relative paths, conservative classification, byte sizes/extensions, unknown-file retention and safe symlink/non-regular skipping.
-- It does not read metadata contents, extract archives, inspect streams or invoke FFprobe/FFmpeg.
-- On the merge commit, [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50679050375), including the Windows downloader runtime job; [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50679050303). Inventory package coverage was 89.8% on the validated implementation revision.
+### Completed Issue #14 — structured XML evidence parsing
+- [Issue #14](https://github.com/amirali4602/ACDownloader/issues/14) and [PR #14](https://github.com/amirali4602/ACDownloader/pull/14) are merged; Issue #14 is closed.
+- Merge commit / current Sprint 2 base: `5383324b7f6db30db47b6ea6336d1348cd4b58e1`.
+- Final PR head: `1cae54916d1dad362691a8f5579243e8590e25a2`.
+- [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50680811969) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50680811887) passed on the final PR head. Both workflows also passed on the merge commit.
+- `internal/recording` now includes the deterministic read-only asset manifest and fixture-grounded `ParseXMLEvidence`. XML timestamps remain raw with unspecified units; resource URLs are omitted; this is not timeline reconstruction.
 
-### Issue #14 — structured Adobe Connect XML evidence parsing — implementation in progress
-
-- [Issue #14](https://github.com/amirali4602/ACDownloader/issues/14) is open.
-- Active branch: `feat/sprint-02-xml-evidence`, based on `38bb614e03b02f761f00acee913b7a840796a6dc`.
-- Fixture inspection is complete. The six checked-in XML fixtures show:
-  - `indexstream.xml`: attendee metadata plus a playEvent record.
-  - `transcriptstream.xml`: CYCLEFORMAT stage messages, optional SND speaker, and a distinct chat-record shape.
-  - `fttitle*.xml`: rich-text markup inside CDATA in Object/newValue.
-  - `ftfileshare*.xml`: file path, name, size and user fields.
-- No raw recording `ftresource*.xml` fixture exists, but `internal/downloader/documents_test.go` contains a synthetic resource-pod fixture. The parser supports only that tested `Array/Object/newValue` shape, extracts file/link metadata fields and omits URL values. Do not generalize this to all resource-pod variants.
-- Added `internal/recording/xml_evidence.go` and `xml_evidence_test.go`. The parser emits versioned deterministic structures with relative source provenance on documents and records, raw timestamps (unit `unspecified`), source-order records, unsupported names (not values), omitted resource URL fields, and common credential-query redaction.
-- Tests exercise all six real anonymized XML fixtures and synthetic malformed, empty, partial, unknown, duplicate, timestamp and path-safety cases.
-- Architecture, testing and supported-recording docs have been updated.
-- Final validated PR head: `dac6e69c40efd7c2635a58bf768ec5131c19cabf`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50680638590), including race tests, Windows cross-compilation, vet/build and Windows downloader runtime; [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50680638534). `internal/recording` coverage is 93.7%. PR #14 is ready for review; do not merge without explicit user approval.
-- Keep work read-only/local: no network access, archive extraction, FFprobe/FFmpeg, timeline reconstruction, CLI, persistence or GUI.
+### Active Issue #15 — FFprobe-based local media stream inspection
+- Issue: [#15 — Inspect local media streams with FFprobe](https://github.com/amirali4602/ACDownloader/issues/15).
+- Branch: `feat/sprint-02-ffprobe-inspection`, based on `5383324b7f6db30db47b6ea6336d1348cd4b58e1`.
+- Goal: bounded, cancellable, local-only FFprobe invocation; typed, deterministic, versioned stream/format evidence with explicit units and an allowlist of fields.
+- Tests should use a fake FFprobe executable; no private recording or real FFmpeg installation should be required in CI.
+- Keep this issue observational: no remote URL probing, timeline correlation, reconstruction, remuxing, transcoding, archive extraction, downloading, CLI/UI or persistence.
 
 
 ## Product behavior requirements to preserve
@@ -147,4 +141,6 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 
 ## First response in a new chat
 
-Refresh live GitHub state. Sprint 2 Issue #12 is complete and merged via PR #13; merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`. Its Go quality gates and lint passed. Continue Issue #14 on `feat/sprint-02-xml-evidence`. Fixture inspection and parser implementation are complete. The six checked-in recording XML files cover indexstream, transcriptstream, fttitle and ftfileshare; the existing downloader synthetic unit test also supplies the ftresource file/link shape. Final head is `dac6e69c40efd7c2635a58bf768ec5131c19cabf`; Go quality gates passed at [run 50680638590](https://github.com/amirali4602/ACDownloader/actions/runs/50680638590), lint passed at [run 50680638534](https://github.com/amirali4602/ACDownloader/actions/runs/50680638534), and `internal/recording` coverage is 93.7%. PR #14 is ready for review. Do not merge without explicit approval. Sprint 1 is complete; do not repeat it. Always end each work session with exact continuation details.
+Refresh live GitHub state before making changes. Sprint 0 and Sprint 1 are complete. Sprint 2 Issue #12 (asset inventory) and Issue #14 (XML evidence parser) are complete and merged. PR #14 merge commit / current baseline: `5383324b7f6db30db47b6ea6336d1348cd4b58e1`; Issue #14 is closed. Both Test (Go quality gates) and Lint passed on the merge commit; final PR-head checks also passed at [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50680811969) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50680811887).
+
+Continue Issue #15 on branch `feat/sprint-02-ffprobe-inspection`: implement local-only, bounded, cancellable FFprobe stream inspection with a typed/versioned deterministic report, explicit units, allowlisted fields, safe errors and fake-executable tests. Do not infer cross-file timelines or implement reconstruction/remux/transcode in this task. Read `PROJECT_STATE.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md` and `docs/sprint-reports/sprint-02.md`. Never merge without explicit user approval. Always end each work session with exact continuation details.
