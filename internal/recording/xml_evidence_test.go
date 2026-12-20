@@ -270,7 +270,7 @@ func TestParseXMLEvidenceRejectsMalformedEmptyUnsupportedAndUnsafePaths(t *testi
 		{name: "empty", path: "indexstream.xml", data: nil},
 		{name: "malformed", path: "indexstream.xml", data: []byte("<root><Message></root>")},
 		{name: "wrong root", path: "indexstream.xml", data: []byte("<recording/>")},
-		{name: "unsupported resource pod", path: "ftresource7.xml", data: []byte("<root/>")},
+		{name: "unknown XML kind", path: "ftunknown7.xml", data: []byte("<root/>")},
 		{name: "absolute path", path: "/tmp/indexstream.xml", data: []byte("<root/>")},
 		{name: "windows absolute path", path: `C:\\recordings\\indexstream.xml`, data: []byte("<root/>")},
 		{name: "parent traversal", path: "../indexstream.xml", data: []byte("<root/>")},
