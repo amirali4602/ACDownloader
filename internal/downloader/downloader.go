@@ -378,7 +378,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 				}
 				docsDir := filepath.Join(rootDir, "documents")
 				logInfo(logger, "downloading documents via pool", "count", len(docs))
-				downloaded := d.downloadDocuments(ctx, docs, docsDir, cookies, referer, logger)
+				downloaded := d.downloadDocuments(ctx, docs, docsDir, cookies, referer, logger, opts.Overwrite)
 				log(logger, "documents downloaded", "downloaded", downloaded, "total", len(docs))
 			}
 
@@ -815,6 +815,7 @@ func (d *Downloader) downloadDocuments(
 	cookies []*http.Cookie,
 	referer string,
 	logger Logger,
+	overwrite bool,
 ) int {
 	if len(docs) == 0 {
 		return 0
@@ -823,7 +824,7 @@ func (d *Downloader) downloadDocuments(
 	// Use shared pool if available
 	if d.pool != nil {
 		logInfo(logger, "downloading documents via pool", "count", len(docs))
-		return d.pool.WaitForDocuments(ctx, docs, destDir, cookies, referer)
+		return d.pool.WaitForDocuments(ctx, docs, destDir, cookies, referer, overwrite)
 	}
 
 	// Fall back to local worker pool
@@ -859,7 +860,8 @@ func (d *Downloader) downloadDocuments(
 				if err := d.downloadFile(ctx, job.Doc.DownloadURL, destPath, downloadOptions{
 					Cookies: job.Cookies,
 					Referer: job.Referer,
-					Kind:    fileKindBinary,
+					Kind:      fileKindBinary,
+					Overwrite: overwrite,
 				}, logger); err != nil {
 					log(logger, "document download failed", "name", job.Doc.Name, "error", err)
 					results <- false
