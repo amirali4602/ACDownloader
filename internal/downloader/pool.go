@@ -395,11 +395,14 @@ func (p *DownloadPool) SubmitVTT(
 	destPath string,
 	referer string,
 	cookies []*http.Cookie,
+	overwrite ...bool,
 ) <-chan DownloadResult {
 	result := make(chan DownloadResult, 1)
 
+	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	job := DownloadJob{
 		Type:     JobTypeVTT,
+		Overwrite: overwriteExisting,
 		Name:     filepath.Base(destPath),
 		URL:      url,
 		DestPath: destPath,
