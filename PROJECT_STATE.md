@@ -13,7 +13,7 @@
 - Latest branch commit at this update: recorded by the PR head; update this field after each subsequent commit.
 - Baseline upstream commit observed on fork: `dba8401e8599f5dacc4f042707f39681df548770`
 - Current sprint: Sprint 0 — research, licensing, architecture and repository baseline
-- Sprint status: In progress; documentation baseline committed and draft PR #1 open. Issues are now enabled; six tracking issues have been created. No new application implementation has started.
+- Sprint status: In progress; documentation baseline committed and draft PR #1 open. Issues are enabled; six tracking issues (#2–#7) have been created. No new application implementation has started.
 
 ## Objective
 
