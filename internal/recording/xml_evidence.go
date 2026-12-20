@@ -56,18 +56,18 @@ type XMLHeader struct {
 }
 
 type XMLRecord struct {
-	SourcePath       string           `json:"source_path"`
-	Ordinal          int              `json:"ordinal"`
-	MessageType      string           `json:"message_type,omitempty"`
-	TimeAttributeRaw string           `json:"time_attribute_raw,omitempty"`
-	TimeAttributeUnit string          `json:"time_attribute_unit"`
-	Method           string           `json:"method,omitempty"`
-	Attendees        []XMLAttendee    `json:"attendees,omitempty"`
-	Transcript       *XMLTranscript   `json:"transcript,omitempty"`
-	TitleRichText    string           `json:"title_rich_text,omitempty"`
-	SharedFile       *XMLSharedFile   `json:"shared_file,omitempty"`
-	StringValue      string           `json:"string_value,omitempty"`
-	NumberValue      string           `json:"number_value,omitempty"`
+	SourcePath string `json:"source_path"`
+	Ordinal int `json:"ordinal"`
+	MessageType string `json:"message_type,omitempty"`
+	TimeAttributeRaw string `json:"time_attribute_raw,omitempty"`
+	TimeAttributeUnit string `json:"time_attribute_unit"`
+	Method string `json:"method,omitempty"`
+	Attendees []XMLAttendee `json:"attendees,omitempty"`
+	Transcript *XMLTranscript `json:"transcript,omitempty"`
+	TitleRichText string `json:"title_rich_text,omitempty"`
+	SharedFile *XMLSharedFile `json:"shared_file,omitempty"`
+	StringValue string `json:"string_value,omitempty"`
+	NumberValue string `json:"number_value,omitempty"`
 }
 
 type XMLAttendee struct {
