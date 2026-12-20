@@ -35,6 +35,7 @@ const (
 	XMLEvidenceIndexStream      XMLEvidenceKind = "indexstream"
 	XMLEvidenceTranscriptStream XMLEvidenceKind = "transcriptstream"
 	XMLEvidenceTitle            XMLEvidenceKind = "fttitle"
+	XMLEvidenceResource         XMLEvidenceKind = "ftresource"
 	XMLEvidenceFileShare        XMLEvidenceKind = "ftfileshare"
 )
 
@@ -66,6 +67,7 @@ type XMLRecord struct {
 	Transcript *XMLTranscript `json:"transcript,omitempty"`
 	TitleRichText string `json:"title_rich_text,omitempty"`
 	SharedFile *XMLSharedFile `json:"shared_file,omitempty"`
+	Resources []XMLResource `json:"resources,omitempty"`
 	StringValue string `json:"string_value,omitempty"`
 	NumberValue string `json:"number_value,omitempty"`
 }
@@ -94,6 +96,13 @@ type XMLSharedFile struct {
 	Name     string `json:"name,omitempty"`
 	SizeRaw  string `json:"size_raw,omitempty"`
 	UserName string `json:"user_name,omitempty"`
+}
+
+type XMLResource struct {
+	Name string `json:"name,omitempty"`
+	Type string `json:"type,omitempty"`
+	SizeRaw string `json:"size_raw,omitempty"`
+	EncodedName string `json:"encoded_name,omitempty"`
 }
 
 // ParseXMLEvidence parses one fixture-observed Adobe Connect XML file. sourcePath
@@ -175,6 +184,8 @@ func ParseXMLEvidence(sourcePath string, data []byte) (XMLEvidence, error) {
 				record.Transcript = parseTranscript(object)
 			case XMLEvidenceTitle:
 				record.TitleRichText = safeEvidenceText(childText(object, "newValue"))
+			case XMLEvidenceResource:
+				record.Resources = parseResources(message)
 			case XMLEvidenceFileShare:
 				record.SharedFile = parseSharedFile(object)
 			}
@@ -207,6 +218,8 @@ func evidenceKind(sourcePath string) (XMLEvidenceKind, error) {
 		return XMLEvidenceTranscriptStream, nil
 	case strings.HasPrefix(base, "fttitle") && strings.HasSuffix(base, ".xml"):
 		return XMLEvidenceTitle, nil
+	case strings.HasPrefix(base, "ftresource") && strings.HasSuffix(base, ".xml"):
+		return XMLEvidenceResource, nil
 	case strings.HasPrefix(base, "ftfileshare") && strings.HasSuffix(base, ".xml"):
 		return XMLEvidenceFileShare, nil
 	default:
@@ -356,6 +369,28 @@ func parseTranscript(object *xmlEvidenceNode) *XMLTranscript {
 	return nil
 }
 
+func parseResources(message *xmlEvidenceNode) []XMLResource {
+	array := firstChild(message, "Array")
+	objects := children(array, "Object")
+	resources := make([]XMLResource, 0, len(objects))
+	for _, object := range objects {
+		value := firstChild(object, "newValue")
+		if value == nil {
+			continue
+		}
+		resource := XMLResource{
+			Name:        safeEvidenceText(childText(value, "name")),
+			Type:        safeEvidenceText(childText(value, "resourceType")),
+			SizeRaw:     safeEvidenceText(childText(value, "size")),
+			EncodedName: safeEvidenceText(childText(value, "encodedName")),
+		}
+		if resource.Name != "" || resource.Type != "" {
+			resources = append(resources, resource)
+		}
+	}
+	return resources
+}
+
 func parseSharedFile(object *xmlEvidenceNode) *XMLSharedFile {
 	if firstChild(object, "fileName") == nil && firstChild(object, "filePath") == nil &&
 		firstChild(object, "fileSize") == nil {
@@ -381,6 +416,8 @@ var supportedEvidenceElements = map[string]struct{}{
 	"playEvent": {}, "Number": {}, "CYCLEFORMAT": {}, "MSG": {}, "SND": {},
 	"iconType": {}, "label": {}, "name": {}, "time": {}, "newValue": {},
 	"filePath": {}, "fileName": {}, "fileSize": {}, "userName": {},
+	"Array": {}, "code": {}, "encodedName": {}, "resourceType": {},
+	"size": {}, "url": {}, "downloadUrl": {}, "playbackFileName": {},
 }
 
 func collectUnsupported(node *xmlEvidenceNode, parent string, elements, attrs map[string]struct{}) {
