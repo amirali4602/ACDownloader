@@ -663,3 +663,24 @@ func TestPoolSubmitVTTHonorsExplicitOverwrite(t *testing.T) {
 	}
 	assertFileContent(t, dest, []byte("new-caption"))
 }
+
+func TestPoolConvenienceMethodsCompleteAfterStop(t *testing.T) {
+	pool := NewDownloadPool(http.DefaultClient, PoolConfig{NumWorkers: 1})
+	pool.Start()
+	pool.Stop()
+
+	mp4 := <-pool.SubmitMP4(context.Background(), "https://example.test/a.mp4", "a.mp4", "", nil, nil)
+	if !errors.Is(mp4.Err, ErrPoolUnavailable) {
+		t.Fatalf("MP4 error after Stop = %v, want ErrPoolUnavailable", mp4.Err)
+	}
+	docs := pool.SubmitDocuments(
+		context.Background(), []DocumentInfo{{Name: "doc.pdf"}}, t.TempDir(), nil, "",
+	)
+	result, ok := <-docs
+	if !ok || !errors.Is(result.Err, ErrPoolUnavailable) {
+		t.Fatalf("document error after Stop = %+v (ok=%v), want ErrPoolUnavailable", result, ok)
+	}
+	if _, ok := <-docs; ok {
+		t.Fatal("document result channel should close after stopped-pool rejection")
+	}
+}
