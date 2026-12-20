@@ -566,7 +566,6 @@ func TestPoolConcurrentSubmitAndStopDoesNotPanic(_ *testing.T) {
 	submitters.Wait()
 }
 
-
 func TestPoolFullQueueRejectsConvenienceSubmission(t *testing.T) {
 	started := make(chan struct{})
 	release := make(chan struct{})
@@ -607,7 +606,6 @@ func TestPoolFullQueueRejectsConvenienceSubmission(t *testing.T) {
 	close(release)
 }
 
-
 func TestPoolExplicitOverwriteReplacesExistingOutput(t *testing.T) {
 	video := make([]byte, 2048)
 	copy(video, "new-video-content")
@@ -626,7 +624,6 @@ func TestPoolExplicitOverwriteReplacesExistingOutput(t *testing.T) {
 	}
 	assertFileContent(t, dest, video)
 }
-
 
 func TestPoolSubmitDocumentsHonorsExplicitOverwrite(t *testing.T) {
 	server := newPoolServer(t, map[string][]byte{"/doc.pdf": []byte("new-document")})
