@@ -19,6 +19,7 @@ const (
 	// MediaInspectionSchemaVersion versions the normalized media inspection report.
 	MediaInspectionSchemaVersion = 1
 	defaultFFprobeTimeout        = 30 * time.Second
+	maxFFprobeTimeout            = 5 * time.Minute
 	defaultFFprobeMaxOutputBytes = 8 << 20
 	maxFFprobeOutputBytes        = 64 << 20
 )
@@ -167,6 +168,9 @@ func InspectMedia(ctx context.Context, sourcePath string, options FFprobeOptions
 	timeout := options.Timeout
 	if timeout <= 0 {
 		timeout = defaultFFprobeTimeout
+	}
+	if timeout > maxFFprobeTimeout {
+		timeout = maxFFprobeTimeout
 	}
 	maxOutput := options.MaxOutputBytes
 	if maxOutput <= 0 {
