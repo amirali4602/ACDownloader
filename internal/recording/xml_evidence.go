@@ -21,11 +21,12 @@ const (
 	maxXMLNodes              = 100000
 )
 
-var (
-	// ErrUnsupportedXMLKind indicates that the filename does not identify a
-	// supported, fixture-observed Adobe Connect XML evidence format.
-	ErrUnsupportedXMLKind = errors.New("unsupported Adobe Connect XML evidence kind")
-	secretQueryValue       = regexp.MustCompile(`(?i)([?&](?:session|token|auth|signature|sig|cookie|key|password|credential)=)[^&\s"'<>]+`)
+// ErrUnsupportedXMLKind indicates that the filename does not identify a
+// supported, fixture-observed Adobe Connect XML evidence format.
+var ErrUnsupportedXMLKind = errors.New("unsupported Adobe Connect XML evidence kind")
+
+var secretQueryValue = regexp.MustCompile(
+	`(?i)([?&](?:session|token|auth|signature|sig|cookie|key|password|credential)=)[^&\\s"'<>]+`,
 )
 
 type XMLEvidenceKind string
@@ -104,7 +105,11 @@ func ParseXMLEvidence(sourcePath string, data []byte) (XMLEvidence, error) {
 		return XMLEvidence{}, err
 	}
 	if len(data) > maxXMLEvidenceBytes {
-		return XMLEvidence{}, fmt.Errorf("parse XML evidence %q: file exceeds %d-byte limit", normalizedPath, maxXMLEvidenceBytes)
+		return XMLEvidence{}, fmt.Errorf(
+			"parse XML evidence %q: file exceeds %d-byte limit",
+			normalizedPath,
+			maxXMLEvidenceBytes,
+		)
 	}
 
 	kind, err := evidenceKind(normalizedPath)
@@ -188,7 +193,7 @@ func normalizeEvidencePath(sourcePath string) (string, error) {
 	if sourcePath == "" || cleaned == "." || path.IsAbs(cleaned) ||
 		cleaned == ".." || strings.HasPrefix(cleaned, "../") ||
 		filepath.IsAbs(sourcePath) || isWindowsDrivePath {
-		return "", fmt.Errorf("XML evidence source path must be a non-empty relative path")
+		return "", errors.New("XML evidence source path must be a non-empty relative path")
 	}
 	return cleaned, nil
 }
