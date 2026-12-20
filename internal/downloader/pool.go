@@ -363,15 +363,15 @@ func (p *DownloadPool) SubmitZip(
 
 	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	job := DownloadJob{
-		Type:       JobTypeZip,
-		Overwrite:  overwriteExisting,
-		Name:       filepath.Base(destPath),
-		URL:        url,
-		DestPath:   destPath,
-		Cookies:    cookies,
-		Referer:    referer,
-		Kind:       fileKindZip,
-		Ctx:        ctx,
+		Type:      JobTypeZip,
+		Overwrite: overwriteExisting,
+		Name:      filepath.Base(destPath),
+		URL:       url,
+		DestPath:  destPath,
+		Cookies:   cookies,
+		Referer:   referer,
+		Kind:      fileKindZip,
+		Ctx:       ctx,
 		OnComplete: func(err error) {
 			if err != nil {
 				result <- DownloadResult{Err: err}
@@ -399,14 +399,14 @@ func (p *DownloadPool) SubmitVTT(
 	result := make(chan DownloadResult, 1)
 
 	job := DownloadJob{
-		Type:       JobTypeVTT,
-		Name:       filepath.Base(destPath),
-		URL:        url,
-		DestPath:   destPath,
-		Cookies:    cookies,
-		Referer:    referer,
-		Kind:       fileKindBinary,
-		Ctx:        ctx,
+		Type:     JobTypeVTT,
+		Name:     filepath.Base(destPath),
+		URL:      url,
+		DestPath: destPath,
+		Cookies:  cookies,
+		Referer:  referer,
+		Kind:     fileKindBinary,
+		Ctx:      ctx,
 		OnComplete: func(err error) {
 			if err != nil {
 				result <- DownloadResult{Err: err}
