@@ -72,12 +72,12 @@ Observed data shapes:
 - Transcript stream: `CYCLEFORMAT/MSG` stage records, optional `SND` speaker in lecture5, and chat Objects with `iconType`, `label`, `name`, and child `time` in lecture1.
 - Title pods: `Object/newValue` CDATA containing rich-text markup. It is retained as opaque text rather than interpreted as HTML.
 - File-share pod: message time/type and Object fields `filePath`, `fileName`, `fileSize`, and `userName`.
-- No `ftresource*.xml` file exists in the checked-in anonymized fixtures. Although the inherited downloader has separate resource-pod extraction logic and synthetic tests, this new normalized parser does not claim a fixture-validated resource schema.
+- No raw recording `ftresource*.xml` file exists. However, `internal/downloader/documents_test.go` includes a synthetic resource-pod XML fixture with `Array/Object/newValue` file and link entries. The structured parser supports that exact tested shape, extracting name, type, size and encoded name while omitting URL values; this is not a claim of compatibility with all real resource-pod variants.
 
 ### Implementation added (CI pending)
 
 - `internal/recording/xml_evidence.go`: typed schema-versioned evidence models and `ParseXMLEvidence`.
-- Supports only the four fixture-observed filename families: indexstream, transcriptstream, fttitle and ftfileshare.
+- Supports four real recording-fixture filename families (indexstream, transcriptstream, fttitle and ftfileshare) plus the synthetic ftresource unit-test shape.
 - Stores the relative source path, header metadata, source-order message ordinal, message type/method and observed typed payloads.
 - Timestamp strings are preserved raw with unit `unspecified`; no millisecond conversion or cross-file timeline inference is performed.
 - Unknown element/attribute names are reported deterministically without copying their values. Common credential-bearing query values in retained strings are redacted.
