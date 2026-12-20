@@ -835,3 +835,26 @@ func TestDownloadFileClassifiesHTTPStatusAndRetryAfter(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDownloadFileExplicitOverwriteReplacesExistingOutput(t *testing.T) {
+	payload := []byte("new-complete-payload")
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/octet-stream")
+		_, _ = w.Write(payload)
+	}))
+	defer server.Close()
+
+	dest := filepath.Join(t.TempDir(), "existing.bin")
+	if err := os.WriteFile(dest, []byte("old-valid-output"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dl := New(server.Client())
+	if err := dl.downloadFile(
+		context.Background(), server.URL, dest,
+		downloadOptions{Kind: fileKindBinary, Overwrite: true}, nil,
+	); err != nil {
+		t.Fatalf("explicit overwrite failed: %v", err)
+	}
+	assertFileContent(t, dest, payload)
+}
