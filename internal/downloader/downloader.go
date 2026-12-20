@@ -818,8 +818,9 @@ func (d *Downloader) downloadDocuments(
 	cookies []*http.Cookie,
 	referer string,
 	logger Logger,
-	overwrite bool,
+	overwrite ...bool,
 ) int {
+	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	if len(docs) == 0 {
 		return 0
 	}
@@ -827,7 +828,7 @@ func (d *Downloader) downloadDocuments(
 	// Use shared pool if available
 	if d.pool != nil {
 		logInfo(logger, "downloading documents via pool", "count", len(docs))
-		return d.pool.WaitForDocuments(ctx, docs, destDir, cookies, referer, overwrite)
+		return d.pool.WaitForDocuments(ctx, docs, destDir, cookies, referer, overwriteExisting)
 	}
 
 	// Fall back to local worker pool
@@ -864,7 +865,7 @@ func (d *Downloader) downloadDocuments(
 					Cookies: job.Cookies,
 					Referer: job.Referer,
 					Kind:      fileKindBinary,
-					Overwrite: overwrite,
+					Overwrite: overwriteExisting,
 				}, logger); err != nil {
 					log(logger, "document download failed", "name", job.Doc.Name, "error", err)
 					results <- false
