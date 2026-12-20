@@ -474,7 +474,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 				log(logger, "vtt download failed", "error", err)
 				vttPath = ""
 			} else {
-				log(logger, "vtt downloaded", "path", vttPath)
+				log(logger, "vtt downloaded", "path", redactURL(vttPath))
 				d.processVTT(ctx, vttPath, result.MP4Path, rootDir, lecturerName, userMapping, opts.MP4Box, logger)
 			}
 		}
@@ -581,7 +581,7 @@ func (d *Downloader) fetchPageInfo(ctx context.Context, pageURL, session string,
 	}
 
 	if videoSrc != "" {
-		log(logger, "video src discovered", "url", videoSrc)
+		log(logger, "video src discovered", "url", redactURL(videoSrc))
 	}
 	if vttPath != "" {
 		log(logger, "vtt track discovered", "path", vttPath)
@@ -654,7 +654,7 @@ func (d *Downloader) downloadFile(
 		logger,
 		"download response",
 		"url",
-		fileURL,
+		redactURL(fileURL),
 		"status",
 		resp.StatusCode,
 		"content-type",
