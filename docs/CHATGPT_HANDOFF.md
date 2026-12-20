@@ -88,14 +88,21 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 - It does not read metadata contents, extract archives, inspect streams or invoke FFprobe/FFmpeg.
 - On the merge commit, [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50679050375), including the Windows downloader runtime job; [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50679050303). Inventory package coverage was 89.8% on the validated implementation revision.
 
-### Issue #14 — parse Adobe Connect XML into structured recording evidence — next
+### Issue #14 — structured Adobe Connect XML evidence parsing — implementation in progress
 
 - [Issue #14](https://github.com/amirali4602/ACDownloader/issues/14) is open.
 - Active branch: `feat/sprint-02-xml-evidence`, based on `38bb614e03b02f761f00acee913b7a840796a6dc`.
-- First inspect and document the existing anonymized XML fixtures. Do not design against guessed schemas or infer meaning from filenames alone.
-- Add typed, versioned and deterministic structures for only observed XML variants; retain source-file provenance and explicit timestamp units. Preserve ambiguous timestamp values without guessing.
-- Keep parsing read-only and local. No URL fetching, archive extraction, FFprobe/FFmpeg, timeline reconstruction heuristics, CLI, persistence or GUI changes.
-- Acceptance criteria and tests are defined in Issue #14.
+- Fixture inspection is complete. The six checked-in XML fixtures show:
+  - `indexstream.xml`: attendee metadata plus a playEvent record.
+  - `transcriptstream.xml`: CYCLEFORMAT stage messages, optional SND speaker, and a distinct chat-record shape.
+  - `fttitle*.xml`: rich-text markup inside CDATA in Object/newValue.
+  - `ftfileshare*.xml`: file path, name, size and user fields.
+- No checked-in `ftresource*.xml` fixture exists. Do not assume its schema; the structured parser currently excludes it.
+- Added `internal/recording/xml_evidence.go` and `xml_evidence_test.go`. The parser emits versioned deterministic structures with relative source provenance, raw timestamps (unit `unspecified`), source-order records, unsupported names (not values), and common credential-query redaction.
+- Tests exercise all six real anonymized XML fixtures and synthetic malformed, empty, partial, unknown, duplicate, timestamp and path-safety cases.
+- Architecture, testing and supported-recording docs have been updated.
+- CI is not yet validated for the current branch head. Refresh live branch/commit/Actions state and fix any failures before requesting review.
+- Keep work read-only/local: no network access, archive extraction, FFprobe/FFmpeg, timeline reconstruction, CLI, persistence or GUI.
 
 
 ## Product behavior requirements to preserve
@@ -140,4 +147,4 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 
 ## First response in a new chat
 
-Refresh live GitHub state. Sprint 2 Issue #12 is complete and merged via PR #13; merge commit is `38bb614e03b02f761f00acee913b7a840796a6dc`. Go quality gates (including Windows downloader runtime) and lint passed on that commit. Continue Issue #14 on `feat/sprint-02-xml-evidence`, based on the merge commit. Start by inspecting existing anonymized XML fixtures and documenting observed formats before designing parser structures. Do not guess XML schemas or timestamp units. Keep the work read-only/local and out of FFprobe/reconstruction/CLI scope. Sprint 1 is complete; do not repeat it. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
+Refresh live GitHub state. Sprint 2 Issue #12 is complete and merged via PR #13; merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`. Its Go quality gates and lint passed. Continue Issue #14 on `feat/sprint-02-xml-evidence`. Fixture inspection is complete; the six checked-in XML files establish indexstream attendee/playEvent data, transcript cycle/chat variants, fttitle rich text, and ftfileshare metadata. The parser and tests have been added in `internal/recording/xml_evidence.go` and `xml_evidence_test.go`. No `ftresource` fixture is checked in, so do not claim structured parser support for it. Current implementation CI is not yet validated: refresh the branch head and Actions, run/fix quality gates, then update docs and prepare a review PR. Do not merge without explicit approval. Sprint 1 is complete; do not repeat it. Always end each work session with exact continuation details.
