@@ -178,7 +178,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 				Cookies:   initialCookies,
 				Referer:   rawURL,
 				Kind:      fileKindZip,
-				Overwrite: opts.Overwrite,
+				Overwrite:  opts.Overwrite,
 			}, logger); err != nil {
 				zipDownloadErr = err
 			}
