@@ -2,13 +2,13 @@
 
 ## Unit tests
 
-Cover URL parsing and redaction, page discovery, response classification, download destination handling, archive extraction safety, metadata parsing, read-only recording inventory (classification, stable ordering, relative paths, symlink handling and credential exclusion), and XML evidence parsing (fixture-observed document variants, source provenance, unknown-field diagnostics, malformed/partial input, raw timestamps, deterministic JSON and secret redaction), retry policy, resume validators, job state transitions and FFmpeg/FFprobe command construction.
+Cover URL parsing and redaction, page discovery, response classification, download destination handling, archive extraction safety, metadata parsing, read-only recording inventory (classification, stable ordering, relative paths, symlink handling and credential exclusion), and XML evidence parsing (fixture-observed document variants, source provenance, unknown-field diagnostics, malformed/partial input, raw timestamps, deterministic JSON and secret redaction), retry policy, resume validators, job state transitions FFmpeg/FFprobe command construction, and local media inspection with a fake FFprobe executable (multi-stream JSON, optional fields, malformed/trailing JSON, process errors, missing executable, cancellation/timeouts, output bounds and path validation).
 
 ## Integration tests
 
 Use deterministic local HTTP test servers and small synthetic media fixtures. Tests must not depend on private university recordings or require real Adobe Connect credentials. Keep a separate opt-in manual test plan for recordings the tester is authorized to access.
 
-See [Supported recording patterns and current limitations](SUPPORTED_RECORDINGS.md) for characterized page-discovery, asset-acquisition and XML evidence formats. `internal/recording` tests reuse the anonymized downloader XML fixtures and synthetic XML/filesystem fixtures; they do not parse media streams, infer a complete timeline, or prove compatibility across Adobe Connect releases.
+See [Supported recording patterns and current limitations](SUPPORTED_RECORDINGS.md) for characterized page-discovery, asset-acquisition, XML evidence and local media-inspection behavior. XML tests reuse anonymized downloader fixtures; FFprobe adapter tests use the current test executable as a fake child process, so CI does not require FFmpeg or private recordings. Media inspection parses allowlisted stream/format facts only; it does not infer a complete timeline or prove compatibility across Adobe Connect releases.
 
 ## Media validation
 
@@ -21,7 +21,7 @@ Use FFprobe to verify:
 
 ## Cross-platform CI
 
-Run Go unit tests on Windows, Ubuntu and macOS. Run race detection on a supported Linux runner. Test external FFmpeg/FFprobe discovery and process cancellation on supported operating systems. Embedded MP4Box build tags should be tested separately from default builds.
+Run Go unit tests on Windows, Ubuntu and macOS. Run race detection on a supported Linux runner. Test external FFprobe discovery, argument handling, bounded output and process cancellation on supported operating systems. Embedded MP4Box build tags should be tested separately from default builds.
 
 ## Acceptance evidence
 
