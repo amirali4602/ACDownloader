@@ -580,11 +580,11 @@ func TestPoolFullQueueRejectsConvenienceSubmission(t *testing.T) {
 
 	pool := startPool(t, server.Client(), PoolConfig{NumWorkers: 1, QueueSize: 1})
 	if !pool.Submit(DownloadJob{
-		Type: JobTypeDocument,
-		Name: "active",
-		URL: server.URL + "/hold",
-		DestPath: filepath.Join(t.TempDir(), "active.bin"),
-		Kind: fileKindBinary,
+		Type:      JobTypeDocument,
+		Name:      "active",
+		URL:       server.URL + "/hold",
+		DestPath:  filepath.Join(t.TempDir(), "active.bin"),
+		Kind:      fileKindBinary,
 	}) {
 		t.Fatal("expected first job to be accepted")
 	}
