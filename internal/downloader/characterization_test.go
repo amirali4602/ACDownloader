@@ -16,14 +16,14 @@ import (
 
 func TestParseRecordingURLCases(t *testing.T) {
 	tests := []struct {
-		name    string
-		input   string
-		wantID  string
-		wantErr bool
+		name\tstring
+		input\tstring
+		wantID\tstring
+		wantErr\tbool
 	}{
 		{name: "https recording", input: "https://example.com/room/recording-1/", wantID: "recording-1"},
 		{name: "scheme is inferred", input: "example.com/room/recording-2", wantID: "recording-2"},
-		{name: "nested recording path uses final segment", input: "https://example.com/a/b/recording-3", wantID: "recording-3"},
+		{\n\t\t\tname:   "nested recording path uses final segment",\n\t\t\tinput:  "https://example.com/a/b/recording-3",\n\t\t\twantID: "recording-3",\n\t\t},
 		{name: "missing host", input: "https:///recording", wantErr: true},
 		{name: "missing recording ID", input: "https://example.com/", wantErr: true},
 		{name: "malformed escape", input: "https://%zz", wantErr: true},
@@ -44,11 +44,11 @@ func TestParseRecordingURLCases(t *testing.T) {
 
 func TestRecordingPageDiscoveryVariants(t *testing.T) {
 	tests := []struct {
-		name       string
-		body       string
-		wantTitle  string
-		wantVideo  string
-		wantVTT    string
+		name\tstring
+		body\tstring
+		wantTitle\tstring
+		wantVideo\tstring
+		wantVTT\tstring
 	}{
 		{
 			name: "HTML video and track elements",
@@ -93,10 +93,10 @@ func TestRecordingPageDiscoveryVariants(t *testing.T) {
 
 func TestFetchPageInfoHTTPStatuses(t *testing.T) {
 	tests := []struct {
-		name       string
-		status     int
-		wantAuth   bool
-		wantErr    bool
+		name\tstring
+		status\tint
+		wantAuth\tbool
+		wantErr\tbool
 	}{
 		{name: "unauthorized", status: http.StatusUnauthorized, wantAuth: true, wantErr: true},
 		{name: "forbidden", status: http.StatusForbidden, wantAuth: true, wantErr: true},
