@@ -56,22 +56,26 @@ func TestRecordingPageDiscoveryVariants(t *testing.T) {
 	}{
 		{
 			name:      "HTML video and track elements",
-			body:      `<html><head><title>HTML Recording</title></head><body><video src="/media.mp4"><track src="/captions.vtt"></video></body></html>`,
-			wantTitle: "HTML Recording", wantVideo: "/media.mp4", wantVTT: "/captions.vtt",
+			body:      `<title>HTML</title><video src="/media.mp4"><track src="/captions.vtt"></video>`,
+			wantTitle: "HTML",
+			wantVideo: "/media.mp4",
+			wantVTT:   "/captions.vtt",
 		},
 		{
 			name:      "JavaScript transcript filename fallback",
-			body: `<html><head><title>JS Captions</title></head><script>var transcriptFilename = 'lecture\x20captions.vtt';</script></html>`,
-			wantTitle: "JS Captions", wantVTT: "lecture captions.vtt",
+			body:      `<title>JS</title><script>var transcriptFilename = 'lecture\x20captions.vtt';</script>`,
+			wantTitle: "JS",
+			wantVTT:   "lecture captions.vtt",
 		},
 		{
 			name:      "CAS stream takes precedence over video element",
-			body: `<title>CAS Recording</title><video src="/fallback.mp4"></video><script>var casRecordingURL = '/signed.mp4?token=secret';</script>`,
-			wantTitle: "CAS Recording", wantVideo: "/signed.mp4?token=secret",
+			body:      `<title>CAS</title><video src="/fallback.mp4"></video><script>var casRecordingURL = '/signed.mp4?token=secret';</script>`,
+			wantTitle: "CAS",
+			wantVideo: "/signed.mp4?token=secret",
 		},
 		{
 			name:      "malformed HTML returns available title without inventing media",
-			body: `<html><title>Partial page</title><video><track></html>`,
+			body:      `<html><title>Partial page</title><video><track></html>`,
 			wantTitle: "Partial page",
 		},
 	}
@@ -94,7 +98,6 @@ func TestRecordingPageDiscoveryVariants(t *testing.T) {
 		})
 	}
 }
-
 func TestFetchPageInfoHTTPStatuses(t *testing.T) {
 	tests := []struct {
 		name     string
