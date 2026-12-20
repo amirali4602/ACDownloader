@@ -17,7 +17,7 @@ You are my senior Go/software architect, media-processing engineer and technical
 - PR #10 is merged. Current active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
 - On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) both passed. The test job passed module checks, license report, race tests, vet and build.
 - Issue #6 is merged and closed. Issue #7 is the active task; refresh live branch and CI state before acting.
-- Issue #7 is open and actively being implemented on `feat/sprint-01-safe-acquisition-lifecycle`.
+- Issue #7 is open and actively being implemented on `feat/sprint-01-safe-acquisition-lifecycle`; [draft PR #11](https://github.com/amirali4602/ACDownloader/pull/11) is open at head `2f103af2ac612098d9e7c41477dfd14e7224cc03`.
 - Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
 
 ## Product objective
@@ -54,6 +54,12 @@ Implemented in current branch:
 Current behavior limitations are deliberately documented, not solved in this task. In particular, transfers still write directly to destination paths and are not yet protected by the safe temp-file/promotion lifecycle. Do not silently expand Issue #6 into Issue #7.
 
 ### Issue #7 — safe acquisition lifecycle — active
+
+Draft PR #11 currently contains the first safe-transfer implementation: unique sibling temporary files, validation before promotion, fsync/close before rename, cleanup on failure/cancellation, default preservation of existing files, explicit overwrite propagation for main MP4/ZIP paths, and transient network/HTTP status classification. Tests cover success, collision preservation, truncated response and cancellation.
+
+Early CI at PR head `2f103af2ac612098d9e7c41477dfd14e7224cc03`: [Test / quality gates queued](https://github.com/amirali4602/ACDownloader/actions/runs/50670055406); [Lint in progress](https://github.com/amirali4602/ACDownloader/actions/runs/50670055444). Refresh these checks; do not assume they passed.
+
+**Next steps:** resolve CI failures; verify pool queue cancellation and stopped-pool submission behavior; add status/Retry-After tests; review Windows overwrite/rename behavior; run test/race/vet/build/lint; update report/state/handoff; then request review. Keep PR draft until acceptance criteria are met.
 
 - [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7).
 - After Issue #6's PR is accepted and merged with user approval, proceed to Issue #7: testable discovery/transfer boundaries, context cancellation, temporary downloads, validation before promotion, transient/permanent error classification and preserving valid existing outputs.
