@@ -23,6 +23,17 @@
 - No local Go tests were run through the GitHub connector. CI or a local checkout is required for executable verification.
 - Embedded MP4Box binary version/build details and LGPL compliance materials require further audit.
 
+## Tracking created after Issues were enabled
+
+- [#2 — Go dependency license inventory](https://github.com/amirali4602/ACDownloader/issues/2)
+- [#3 — MP4Box/GPAC binary audit](https://github.com/amirali4602/ACDownloader/issues/3)
+- [#4 — Baseline Go tests and CI evidence](https://github.com/amirali4602/ACDownloader/issues/4)
+- [#5 — Go module path migration (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/5)
+- [#6 — Downloader characterization tests (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/6)
+- [#7 — Acquisition interfaces and safe transfer lifecycle (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/7)
+
+Repository metadata now confirms `has_issues: true`. The connected tools do not expose milestone creation, so no milestones have been created.
+
 ## Not yet completed
 
 - Full direct/transitive dependency license inventory.
