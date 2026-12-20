@@ -178,6 +178,13 @@ func (p *DownloadPool) reject(job DownloadJob, err error) {
 	}
 }
 
+func submissionError(job DownloadJob) error {
+	if job.Ctx != nil && job.Ctx.Err() != nil {
+		return job.Ctx.Err()
+	}
+	return ErrPoolUnavailable
+}
+
 // SubmitAndWait submits a job and waits for it to complete, returning any error.
 func (p *DownloadPool) SubmitAndWait(job DownloadJob) error {
 	done := make(chan error, 1)
@@ -191,7 +198,7 @@ func (p *DownloadPool) SubmitAndWait(job DownloadJob) error {
 	}
 
 	if !p.Submit(job) {
-		p.reject(job, ErrPoolUnavailable)
+		p.reject(job, submissionError(job))
 	}
 
 	return <-done
@@ -338,7 +345,7 @@ func (p *DownloadPool) SubmitMP4(
 	}
 
 	if !p.Submit(job) {
-		p.reject(job, ErrPoolUnavailable)
+		p.reject(job, submissionError(job))
 	}
 	return result
 }
@@ -376,7 +383,7 @@ func (p *DownloadPool) SubmitZip(
 	}
 
 	if !p.Submit(job) {
-		p.reject(job, ErrPoolUnavailable)
+		p.reject(job, submissionError(job))
 	}
 	return result
 }
@@ -411,7 +418,7 @@ func (p *DownloadPool) SubmitVTT(
 	}
 
 	if !p.Submit(job) {
-		p.reject(job, ErrPoolUnavailable)
+		p.reject(job, submissionError(job))
 	}
 	return result
 }
@@ -437,7 +444,7 @@ func (p *DownloadPool) SubmitExtract(ctx context.Context, zipPath, extractDir, n
 	}
 
 	if !p.Submit(job) {
-		p.reject(job, ErrPoolUnavailable)
+		p.reject(job, submissionError(job))
 	}
 	return result
 }
@@ -495,7 +502,7 @@ func (p *DownloadPool) SubmitDocuments(
 			},
 		}
 		if !p.Submit(job) {
-			p.reject(job, ErrPoolUnavailable)
+			p.reject(job, submissionError(job))
 		}
 	}
 
