@@ -173,8 +173,8 @@ func redactURL(raw string) string {
 		if lower == "session" || lower == "cookie" || lower == "authorization" ||
 			lower == "auth" || lower == "password" || lower == "passwd" ||
 			lower == "secret" || lower == "sig" || lower == "signature" ||
-			lower == "key" || strings.Contains(lower, "token") ||
-			strings.Contains(lower, "secret") || strings.Contains(lower, "signature") || strings.Contains(lower, "key") ||
+			strings.Contains(lower, "token") || strings.Contains(lower, "secret") ||
+			strings.Contains(lower, "signature") || strings.Contains(lower, "key") ||
 			strings.Contains(lower, "credential") || lower == "policy" {
 			q.Set(key, "[REDACTED]")
 		}
