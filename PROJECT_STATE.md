@@ -31,9 +31,9 @@ The validated PR head was `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b`; PR #11 is 
 
 - First task: [Issue #12 — Add a read-only recording asset inventory and manifest](https://github.com/amirali4602/ACDownloader/issues/12).
 - Working branch: `feat/sprint-02-recording-inventory`.
-- Validated implementation revision: `c6d336a3883368286f42c1e6d10eb9bc819054cb`; [draft PR #13](https://github.com/amirali4602/ACDownloader/pull/13) contains the live branch head (refresh GitHub before continuing).
+- Validated implementation revision: `c6d336a3883368286f42c1e6d10eb9bc819054cb`; [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) is ready for review; refresh GitHub for its live head.
 - Implemented in this branch: `internal/recording/manifest.go` and `manifest_test.go`. The scanner is read-only, deterministic, uses relative slash-normalized paths, conservatively classifies known file types, retains unknown regular files, skips symlinks/non-regular entries and never reads metadata contents.
-- Validation: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50678318849) on the implementation revision, including `go test -race`, Windows cross-compilation, `go vet`, build, dependency/license checks and the Windows downloader runtime job. [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50678318846). `internal/recording` coverage is 89.8%. The local Go 1.23.2 toolchain is below the required 1.25.0, so CI is the authoritative test evidence. PR #13 remains a draft pending documentation sync and final review.
+- Validation: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50678318849) on the implementation revision, including `go test -race`, Windows cross-compilation, `go vet`, build, dependency/license checks and the Windows downloader runtime job. [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50678318846). `internal/recording` coverage is 89.8%. The local Go 1.23.2 toolchain is below the required 1.25.0, so CI is the authoritative test evidence. PR #13 is ready for review. Wait for user feedback and explicit merge approval.
 - Next: format/review implementation, complete docs and fixtures, run CI on a draft PR, fix any failures, then request user review. Do not merge without explicit approval.
 
 ## Objective
