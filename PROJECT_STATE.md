@@ -1,6 +1,6 @@
 # ACDownloader — Project State
 
-> Authoritative project status. For a ready-to-paste new-chat continuation prompt, use [docs/CHATGPT_HANDOFF.md](docs/CHATGPT_HANDOFF.md). Update both files as progress changes.
+> Authoritative project status. The compact continuation prompt is [docs/CHATGPT_HANDOFF.md](docs/CHATGPT_HANDOFF.md). Keep this file, the handoff and sprint reports synchronized.
 
 ## Repository
 
@@ -8,66 +8,101 @@
 - Repository: https://github.com/amirali4602/ACDownloader
 - Upstream: https://github.com/keanucz/AdobeConnectDL
 - Default branch: `main`
-- Current work branch: `docs/sprint-00-project-baseline`
-- Open pull request: [#1 — Sprint 0 project baseline](https://github.com/amirali4602/ACDownloader/pull/1) (draft; open)
-- Always refresh the live PR/branch head before editing; do not rely on a commit SHA copied from an earlier chat or report.
-- Baseline upstream commit observed on fork: `dba8401e8599f5dacc4f042707f39681df548770`
-- Current sprint: Sprint 0 — research, licensing, architecture and repository baseline
-- Sprint status: In progress. Documentation baseline and partial source-level dependency inventory are committed. No new application implementation has started.
+- Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
+- Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
+- Current work branch: `chore/sprint-00-ci-acceptance`
+- Latest PR head: `1c9d3b946098c222edf89ef172183dcf7bc856a6` (refresh live state before acting)
+- Sprint 0 status: **Acceptance checks complete on PR #8; PR is open and awaiting merge approval.**
+- Do not begin Sprint 1 until PR #8 is merged and the user approves the next sprint.
 
 ## Objective
 
 Build a reliable, cross-platform Adobe Connect recording downloader that can acquire authorized recordings and associated assets, preserve raw inputs, inspect and reconstruct media where technically possible, and produce validated MP4/MKV outputs. A download must not be reported as a successful completed recording if required media reconstruction or validation failed.
 
-The app should support:
+Planned user workflows:
 - Download only (retain source assets; no media processing).
 - Download and process automatically.
 - Process/reconstruct an existing download without downloading again.
 - Retry failed jobs and reprocess with changed output settings.
 - Validate existing outputs.
 - Batch jobs with bounded concurrency, per-job status, and continue-on-failure behavior.
-- Captions, transcripts, chat, metadata, attachments, and links where present.
+- Preserve captions, transcripts, chat, metadata, attachments and links where available.
 
-Use only recordings the user is authorized to access. Do not bypass Adobe Connect authentication, access controls, or DRM. Never expose session tokens in logs or reports.
+Use only recordings the user is authorized to access. Do not bypass Adobe Connect authentication, access controls or DRM. Never expose session tokens in logs or reports.
 
 ## Product and architecture direction
 
-- Core language: Go.
-- CLI: Cobra (retain and improve the upstream CLI).
+- Core: Go.
+- CLI: Cobra; retain and improve the inherited CLI.
 - Desktop GUI: Wails + React + TypeScript, introduced only after stable application services exist.
-- Local job/history store: SQLite, introduced when job persistence is designed.
-- Media tooling: FFmpeg/FFprobe for inspection, validation, remuxing and transcoding when needed. MP4Box may remain an optional tool for a narrowly defined supported operation.
+- Local job/history store: SQLite when job persistence is designed.
+- Media tooling: FFmpeg/FFprobe for inspection, validation, remuxing and transcoding.
 - CI: GitHub Actions.
-- Release automation: GoReleaser, after licensing and packaging review.
-- Keep the core independent of the GUI. CLI and GUI should call the same application/service layer.
+- Release automation: GoReleaser, only after distribution checks are satisfied.
+- Keep the core independent of the GUI. CLI and GUI must call the same application/service layer.
 
-Prefer Adobe's canonical MP4 when available and authorized. If it is unavailable, inspect the raw archive and metadata before attempting reconstruction. Do not assume FLV files can be concatenated in filename or archive order. Preserve source assets and report unsupported or incomplete reconstruction rather than silently dropping streams.
+Prefer Adobe's canonical MP4 when available and authorized. If unavailable, inspect the raw archive and metadata before attempting reconstruction. Do not assume FLV files can be concatenated in filename or archive order. Preserve source assets and report unsupported or incomplete reconstruction rather than silently dropping streams.
 
-## Existing upstream baseline
+## Current inherited application baseline
 
-The fork currently contains the upstream Go CLI and its tests:
+The fork is still based on the upstream Go CLI:
 - `cmd/`: Cobra CLI commands.
 - `internal/downloader/`: recording-page parsing, HTTP download, archive extraction, captions, documents and related assets.
-- `internal/mp4box/`: MP4Box runner and optional embedded binaries.
+- `internal/mp4box/`: adapter for an externally installed MP4Box executable.
 - `internal/version/`: version metadata.
-- Existing CI workflows: test, lint, build/release.
-- Existing module path: `github.com/keanucz/AdobeConnectDL` (must be deliberately migrated before publishing ACDownloader as an independently importable Go module).
+- Current CLI executable and Go module path still use upstream names: `adobeconnectdl` and `github.com/keanucz/AdobeConnectDL`. The deliberate migration is Sprint 1 work.
 
-The upstream downloader currently prioritizes direct MP4/VTT extraction and downloads the raw ZIP for supplementary assets. This is a useful acquisition baseline, not proof that all Adobe Connect recording variants are handled correctly.
+The inherited downloader prioritizes direct MP4/VTT retrieval and downloads a raw ZIP for supplementary assets. This is a useful acquisition baseline, not proof that every Adobe Connect recording variant is handled correctly. The full planned job model, safe resume/retry policy, persistent history and reconstruction pipeline have not yet been implemented.
 
-## User workflow and delivery preferences
+## Sprint 0 — completed acceptance work (PR #8)
 
-- Develop and explain one focused task at a time.
-- Primary development environment: Windows + PowerShell.
-- Give exact file paths and complete relevant file contents or patches.
-- Explain why changes are made; avoid unexplained large code dumps.
-- Run tests and report actual commands/results. Never claim tests ran when they did not.
-- Keep documentation aligned with implemented behavior; label planned features as planned.
-- At the end of every sprint, update this file, add a sprint report, and provide a self-contained continuation prompt for the next chat.
+- Established project objective, architecture, requirements, roadmap, retry/job lifecycle and testing strategy.
+- Modernized README to separate current inherited behavior from planned features and added authorization/security guidance.
+- Corrected golangci-lint v2 configuration: `exhaustive.check: mapliteral`; pinned golangci-lint to v2.16.0 for reproducible CI.
+- CI now runs Go 1.25.0: `go mod download`, `go mod tidy -diff`, `go list -m all`, `go-licenses report ./...`, `go test -v -race -coverprofile=coverage.out ./...`, `go vet ./...`, and `go build ./...`.
+- GoReleaser is configured for this fork's GitHub and GHCR namespaces and no longer enables `embed_mp4box`.
+- Removed inherited compressed GPAC/MP4Box archives and embedded extraction implementation from the current source tree. MP4Box is external-only if needed; no unverified binary is shipped by configured releases. Historical Git commits still retain upstream blobs; do not restore them into distributions.
+- Removed the now-unused sevenzip module requirement and tidied `go.mod`/ `go.sum`.
+- Rebuilt `DEPENDENCIES.md` from the current 3 direct + 17 indirect requirements, recorded the resolved module graph and package-level license report, and preserved separate license notes.
+- Preserved the upstream MIT `LICENSE` and copyright notice.
+
+### CI evidence
+
+Latest PR #8 head `1c9d3b946098c222edf89ef172183dcf7bc856a6`, GitHub Actions, Ubuntu 26.04, Go 1.25.0:
+
+- [Test / quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50643115151)
+- [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50643115198)
+
+Successful commands:
+- `go mod download`
+- `go mod tidy -diff`
+- `go list -m all` — 36 external modules in the resolved build list (plus the main module).
+- `go run github.com/google/go-licenses@v1.6.0 report ./...`
+- `go test -v -race -coverprofile=coverage.out ./...`
+- `go vet ./...`
+- `go build ./...`
+- golangci-lint v2.16.0
+
+Test coverage from the verified run:
+- `cmd`: 25.7%
+- `internal/downloader`: 83.0%
+- `internal/mp4box`: 92.2%
+- `internal/version`: 100.0%
+
+This is Linux CI evidence only. Windows/macOS integration coverage remains later work.
+
+### Sprint 0 issue disposition
+
+- [#2 dependency inventory](https://github.com/amirali4602/ACDownloader/issues/2): resolved for current Go source/build configuration; 20 declared requirements, tidy module files and successful package license report.
+- [#3 MP4Box/GPAC audit](https://github.com/amirali4602/ACDownloader/issues/3): resolved by removing embedded archives and extraction code from the current tree and disabling embedded release builds; no GPAC binary is distributed. Historical Git commits retain the original upstream files.
+- [#4 baseline tests and CI](https://github.com/amirali4602/ACDownloader/issues/4): resolved; test, vet, build, module checks and lint all pass.
+- [#5 module path migration](https://github.com/amirali4602/ACDownloader/issues/5): Sprint 1.
+- [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): Sprint 1.
+- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): Sprint 1.
 
 ## Sprint roadmap
 
-0. Research, licensing, architecture and repository baseline.
+0. Research, licensing, architecture and repository baseline — acceptance work complete; PR #8 awaits merge approval.
 1. Harden and modularize the existing acquisition/downloader core.
 2. Recording inspection and asset inventory.
 3. Media processing and reconstruction pipeline.
@@ -81,39 +116,27 @@ The upstream downloader currently prioritizes direct MP4/VTT extraction and down
 
 ## Important quality requirements
 
-- Separate acquisition status from processing status. A successful download with failed processing remains available for retry/reprocessing without re-downloading.
-- Retry only transient failures (e.g. network interruption, 408, 429, selected 5xx); do not retry permanent invalid-input or authentication failures blindly.
-- Use bounded retries, exponential backoff with jitter, and honor Retry-After where applicable.
-- Resume only when HTTP range support and validators (ETag/Last-Modified) establish that the partial file belongs to the same representation.
+- Separate acquisition status from processing status. Failed processing must remain retryable without another download.
+- Retry only transient failures (network interruptions, 408, 429, selected 5xx); use bounded retries, exponential backoff with jitter and Retry-After.
+- Resume only with range support and matching ETag/Last-Modified validators.
 - Download to temporary files, validate, then atomically promote. Preserve prior valid outputs.
-- Batch continues after an individual failure by default, records each outcome, and exits non-zero if any required job failed.
+- Batch continues after an individual failure by default, records each outcome and exits non-zero if any required job failed.
 - Validate container/streams/duration with FFprobe; do not infer validity from file existence or extension.
 - Protect against path traversal, unsafe archive entries, accidental overwrite, credential leakage and unbounded resource use.
 - Make cancellation and cleanup predictable.
 
-## Current blockers / limitations
+## Working rules
 
-- GitHub Issues are enabled. Issues #2–#7 are open; PR #1 remains draft/open.
-- **Issue #2 — dependency inventory:** `DEPENDENCIES.md` now records 31 declared modules (4 direct, 27 indirect), pinned versions, purposes, repository-level license classifications and upstream license links. MIT, BSD-3-Clause, Apache-2.0 and MPL-2.0 obligations were identified. Still pending: run `go list -m all` with Go 1.25, reconcile the resolved graph, and inspect nested/file-level notices. Do not close #2 yet.
-- **Issue #3 — MP4Box/GPAC:** embedded binary provenance, per-platform versions/checksums/build options and LGPL source/relinking obligations remain unresolved. `BINARIES.md` also lists aria2 as GPL v2; its actual presence/use/distribution scope needs inspection.
-- **Issue #4 — baseline tests/CI:** no test, vet, build or lint command has executed successfully in this workflow. The test and lint YAML files exist on `main` and the PR branch and include `pull_request` triggers. Added `workflow_dispatch` to `.github/workflows/test.yaml` in commit `c55aafd41f880211346aacd1ae753227fa7989b3`; after that PR update, GitHub still reported zero runs for both `pull_request` and `push`, zero repository workflow runs, and no commit statuses. The connected GitHub Actions workflow lookup returned 404 for workflow files even though the Contents API can read them; the connector exposes no workflow-dispatch action. This does not establish whether Actions is disabled in repository settings or the connected app lacks Actions API permission. Do not claim CI passed.
-- Connector does not expose a repository-settings mutation, fork action, or milestone-creation action. No milestones have been created.
-- The local execution container reports Go 1.23.2 (below the go.mod requirement of 1.25.0); cloning the repository from this runtime failed at DNS resolution for github.com. Therefore go list -m all, go test, go vet and build have not been executed locally. Remote execution remains blocked until GitHub Actions can be accessed/enabled or a Go 1.25-capable runner is provided.
-
-## GitHub tracking
-
-- [PR #1 — Sprint 0 project baseline](https://github.com/amirali4602/ACDownloader/pull/1)
-- [Issue #2 — Go dependency license inventory](https://github.com/amirali4602/ACDownloader/issues/2)
-- [Issue #3 — MP4Box/GPAC binary audit](https://github.com/amirali4602/ACDownloader/issues/3)
-- [Issue #4 — Baseline Go tests and CI evidence](https://github.com/amirali4602/ACDownloader/issues/4)
-- [Issue #5 — Go module path migration (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/5)
-- [Issue #6 — Downloader characterization tests (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/6)
-- [Issue #7 — Acquisition interfaces and safe transfer lifecycle (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/7)
-
-## ChatGPT continuation prompt
-
-Use [docs/CHATGPT_HANDOFF.md](docs/CHATGPT_HANDOFF.md) as the single compact prompt to paste into every new ChatGPT chat. It instructs the next chat to verify live GitHub state first, read the project docs, and resume the next unfinished Sprint 0 task without repeating discovery.
+- Refresh live PR, branch, issue and CI state before editing.
+- Work on focused branches and PRs; keep main stable.
+- Every sprint has objective, tasks, files, tests, acceptance criteria, commits, documentation and report.
+- Give exact file paths and complete relevant patches; explain non-obvious decisions.
+- Report only tests actually executed. Never invent results.
+- Keep docs aligned with implemented behavior; distinguish current from planned features.
+- Preserve upstream copyright and independently audit third-party dependencies and executables.
+- At each sprint end, update this file, the handoff and the sprint report, then provide a continuation prompt.
+- Do not merge PRs, publish releases or start a new sprint without satisfying the acceptance gate and obtaining user approval.
 
 ## Current next action
 
-Continue Sprint 0 in order: finish #2 by running `go list -m all` with Go 1.25 and reconciling nested notices; then complete #3's embedded-binary audit and #4's actual test/CI evidence. Modernize the README only after verified behavior and audit status are clear. Do not begin Sprint 1 until Sprint 0 acceptance checks are met.
+Review [PR #8](https://github.com/amirali4602/ACDownloader/pull/8). All Sprint 0 acceptance checks pass on its latest head. Obtain approval to merge it; after merge, begin Sprint 1 using Issues #5–#7. Do not repeat Sprint 0 discovery or re-open completed work without new evidence.
