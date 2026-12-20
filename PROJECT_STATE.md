@@ -55,9 +55,9 @@ The validated PR head was `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b`; PR #11 is 
 
 - [Issue #15](https://github.com/amirali4602/ACDownloader/issues/15) is open.
 - Branch: `feat/sprint-02-ffprobe-inspection`, based on merge commit `5383324b7f6db30db47b6ea6336d1348cd4b58e1`.
-- Implement a bounded, cancellable, local-only FFprobe adapter and a deterministic versioned stream/format evidence report.
-- Decode only allowlisted metadata; retain explicit units and missing values; do not infer timeline relationships or modify source assets.
-- Tests use a fake FFprobe executable and cover multi-stream JSON, malformed output, process failures, missing binary, cancellation/timeouts and output limits.
+- Added `internal/recording/media_inspection.go` with `InspectMedia`, typed versioned report models, explicit units, an allowlist-only FFprobe `show_entries` request, deterministic stream ordering, local regular-file checks, no-shell argument passing, context timeout/cancellation, and bounded stdout (8 MiB default; 64 MiB hard cap) / 5-minute maximum process duration.
+- Added `internal/recording/media_inspection_test.go` using the test executable as a fake FFprobe child process. Tests cover multi-stream audio/video, optional fields, stable JSON, malformed/trailing/empty JSON, non-zero exit without stderr leakage, missing executable, timeout/cancellation, output limits, URL/directory/empty paths and symlink rejection.
+- Local isolated package harness (Go 1.23.2): `go test -race -cover ./...` passed at 85.7% statement coverage. An additional smoke test against installed FFprobe and a generated two-stream MP4 passed. This is not a full repository run; GitHub Actions validation is pending.
 - No reconstruction, remux/transcode, archive extraction, downloading, CLI/UI or persistence in this issue.
 
 ## Objective
@@ -197,4 +197,4 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 
 ## Current next action
 
-Sprint 1 is complete. Sprint 2 Issues #12 and #14 are merged; PR #14 merge commit is `5383324b7f6db30db47b6ea6336d1348cd4b58e1`. Both final PR-head workflows and both merge-commit workflows passed. Continue Issue #15 on `feat/sprint-02-ffprobe-inspection`: implement bounded, cancellable, local-only FFprobe inspection with typed versioned output and fake-executable tests. Do not begin timeline inference or reconstruction. See [Sprint 2 report](docs/sprint-reports/sprint-02.md).
+Sprint 1 is complete. Sprint 2 Issues #12 and #14 are merged; PR #14 merge commit is `5383324b7f6db30db47b6ea6336d1348cd4b58e1`. Both final PR-head workflows and both merge-commit workflows passed. Continue Issue #15 on `feat/sprint-02-ffprobe-inspection`: review the new local-only FFprobe adapter and fake-executable tests, run repository-wide Go 1.25 quality gates and lint in GitHub Actions, fix any failures, then complete acceptance documentation. Do not begin timeline inference or reconstruction. See [Sprint 2 report](docs/sprint-reports/sprint-02.md).
