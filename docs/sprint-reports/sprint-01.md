@@ -1,6 +1,6 @@
 # Sprint 1 — Downloader core hardening and tests
 
-**Status:** Issues #5 and #6 complete and merged; Issue #7 implementation and acceptance work complete on PR #11, which remains unmerged pending review and explicit user approval.
+**Status:** Sprint 1 Issues #5, #6 and #7 are complete and merged.
 
 ## Sprint baseline
 
@@ -51,7 +51,7 @@
 
 ## Issue #7 — Define acquisition interfaces and safe transfer lifecycle
 
-**Status:** Implementation and acceptance work complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) remains unmerged. Issue #7 stays open until the user-approved PR is merged.
+**Status:** Complete; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) merged into `main` as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; Issue #7 closed.
 
 ### Implementation
 
@@ -91,6 +91,7 @@ Automatic retry scheduling and byte-range resume are not implemented by this iss
 - [x] Pool full/stopped/not-started submissions do not leave callers blocked on result channels.
 - [x] HTTP status classification and Retry-After metadata are tested.
 - [x] Windows replacement behavior is implemented and exercised by Windows runtime CI.
-- [x] Linux race/quality gates, Windows cross-compilation, vet, build and lint are validated on the final PR head before review.
+- [x] Linux race/quality gates, Windows cross-compilation, vet, build and lint passed on final PR head `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b` before merge.
+- [x] PR #11 merged into `main`; Issue #7 closed.
 
 Issue #6 PR #10 was merged with explicit user approval as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 is closed.
