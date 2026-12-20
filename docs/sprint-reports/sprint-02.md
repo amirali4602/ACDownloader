@@ -1,6 +1,6 @@
 # Sprint 2 — Recording inspection
 
-**Status:** Issue #12 implementation complete; [draft PR #13](https://github.com/amirali4602/ACDownloader/pull/13) is open for review.
+**Status:** Issue #12 implementation complete; [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) is ready for review.
 
 ## Objective
 
