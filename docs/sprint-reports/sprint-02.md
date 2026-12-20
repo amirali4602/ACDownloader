@@ -113,7 +113,7 @@ Branch: `feat/sprint-02-ffprobe-inspection`, based on merge commit `5383324b7f6d
 - Added `internal/recording/media_inspection.go`: `InspectMedia`, schema version 1, typed format/stream models, allowlisted FFprobe JSON fields, explicit units, stable stream ordering, local regular-file/symlink checks and URL rejection.
 - FFprobe runs with argument arrays (no shell), `-show_entries` allowlisting, `context.WithTimeout`, 30-second default / 5-minute hard timeout, 8 MiB default stdout limit / 64 MiB hard cap, and discarded stderr. Raw tags, filenames and process diagnostics are not retained.
 - Added `internal/recording/media_inspection_test.go` using the Go test executable as a cross-platform fake FFprobe child. It covers multi-stream audio/video, optional fields, deterministic JSON, malformed/trailing/empty JSON, process failure and stderr secrecy, missing executable, timeout/cancellation, output bounds, URL/directory/empty input and symlink rejection.
-- Local isolated harness (Go 1.23.2): `go test -race -cover ./...` passed at 85.7% statement coverage. A generated two-stream MP4 also passed an additional smoke test against the installed FFprobe binary. This is not a full repository test run; GitHub Actions validation is pending.
+- Local isolated harness (Go 1.23.2): `go test -race -cover ./...` passed at 86.1% statement coverage. A generated two-stream MP4 also passed an additional smoke test against the installed FFprobe binary. This is not a full repository test run; GitHub Actions validation is pending.
 
 ### Remaining acceptance work
 
