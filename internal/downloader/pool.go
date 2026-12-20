@@ -401,15 +401,15 @@ func (p *DownloadPool) SubmitVTT(
 
 	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	job := DownloadJob{
-		Type:     JobTypeVTT,
+		Type:      JobTypeVTT,
 		Overwrite: overwriteExisting,
-		Name:     filepath.Base(destPath),
-		URL:      url,
-		DestPath: destPath,
-		Cookies:  cookies,
-		Referer:  referer,
-		Kind:     fileKindBinary,
-		Ctx:      ctx,
+		Name:      filepath.Base(destPath),
+		URL:       url,
+		DestPath:  destPath,
+		Cookies:   cookies,
+		Referer:   referer,
+		Kind:      fileKindBinary,
+		Ctx:       ctx,
 		OnComplete: func(err error) {
 			if err != nil {
 				result <- DownloadResult{Err: err}
