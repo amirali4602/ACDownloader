@@ -55,6 +55,7 @@ type XMLHeader struct {
 }
 
 type XMLRecord struct {
+	SourcePath       string           `json:"source_path"`
 	Ordinal          int              `json:"ordinal"`
 	MessageType      string           `json:"message_type,omitempty"`
 	TimeAttributeRaw string           `json:"time_attribute_raw,omitempty"`
@@ -113,7 +114,7 @@ func ParseXMLEvidence(sourcePath string, data []byte) (XMLEvidence, error) {
 
 	root, err := decodeEvidenceXML(data)
 	if err != nil {
-		return XMLEvidence{}, fmt.Errorf("parse XML evidence %q: malformed or unsupported XML structure", normalizedPath)
+		return XMLEvidence{}, fmt.Errorf("parse XML evidence %q: %w", normalizedPath, err)
 	}
 	if root.name != "root" {
 		return XMLEvidence{}, fmt.Errorf("parse XML evidence %q: expected root element", normalizedPath)
@@ -149,6 +150,7 @@ func ParseXMLEvidence(sourcePath string, data []byte) (XMLEvidence, error) {
 	messages := children(root, "Message")
 	for i, message := range messages {
 		record := XMLRecord{
+			SourcePath:        normalizedPath,
 			Ordinal:           i,
 			MessageType:       safeEvidenceText(attribute(message, "type")),
 			TimeAttributeRaw:  safeEvidenceText(attribute(message, "time")),
@@ -179,9 +181,11 @@ func ParseXMLEvidence(sourcePath string, data []byte) (XMLEvidence, error) {
 func normalizeEvidencePath(sourcePath string) (string, error) {
 	normalized := strings.ReplaceAll(sourcePath, "\\", "/")
 	cleaned := path.Clean(normalized)
+	isWindowsDrivePath := len(normalized) >= 2 && normalized[1] == ':' &&
+		((normalized[0] >= 'a' && normalized[0] <= 'z') || (normalized[0] >= 'A' && normalized[0] <= 'Z'))
 	if sourcePath == "" || cleaned == "." || path.IsAbs(cleaned) ||
 		cleaned == ".." || strings.HasPrefix(cleaned, "../") ||
-		filepath.IsAbs(sourcePath) {
+		filepath.IsAbs(sourcePath) || isWindowsDrivePath {
 		return "", fmt.Errorf("XML evidence source path must be a non-empty relative path")
 	}
 	return cleaned, nil
@@ -222,7 +226,7 @@ func decodeEvidenceXML(data []byte) (*xmlEvidenceNode, error) {
 			break
 		}
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("XML tokenization failed near byte %d", decoder.InputOffset())
 		}
 		switch value := token.(type) {
 		case xml.StartElement:
