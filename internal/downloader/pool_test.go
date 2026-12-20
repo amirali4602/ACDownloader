@@ -568,3 +568,44 @@ func TestPoolConcurrentSubmitAndStopDoesNotPanic(t *testing.T) {
 	pool.Stop()
 	submitters.Wait()
 }
+
+
+func TestPoolFullQueueRejectsConvenienceSubmission(t *testing.T) {
+	started := make(chan struct{})
+	release := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/hold" {
+			close(started)
+			<-release
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer server.Close()
+
+	pool := startPool(t, server.Client(), PoolConfig{NumWorkers: 1, QueueSize: 1})
+	if !pool.Submit(DownloadJob{
+		Type: JobTypeDocument,
+		Name: "active",
+		URL: server.URL + "/hold",
+		DestPath: filepath.Join(t.TempDir(), "active.bin"),
+		Kind: fileKindBinary,
+	}) {
+		t.Fatal("expected first job to be accepted")
+	}
+	<-started
+	if !pool.Submit(DownloadJob{Name: "queued"}) {
+		t.Fatal("expected second job to fill the queue")
+	}
+
+	result := <-pool.SubmitMP4(
+		context.Background(), server.URL+"/third.mp4", filepath.Join(t.TempDir(), "third.mp4"), "", nil, nil,
+	)
+	if !errors.Is(result.Err, ErrPoolUnavailable) {
+		t.Fatalf("rejected submission error = %v, want ErrPoolUnavailable", result.Err)
+	}
+	if result.Path != "" {
+		t.Fatalf("rejected submission returned path %q", result.Path)
+	}
+
+	close(release)
+}
