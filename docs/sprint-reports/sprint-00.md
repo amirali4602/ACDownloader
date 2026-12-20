@@ -58,13 +58,13 @@ The GitHub Actions test workflow now runs:
 
 ## Verified CI results
 
-Latest verified PR #8 head at completion: `db2211497f4123c49b53e1992480233fc1c3606a`.
+Latest verified PR #8 head at completion: `f5d54177b1fabb198449370a8910030d97d082c2`.
 
 - Platform: Ubuntu 26.04
 - Go: 1.25.0
 - golangci-lint: v2.16.0
-- [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50643537571): **passed**
-- [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50643537579): **passed**
+- [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50643695666): **passed**
+- [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50643695656): **passed**
 
 Coverage reported by `go test -race`:
 | Package | Statement coverage |
