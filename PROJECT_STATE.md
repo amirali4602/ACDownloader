@@ -10,10 +10,10 @@
 - Default branch: `main`
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
-- Current work branch: `test/sprint-01-downloader-characterization`
+- Current work branch: `feat/sprint-01-safe-acquisition-lifecycle`
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
-- Sprint 1 Issue #6 implementation and CI acceptance are complete on `test/sprint-01-downloader-characterization`; [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open and awaits explicit merge approval. Latest head: `aebddf2`.
+- Sprint 1 Issue #6: complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 closed.
 
 ## Objective
 
@@ -97,8 +97,8 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 - [#3 MP4Box/GPAC audit](https://github.com/amirali4602/ACDownloader/issues/3): resolved by removing embedded archives and extraction code from the current tree and disabling embedded release builds; no GPAC binary is distributed. Historical Git commits retain the original upstream files.
 - [#4 baseline tests and CI](https://github.com/amirali4602/ACDownloader/issues/4): resolved; test, vet, build, module checks and lint all pass.
 - [#5 module path migration](https://github.com/amirali4602/ACDownloader/issues/5): complete; [PR #9 merged](https://github.com/amirali4602/ACDownloader/pull/9).
-- [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): implementation and CI acceptance complete; [PR #10 open, awaiting explicit merge approval](https://github.com/amirali4602/ACDownloader/pull/10).
-- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): next in Sprint 1.
+- [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10).
+- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): active; atomic temporary-file downloads, transfer classification and cancellation tests are being implemented.
 
 ## Sprint roadmap
 
@@ -139,4 +139,4 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 
 ## Current next action
 
-Review [PR #10](https://github.com/amirali4602/ACDownloader/pull/10). Issue #6 implementation and CI acceptance are complete on the active PR branch; both [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) pass. Do not merge without explicit user approval. After merge and user approval, proceed to Issue #7. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
+Continue Issue #7 on `feat/sprint-01-safe-acquisition-lifecycle`: complete the safe transfer lifecycle, context cancellation and HTTP/network error classification; add deterministic local-server tests; run CI and lint; review the full diff; then update the sprint report and handoff. Do not merge the Issue #7 PR without explicit user approval. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
