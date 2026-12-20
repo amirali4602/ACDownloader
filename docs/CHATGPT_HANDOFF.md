@@ -13,11 +13,11 @@ You are my senior Go/software architect, media-processing engineer and technical
 - Sprint 1 Issue #5 PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.
 - On PR #9 head `c68812e579668d09fd862ba6c435a7aac237bcbf`, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50647126227) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50647126233) both passed.
 - Active branch: `test/sprint-01-downloader-characterization`, based on merged main at the start of Issue #6 (`aa577351b4376d879b2aace2dff0a5dc6803d1be`).
-- Active issue: [#6 — Characterize existing downloader behavior](https://github.com/amirali4602/ACDownloader/issues/6).
-- [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open on branch `test/sprint-01-downloader-characterization`, (refresh live PR head before acting).
+- Issue #6 is complete and closed; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`.
+- PR #10 is merged. Current active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
 - On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) both passed. The test job passed module checks, license report, race tests, vet and build.
-- Issue #6 implementation and CI acceptance are complete; PR #10 is unmerged and awaits explicit user approval. Refresh live state before acting.
-- Issue #7 remains open and is next after Issue #6 is accepted.
+- Issue #6 is merged and closed. Issue #7 is the active task; refresh live branch and CI state before acting.
+- Issue #7 is open and actively being implemented on `feat/sprint-01-safe-acquisition-lifecycle`.
 - Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
 
 ## Product objective
@@ -36,7 +36,7 @@ PR #8 is merged. Sprint 0 established CI quality gates, dependency/license inven
 
 PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`. The new module path, self-imports, linker paths, Docker and GoReleaser metadata were updated. Test/quality gates and lint passed on PR head `c68812e`.
 
-### Issue #6 — downloader characterization — active
+### Issue #6 — downloader characterization — complete
 
 Branch: `test/sprint-01-downloader-characterization`.
 
@@ -49,11 +49,11 @@ Implemented in current branch:
 
 **Acceptance evidence on the latest validated branch revision:** [Test / quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50649023246); [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50649023178). Test coverage: `cmd` 25.7%, `internal/downloader` 85.4%, `internal/mp4box` 92.2%, `internal/version` 100.0%. The PR's test workflow passed module tidy, dependency/license checks, `go test -race`, vet and build. Verified Linux only.
 
-**Next actions:** review PR #10 and obtain explicit user approval to merge. Do not close Issue #6 or merge without approval. After merge, and once the user confirms proceeding, start Issue #7.
+**Completion:** User approved merge. PR #10 merged as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 is closed. CI passed on the final PR head.
 
 Current behavior limitations are deliberately documented, not solved in this task. In particular, transfers still write directly to destination paths and are not yet protected by the safe temp-file/promotion lifecycle. Do not silently expand Issue #6 into Issue #7.
 
-### Issue #7 — safe acquisition lifecycle — next
+### Issue #7 — safe acquisition lifecycle — active
 
 - [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7).
 - After Issue #6's PR is accepted and merged with user approval, proceed to Issue #7: testable discovery/transfer boundaries, context cancellation, temporary downloads, validation before promotion, transient/permanent error classification and preserving valid existing outputs.
@@ -100,4 +100,4 @@ Current behavior limitations are deliberately documented, not solved in this tas
 
 ## First response in a new chat
 
-Briefly confirm live main SHA, active branch, Issue #6 PR/CI status and Issue #7 status. Continue validating Issue #6 without repeating Sprint 0 or Issue #5 research.
+Briefly confirm live main SHA, active branch, Issue #7 PR/CI status and open issues. Continue Issue #7 without repeating completed Sprint 0, Issue #5 or Issue #6 work. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
