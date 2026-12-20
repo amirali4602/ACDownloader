@@ -224,11 +224,11 @@ func TestExtractZipRejectsPathTraversal(t *testing.T) {
 }
 
 func TestRedactURLCredentialsAndSignedQueryValues(t *testing.T) {
-	raw := "https://user:pass@example.com/recording?session=session-secret&token=token-secret&X-Amz-Credential=credential-secret&X-Amz-Signature=signature-secret&Policy=policy-secret&download=zip#fragment-secret"
+	raw := "https://user:pass@example.com/recording?session=session-secret&cookie=cookie-secret&token=token-secret&X-Amz-Credential=credential-secret&X-Amz-Signature=signature-secret&Policy=policy-secret&download=zip#fragment-secret"
 	got := redactURL(raw)
 
 	for _, secret := range []string{
-		"user", "pass", "session-secret", "token-secret", "credential-secret",
+		"user", "pass", "session-secret", "cookie-secret", "token-secret", "credential-secret",
 		"signature-secret", "policy-secret", "fragment-secret",
 	} {
 		if strings.Contains(got, secret) {
