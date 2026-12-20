@@ -84,11 +84,11 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 - Active issue: [#12 — Add a read-only recording asset inventory and manifest](https://github.com/amirali4602/ACDownloader/issues/12).
 - Branch: `feat/sprint-02-recording-inventory`.
 - Base `main`: `1b2a0053c8bef20270daeb136aaa5b8f794aa207`.
-- Latest branch commit at handoff: `5cb8e4f85a06b882c68416e8c981bb318b0c3b8a`.
+- Validated implementation revision: `c6d336a3883368286f42c1e6d10eb9bc819054cb`; refresh [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) for the live branch head.
 - Initial implementation: `internal/recording/manifest.go` and `manifest_test.go`. It provides a read-only, deterministic JSON-ready file inventory, relative paths, conservative file classification, unknown-file retention, and symlink/non-regular entry skipping. It does not read metadata contents or inspect media streams.
 - Initial tests cover classifications, empty/malformed/unknown files, stable JSON, credential exclusion, existing anonymized fixtures, invalid roots and symlink behavior.
-- CI has not yet been run on this branch. Local Go is 1.23.2 but project requires Go 1.25.0; use GitHub Actions and report exact outcomes.
-- Remaining work: finish docs/report, review/gofmt code, run test/race/vet/build/lint CI, address failures, and prepare a draft PR for user review. Never merge without explicit approval.
+- CI passed on implementation revision `c6d336a3883368286f42c1e6d10eb9bc819054cb`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50678318849) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50678318846). Linux race tests, module/license checks, Windows cross-compilation, vet/build and Windows downloader runtime passed. `internal/recording` coverage: 89.8%.
+- Documentation and initial implementation are committed. [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) is open as a draft. Finish documentation sync, mark the PR ready for review after the final docs commit checks, and wait for user review. Never merge without explicit approval.
 
 ## Product behavior requirements to preserve
 
@@ -132,4 +132,4 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 
 ## First response in a new chat
 
-Refresh live GitHub state. Continue Issue #12 on `feat/sprint-02-recording-inventory`; inspect current branch head and workflow runs before editing. Finish the read-only asset inventory and tests, update docs and sprint report, run Go 1.25 CI, and prepare a draft PR. Sprint 1 is complete; do not repeat it. Never merge without explicit user approval. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
+Refresh live GitHub state. Continue Issue #12 on `feat/sprint-02-recording-inventory` and review PR #13. The initial read-only asset inventory and tests are implemented; Go quality gates and lint passed on implementation revision `c6d336a3883368286f42c1e6d10eb9bc819054cb`. Finish documentation synchronization, rerun checks on the final PR head, mark PR #13 ready for review, and wait for explicit user merge approval. Sprint 1 is complete; do not repeat it. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
