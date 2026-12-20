@@ -26,7 +26,7 @@ func TestParseRecordingURLCases(t *testing.T) {
 		{name: "nested recording path uses final segment", input: "https://example.com/a/b/recording-3", wantID: "recording-3"},
 		{name: "missing host", input: "https:///recording", wantErr: true},
 		{name: "missing recording ID", input: "https://example.com/", wantErr: true},
-		{name: "unsupported scheme without host", input: "file:///recording", wantErr: true},
+		{name: "malformed escape", input: "https://%zz", wantErr: true},
 	}
 
 	for _, tt := range tests {
@@ -249,5 +249,25 @@ func TestTruncateURLAlsoRedactsCredentials(t *testing.T) {
 	got := truncateURL("https://example.com/recording?session=do-not-log&token=also-secret")
 	if strings.Contains(got, "do-not-log") || strings.Contains(got, "also-secret") {
 		t.Fatalf("truncateURL leaked credentials: %q", got)
+	}
+}
+
+func TestDownloadFailsWhenNoMediaAssetsAreAvailable(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/rec/" {
+			_, _ = fmt.Fprint(w, "<html><title>Metadata Only</title></html>")
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer server.Close()
+
+	output := t.TempDir()
+	result, err := New(server.Client()).Download(context.Background(), server.URL+"/rec/", Options{OutputDir: output})
+	if err == nil || !strings.Contains(err.Error(), "no assets could be downloaded") {
+		t.Fatalf("Download error = %v, want no-assets error", err)
+	}
+	if result.MP4Path != "" || result.ZipPath != "" {
+		t.Fatalf("unexpected asset paths for missing media: %+v", result)
 	}
 }
