@@ -483,15 +483,15 @@ func (p *DownloadPool) SubmitDocuments(
 		capturedDestPath := destPath
 
 		job := DownloadJob{
-			Type:      JobTypeDocument,
-			Name:      doc.Name,
-			URL:       doc.DownloadURL,
-			DestPath:  destPath,
-			Cookies:   cookies,
-			Referer:   referer,
-			Kind:      fileKindBinary,
-			Overwrite: overwriteExisting,
-			Ctx:       ctx,
+			Type:       JobTypeDocument,
+			Name:       doc.Name,
+			URL:        doc.DownloadURL,
+			DestPath:   destPath,
+			Cookies:    cookies,
+			Referer:    referer,
+			Kind:       fileKindBinary,
+			Overwrite:  overwriteExisting,
+			Ctx:        ctx,
 			OnComplete: func(err error) {
 				if err != nil {
 					results <- DownloadResult{Err: err}
