@@ -95,7 +95,7 @@ func TestInspectMediaHandlesOptionalFieldsAndStableJSON(t *testing.T) {
 }
 
 func TestInspectMediaRejectsMalformedOrTrailingJSON(t *testing.T) {
-	for _, payload := range []string{`{"streams":[`, `{} {}`, `{}`} {
+	for _, payload := range []string{`{"streams":[`, `{} {}`, `{}`, `null`} {
 		t.Run(payload, func(t *testing.T) {
 			options := helperOptions(t, "json", payload)
 			_, err := InspectMedia(context.Background(), mediaFixture(t), options)
