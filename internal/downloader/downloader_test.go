@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -665,5 +666,116 @@ func assertFileContent(t *testing.T, path string, expected []byte) {
 	}
 	if !bytes.Equal(data, expected) {
 		t.Fatalf("unexpected content for %s: %s", path, string(data))
+	}
+}
+
+
+func TestDownloadFilePromotesOnlyCompletedTemporaryFile(t *testing.T) {
+	payload := []byte("complete-download-payload")
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/octet-stream")
+		_, _ = w.Write(payload)
+	}))
+	defer server.Close()
+
+	dest := filepath.Join(t.TempDir(), "asset.bin")
+	dl := New(server.Client())
+	if err := dl.downloadFile(context.Background(), server.URL, dest, downloadOptions{Kind: fileKindBinary}, nil); err != nil {
+		t.Fatalf("downloadFile() error = %v", err)
+	}
+	assertFileContent(t, dest, payload)
+
+	entries, err := os.ReadDir(filepath.Dir(dest))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries[0].Name() != filepath.Base(dest) {
+		t.Fatalf("temporary files were not cleaned up: %#v", entries)
+	}
+}
+
+func TestDownloadFilePreservesExistingOutput(t *testing.T) {
+	payload := []byte("replacement-content")
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/octet-stream")
+		_, _ = w.Write(payload)
+	}))
+	defer server.Close()
+
+	dest := filepath.Join(t.TempDir(), "existing.bin")
+	original := []byte("previous-valid-output")
+	if err := os.WriteFile(dest, original, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	dl := New(server.Client())
+	err := dl.downloadFile(context.Background(), server.URL, dest, downloadOptions{Kind: fileKindBinary}, nil)
+	if !errors.Is(err, ErrOutputExists) {
+		t.Fatalf("expected ErrOutputExists, got %v", err)
+	}
+	assertFileContent(t, dest, original)
+
+	entries, readErr := os.ReadDir(filepath.Dir(dest))
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("temporary files were not cleaned up: %#v", entries)
+	}
+}
+
+func TestDownloadFileIncompleteResponsePreservesExistingOutput(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Length", "100")
+		_, _ = w.Write([]byte("partial"))
+	}))
+	defer server.Close()
+
+	dest := filepath.Join(t.TempDir(), "existing.bin")
+	original := []byte("previous-valid-output")
+	if err := os.WriteFile(dest, original, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	dl := New(server.Client())
+	err := dl.downloadFile(context.Background(), server.URL, dest, downloadOptions{Kind: fileKindBinary}, nil)
+	if err == nil || !errors.Is(err, ErrTransient) {
+		t.Fatalf("expected transient incomplete-response error, got %v", err)
+	}
+	assertFileContent(t, dest, original)
+
+	entries, readErr := os.ReadDir(filepath.Dir(dest))
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("temporary files were not cleaned up: %#v", entries)
+	}
+}
+
+func TestDownloadFileHonorsCancellation(t *testing.T) {
+	started := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		close(started)
+		<-r.Context().Done()
+	}))
+	defer server.Close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	dl := New(server.Client())
+	dest := filepath.Join(t.TempDir(), "cancelled.bin")
+	done := make(chan error, 1)
+	go func() {
+		done <- dl.downloadFile(ctx, server.URL, dest, downloadOptions{Kind: fileKindBinary}, nil)
+	}()
+	<-started
+	cancel()
+
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected context.Canceled, got %v", err)
+	}
+	if _, err := os.Stat(dest); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("destination should not exist after cancellation, stat error = %v", err)
 	}
 }
