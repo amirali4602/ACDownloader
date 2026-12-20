@@ -669,10 +669,9 @@ func assertFileContent(t *testing.T, path string, expected []byte) {
 	}
 }
 
-
 func TestDownloadFilePromotesOnlyCompletedTemporaryFile(t *testing.T) {
 	payload := []byte("complete-download-payload")
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/octet-stream")
 		_, _ = w.Write(payload)
 	}))
@@ -756,7 +755,7 @@ func TestDownloadFileIncompleteResponsePreservesExistingOutput(t *testing.T) {
 
 func TestDownloadFileHonorsCancellation(t *testing.T) {
 	started := make(chan struct{})
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		close(started)
 		<-r.Context().Done()
 	}))
