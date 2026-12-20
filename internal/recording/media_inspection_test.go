@@ -89,8 +89,14 @@ func TestInspectMediaHandlesOptionalFieldsAndStableJSON(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	one, _ := json.Marshal(first)
-	two, _ := json.Marshal(second)
+	one, err := json.Marshal(first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	two, err := json.Marshal(second)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if string(one) != string(two) || first.Streams[0].WidthPixels != nil {
 		t.Fatalf("unexpected optional/stability behavior: %s != %s", one, two)
 	}
