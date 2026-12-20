@@ -71,7 +71,7 @@ The checked-in recording fixtures do **not** contain a raw `ftresource*.xml` fil
 Sprint 2 Issue #15 adds `internal/recording.InspectMedia`, a read-only local-file adapter for an installed FFprobe executable.
 
 - Input must be an existing regular local file; URL-like inputs, directories and symlinks are rejected.
-- The process is started with argument arrays (no shell), a context deadline, an 8 MiB default stdout limit (hard-capped at 64 MiB), and stderr discarded rather than logged.
+- The process is started with argument arrays (no shell), a context deadline, an 8 MiB default stdout/stderr limits (each hard-capped at 64 MiB); stderr is drained but never retained or logged.
 - FFprobe is asked for an explicit `show_entries` allowlist. The versioned report contains container name/count/start/duration/size/bitrate and per-stream codec, dimensions, pixel/sample format, sample rate, channels, frame-rate rational, time base, start/duration and bitrate fields when supplied.
 - Numeric timing/rate values remain source strings. Field names state units (seconds, bytes, bits/second, Hz, pixels); rational frame rates and time bases are not converted. Missing values remain absent.
 - Arbitrary format/stream tags, filenames, and raw FFprobe diagnostics are not copied into the report.
