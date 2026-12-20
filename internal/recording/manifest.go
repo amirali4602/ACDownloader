@@ -17,16 +17,26 @@ const ManifestSchemaVersion = 1
 type AssetKind string
 
 const (
+	// AssetCanonicalMedia identifies the preferred MP4 recording file.
 	AssetCanonicalMedia AssetKind = "canonical_media"
-	AssetMediaSegment   AssetKind = "media_segment"
-	AssetRawArchive     AssetKind = "raw_archive"
-	AssetCaption        AssetKind = "caption"
-	AssetTranscript     AssetKind = "transcript"
-	AssetChat           AssetKind = "chat"
+	// AssetMediaSegment identifies a source media segment such as FLV.
+	AssetMediaSegment AssetKind = "media_segment"
+	// AssetRawArchive identifies the downloaded ZIP archive.
+	AssetRawArchive AssetKind = "raw_archive"
+	// AssetCaption identifies a subtitle or caption file.
+	AssetCaption AssetKind = "caption"
+	// AssetTranscript identifies a generated plain-text transcript.
+	AssetTranscript AssetKind = "transcript"
+	// AssetChat identifies a generated plain-text chat log.
+	AssetChat AssetKind = "chat"
+	// AssetRecordingMetadata identifies the downloader metadata JSON file.
 	AssetRecordingMetadata AssetKind = "recording_metadata"
+	// AssetAdobeConnectXML identifies recognized Adobe Connect XML evidence files.
 	AssetAdobeConnectXML AssetKind = "adobe_connect_xml"
-	AssetDocument       AssetKind = "document"
-	AssetUnknown        AssetKind = "unknown"
+	// AssetDocument identifies a common office or PDF document.
+	AssetDocument AssetKind = "document"
+	// AssetUnknown identifies a regular file not matched by a known rule.
+	AssetUnknown AssetKind = "unknown"
 )
 
 // Manifest is a stable inventory of files found under one recording directory.
