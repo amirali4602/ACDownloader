@@ -19,28 +19,39 @@
 - Existing `go.mod` module path still points to `github.com/keanucz/AdobeConnectDL`. Migrate imports and module path deliberately with tests before publishing ACDownloader as an independent module.
 - Existing downloader is a useful baseline but does not yet implement the full planned job model, safe resume/retry policy or media reconstruction pipeline.
 - The current CLI uses a hard-coded worker count and has distinct sequential/concurrent batch paths; a unified job orchestration layer is a later engineering task.
-- The repository's GitHub Issues feature was disabled at inspection time. Milestones and issues cannot be created until it is enabled in repository settings.
-- No local Go tests were run through the GitHub connector. CI or a local checkout is required for executable verification.
+- GitHub Issues are enabled. Six tracking issues #2–#7 exist and are currently open.
+- No local Go tests have been executed through the GitHub connector. CI or a local checkout is required for executable verification.
 - Embedded MP4Box binary version/build details and LGPL compliance materials require further audit.
+
+## Dependency inventory progress — Issue #2
+
+The current `go.mod` declares **31 modules: 4 direct and 27 indirect**. `DEPENDENCIES.md` now lists every declared requirement with its pinned version, role, repository-level license classification and a link to the corresponding upstream license text at the selected tag/source commit.
+
+The source-level review identified permissive MIT, BSD-3-Clause and Apache-2.0 modules, plus the MPL-2.0 HashiCorp LRU module. The inventory also flags additional component/file-level notices in `klauspost/compress` and `golang-lru/v2`; these require a nested-notice review before distribution.
+
+**Not complete:** `go list -m all` has not been run with Go 1.25, so the resolved module graph has not yet been reconciled against the 31 declared requirements and `go.sum`. Historical `/go.mod` checksum entries in `go.sum` are not treated as proof of active dependencies. Issue #2 remains open.
+
+## CI / workflow evidence
+
+The repository has `test.yaml` and `lint.yaml` workflows configured for pull requests. The release workflow is tag-triggered. A workflow-run lookup for the current PR head returned zero runs at the time of this report. No CI pass is claimed.
 
 ## Tracking created after Issues were enabled
 
-- [#2 — Go dependency license inventory](https://github.com/amirali4602/ACDownloader/issues/2)
+- [#2 — Go dependency license inventory](https://github.com/amirali4602/ACDownloader/issues/2) — source-level inventory added; resolved module graph and nested notices pending.
 - [#3 — MP4Box/GPAC binary audit](https://github.com/amirali4602/ACDownloader/issues/3)
 - [#4 — Baseline Go tests and CI evidence](https://github.com/amirali4602/ACDownloader/issues/4)
 - [#5 — Go module path migration (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/5)
 - [#6 — Downloader characterization tests (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/6)
 - [#7 — Acquisition interfaces and safe transfer lifecycle (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/7)
 
-Repository metadata now confirms `has_issues: true`. The connected tools do not expose milestone creation, so no milestones have been created.
+Repository metadata confirms `has_issues: true`. The connected tools do not expose milestone creation, so no milestones have been created.
 
 ## Not yet completed
 
-- Full direct/transitive dependency license inventory.
-- Per-platform MP4Box binary provenance and redistribution review.
-- GitHub Issues enablement, milestones and task issues.
-- Module path migration decision and implementation.
+- Reconcile the dependency inventory with `go list -m all` using Go 1.25 and inspect nested/file-level notices.
+- Per-platform MP4Box/GPAC and aria2 provenance and redistribution review.
 - Local test execution and CI result review.
+- README modernization to clearly separate verified current capabilities from planned features.
 - Sprint 0 acceptance sign-off.
 
 ## Exit criteria
