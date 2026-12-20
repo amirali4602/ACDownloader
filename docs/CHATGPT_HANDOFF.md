@@ -17,7 +17,7 @@ You are my senior Go/software architect, media-processing engineer and technical
 - Issue #6 is complete and closed; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`.
 - PR #10 is merged. Current active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
 - On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) both passed. The test job passed module checks, license report, race tests, vet and build.
-- Issue #6 is merged and closed. Issue #7 is the active task; refresh live branch and CI state before acting.
+- Issues #5, #6 and #7 are merged and closed. Sprint 1 is complete; refresh live repository state before planning Sprint 2.
 - Issue #7 is complete; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) merged into `main` as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; Issue #7 is closed.
 - Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
 - Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
@@ -32,7 +32,7 @@ Current code is inherited upstream CLI behavior. The Go module is `github.com/am
 
 PR #8 is merged. Sprint 0 established CI quality gates, dependency/license inventory, MP4Box/GPAC distribution safety, project documentation and handoff. Embedded MP4Box/GPAC archives and extraction code were removed from the current source tree; historical commits retain old blobs, which must not be restored to releases. Preserve upstream MIT attribution.
 
-## Sprint 1 — in progress
+## Sprint 1 — complete
 
 ### Issue #5 — Go module path migration — complete
 
@@ -77,7 +77,7 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 **Completion:** User confirmed PR #11 was merged. The live `main` branch is at `8d2c5ed9f320540115241b9ed0ff9449d623c4b`; PR #11 is closed/merged and Issue #7 has been closed. Final PR-head test/quality gates, Windows runtime downloader job and lint passed.
 
 - [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7) — complete, closed.
-- After Issue #6's PR is accepted and merged with user approval, proceed to Issue #7: testable discovery/transfer boundaries, context cancellation, temporary downloads, validation before promotion, transient/permanent error classification and preserving valid existing outputs.
+- Sprint 1 is complete through Issue #7. The next phase is Sprint 2: recording inspection and asset inventory. The repository currently has no open issues; define the first Sprint 2 issue with measurable acceptance criteria and fixtures before implementation.
 
 ## Product behavior requirements to preserve
 
@@ -121,4 +121,4 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 
 ## First response in a new chat
 
-Briefly confirm live `main` SHA `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`, PR #11 merged, and Issue #7 closed. Do not repeat completed Sprint 1 work. Inspect the roadmap and identify the next Sprint 2 issue for recording inspection and asset inventory; refresh all live GitHub state before acting. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
+Briefly confirm the live `main` branch, PR #11 merged, and Issue #7 closed. Do not repeat completed Sprint 1 work. No GitHub issues are currently open; plan and create the first Sprint 2 issue for recording inspection and asset inventory, with test fixtures and measurable acceptance criteria. Refresh all live GitHub state before acting. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
