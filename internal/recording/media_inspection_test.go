@@ -30,6 +30,8 @@ func init() {
 		time.Sleep(2 * time.Second)
 	case "large":
 		_, _ = os.Stdout.WriteString(strings.Repeat("x", 4096))
+	case "large_stderr":
+		_, _ = os.Stderr.WriteString(strings.Repeat("x", 4096))
 	default:
 		os.Exit(10)
 	}
@@ -142,11 +144,15 @@ func TestInspectMediaTimeoutAndCancellation(t *testing.T) {
 }
 
 func TestInspectMediaBoundsOutput(t *testing.T) {
-	options := helperOptions(t, "large", "")
-	options.MaxOutputBytes = 128
-	_, err := InspectMedia(context.Background(), mediaFixture(t), options)
-	if !errors.Is(err, ErrFFprobeOutputTooLarge) {
-		t.Fatalf("error = %v, want ErrFFprobeOutputTooLarge", err)
+	for _, mode := range []string{"large", "large_stderr"} {
+		t.Run(mode, func(t *testing.T) {
+			options := helperOptions(t, mode, "")
+			options.MaxOutputBytes = 128
+			_, err := InspectMedia(context.Background(), mediaFixture(t), options)
+			if !errors.Is(err, ErrFFprobeOutputTooLarge) {
+				t.Fatalf("error = %v, want ErrFFprobeOutputTooLarge", err)
+			}
+		})
 	}
 }
 
