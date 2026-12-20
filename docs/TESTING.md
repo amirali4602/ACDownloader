@@ -2,13 +2,13 @@
 
 ## Unit tests
 
-Cover URL parsing and redaction, page discovery, response classification, download destination handling, archive extraction safety, metadata parsing, read-only recording inventory (classification, stable ordering, relative paths, symlink handling and credential exclusion), retry policy, resume validators, job state transitions and FFmpeg/FFprobe command construction.
+Cover URL parsing and redaction, page discovery, response classification, download destination handling, archive extraction safety, metadata parsing, read-only recording inventory (classification, stable ordering, relative paths, symlink handling and credential exclusion), and XML evidence parsing (fixture-observed document variants, source provenance, unknown-field diagnostics, malformed/partial input, raw timestamps, deterministic JSON and secret redaction), retry policy, resume validators, job state transitions and FFmpeg/FFprobe command construction.
 
 ## Integration tests
 
 Use deterministic local HTTP test servers and small synthetic media fixtures. Tests must not depend on private university recordings or require real Adobe Connect credentials. Keep a separate opt-in manual test plan for recordings the tester is authorized to access.
 
-See [Supported recording patterns and current limitations](SUPPORTED_RECORDINGS.md) for characterized page-discovery and asset-acquisition behavior. `internal/recording` inventory tests reuse the anonymized downloader fixtures and synthetic filesystem fixtures; they do not parse media streams or prove recording compatibility.
+See [Supported recording patterns and current limitations](SUPPORTED_RECORDINGS.md) for characterized page-discovery, asset-acquisition and XML evidence formats. `internal/recording` tests reuse the anonymized downloader XML fixtures and synthetic XML/filesystem fixtures; they do not parse media streams, infer a complete timeline, or prove compatibility across Adobe Connect releases.
 
 ## Media validation
 
