@@ -84,17 +84,22 @@ Observed data shapes:
 - The parser is local and read-only, with input size, nesting-depth and node-count limits. It does not resolve URLs or use external entities.
 - `internal/recording/xml_evidence_test.go` covers all six real XML fixtures plus malformed/empty/wrong-root/unsupported inputs, missing optional values, duplicate records, raw timestamps, deterministic JSON, unknown-field exclusion, secret redaction, path traversal and size limits.
 
-### Current validation status
+### Validation — final PR head
 
-- GitHub Actions has not yet been verified for the current parser revision.
-- Do not claim tests, race checks, vet, build or lint passed until the corresponding workflow runs complete successfully.
-- The local installed Go toolchain is 1.23.2, below the repository's Go 1.25.0 requirement; authoritative CI must use the configured Go 1.25.0 environment.
+Validated implementation revision: `dac6e69c40efd7c2635a58bf768ec5131c19cabf`.
+
+- [Go quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50680638590): Go 1.25.0, module tidy, resolved module graph, dependency/license report, `go test -v -race -coverprofile=coverage.out ./...`, Windows cross-compilation, `go vet ./...` and `go build ./...`.
+- Windows downloader runtime job — passed on `windows-latest`.
+- [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50680638534) with golangci-lint v2.16.0.
+- Coverage: `internal/recording` 93.7%; `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%.
+- All six anonymized recording XML fixtures and synthetic resource-pod file/link cases passed.
+- The local installed Go toolchain is 1.23.2, below the repository's Go 1.25.0 requirement; authoritative validation was performed in GitHub Actions.
 
 ### Next steps
 
 1. Refresh the branch head and inspect the Actions runs triggered by these commits.
 2. Fix any compile, test, race, vet, build or lint failures; add regression tests as needed.
 3. Review parser scope and secret-redaction behavior, then complete acceptance documentation.
-4. Open/update a focused PR for Issue #14 only after all checks pass; do not merge without explicit user approval.
+4. [PR #14](https://github.com/amirali4602/ACDownloader/pull/14) is open and ready for review after all checks passed. Do not merge without explicit user approval.
 
 Later Sprint 2 work: FFprobe-based stream inspection, evidence-backed timeline correlation, and an inspection report. Reconstruction remains a later phase.
