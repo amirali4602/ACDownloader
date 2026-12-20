@@ -302,12 +302,17 @@ func (l *captureLogger) Error(msg any, keyvals ...any) { l.add(msg, keyvals...) 
 func TestPageDiscoveryLogsRedactSessionAndSignedURL(t *testing.T) {
 	var server *httptest.Server
 	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		body := fmt.Sprintf(\n\t\t\t`<script>var casRecordingURL='%s/v?token=v-secret&Signature=s-secret';</script>`,\n\t\t\tserver.URL,\n\t\t)\n\t\t_, _ = fmt.Fprint(w, body)
+		body := fmt.Sprintf(
+			`<script>var casRecordingURL='%s/v?token=v-secret&Signature=s-secret';</script>`,
+			server.URL,
+		)
+		_, _ = fmt.Fprint(w, body)
 	}))
 	defer server.Close()
 
 	logger := &captureLogger{}
-	pageURL := server.URL + "/recording/?session=page-secret"\n\t_, err := New(server.Client()).fetchPageInfo(context.Background(), pageURL, "", logger)
+	pageURL := server.URL + "/recording/?session=page-secret"
+	_, err := New(server.Client()).fetchPageInfo(context.Background(), pageURL, "", logger)
 	if err != nil {
 		t.Fatalf("fetchPageInfo error: %v", err)
 	}
