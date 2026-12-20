@@ -13,7 +13,7 @@
 - Current work branch: `test/sprint-01-downloader-characterization`
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
-- Sprint 1 Issue #6 is in progress on `test/sprint-01-downloader-characterization`; CI and PR are pending.
+- Sprint 1 Issue #6 implementation and CI acceptance are complete on `test/sprint-01-downloader-characterization`; [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open and awaits explicit merge approval. Latest head: `e75c194`.
 
 ## Objective
 
@@ -139,4 +139,4 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 
 ## Current next action
 
-Review [PR #10](https://github.com/amirali4602/ACDownloader/pull/10). Issue #6 implementation and CI acceptance are complete on head `b09bacd`; both [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50648668470) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50648668469) pass. Do not merge without explicit user approval. After merge and user approval, proceed to Issue #7. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
+Review [PR #10](https://github.com/amirali4602/ACDownloader/pull/10). Issue #6 implementation and CI acceptance are complete on head `b09bacd`; both [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50648854567) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50648854573) pass. Do not merge without explicit user approval. After merge and user approval, proceed to Issue #7. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
