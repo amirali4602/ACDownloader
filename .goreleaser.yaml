@@ -2,7 +2,7 @@
 
 version: 2
 
-project_name: adobeconnectdl
+project_name: acdownloader
 
 before:
   hooks:
@@ -21,8 +21,6 @@ builds:
   goarch:
   - amd64
   - arm64
-  tags:
-  - embed_mp4box
   ldflags:
   - -s -w
   - -X github.com/keanucz/AdobeConnectDL/internal/version.Version={{.Version}}
@@ -74,8 +72,8 @@ changelog:
 
 release:
   github:
-    owner: keanucz
-    name: AdobeConnectDL
+    owner: amirali4602
+    name: ACDownloader
   prerelease: auto
   draft: false
   footer: |
@@ -99,7 +97,7 @@ kos:
   main: .
   base_image: cgr.dev/chainguard/static
   repositories:
-  - ghcr.io/keanucz/adobeconnectdl
+  - ghcr.io/amirali4602/acdownloader
   platforms:
   - linux/amd64
   - linux/arm64
