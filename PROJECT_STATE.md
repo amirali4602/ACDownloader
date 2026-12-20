@@ -1,0 +1,101 @@
+# ACDownloader — Project State
+
+> Authoritative handoff document. Update this file at the end of every sprint.
+
+## Repository
+
+- Project: ACDownloader
+- Repository: https://github.com/amirali4602/ACDownloader
+- Upstream: https://github.com/keanucz/AdobeConnectDL
+- Default branch: `main`
+- Current work branch: `docs/sprint-00-project-baseline`
+- Baseline upstream commit observed on fork: `dba8401e8599f5dacc4f042707f39681df548770`
+- Current sprint: Sprint 0 — research, licensing, architecture and repository baseline
+- Sprint status: In progress; baseline documentation being added. No new application implementation has started.
+
+## Objective
+
+Build a reliable, cross-platform Adobe Connect recording downloader that can acquire authorized recordings and associated assets, preserve raw inputs, inspect and reconstruct media where technically possible, and produce validated MP4/MKV outputs. A download must not be reported as a successful completed recording if required media reconstruction or validation failed.
+
+The app should support:
+- Download only (retain source assets; no media processing).
+- Download and process automatically.
+- Process/reconstruct an existing download without downloading again.
+- Retry failed jobs and reprocess with changed output settings.
+- Validate existing outputs.
+- Batch jobs with bounded concurrency, per-job status, and continue-on-failure behavior.
+- Captions, transcripts, chat, metadata, attachments, and links where present.
+
+Use only recordings the user is authorized to access. Do not bypass Adobe Connect authentication, access controls, or DRM. Never expose session tokens in logs or reports.
+
+## Product and architecture direction
+
+- Core language: Go.
+- CLI: Cobra (retain and improve the upstream CLI).
+- Desktop GUI: Wails + React + TypeScript, introduced only after stable application services exist.
+- Local job/history store: SQLite, introduced when job persistence is designed.
+- Media tooling: FFmpeg/FFprobe for inspection, validation, remuxing and transcoding when needed. MP4Box may remain an optional tool for a narrowly defined supported operation.
+- CI: GitHub Actions.
+- Release automation: GoReleaser, after licensing and packaging review.
+- Keep the core independent of the GUI. CLI and GUI should call the same application/service layer.
+
+Prefer Adobe's canonical MP4 when available and authorized. If it is unavailable, inspect the raw archive and metadata before attempting reconstruction. Do not assume FLV files can be concatenated in filename or archive order. Preserve source assets and report unsupported or incomplete reconstruction rather than silently dropping streams.
+
+## Existing upstream baseline
+
+The fork currently contains the upstream Go CLI and its tests:
+- `cmd/`: Cobra CLI commands.
+- `internal/downloader/`: recording-page parsing, HTTP download, archive extraction, captions, documents and related assets.
+- `internal/mp4box/`: MP4Box runner and optional embedded binaries.
+- `internal/version/`: version metadata.
+- Existing CI workflows: test, lint, build/release.
+- Existing module path: `github.com/keanucz/AdobeConnectDL` (must be deliberately migrated before publishing ACDownloader as an independently importable Go module).
+
+The upstream downloader currently prioritizes direct MP4/VTT extraction and downloads the raw ZIP for supplementary assets. This is a useful acquisition baseline, not proof that all Adobe Connect recording variants are handled correctly.
+
+## User workflow and delivery preferences
+
+- Develop and explain one focused task at a time.
+- Primary development environment: Windows + PowerShell.
+- Give exact file paths and complete relevant file contents or patches.
+- Explain why changes are made; avoid unexplained large code dumps.
+- Run tests and report actual commands/results. Never claim tests ran when they did not.
+- Keep documentation aligned with implemented behavior; label planned features as planned.
+- At the end of every sprint, update this file, add a sprint report, and provide a self-contained continuation prompt for the next chat.
+
+## Sprint roadmap
+
+0. Research, licensing, architecture and repository baseline.
+1. Harden and modularize the existing acquisition/downloader core.
+2. Recording inspection and asset inventory.
+3. Media processing and reconstruction pipeline.
+4. MP4/MKV export and validation.
+5. Persistent batch/job management, retries and resume.
+6. CLI workflows and configuration.
+7. Desktop GUI.
+8. Integration, fixture and cross-platform testing.
+9. Packaging, releases and documentation.
+10. Optional AI features (transcription, summaries, categorization and transcript search).
+
+## Important quality requirements
+
+- Separate acquisition status from processing status. A successful download with failed processing remains available for retry/reprocessing without re-downloading.
+- Retry only transient failures (e.g. network interruption, 408, 429, selected 5xx); do not retry permanent invalid-input or authentication failures blindly.
+- Use bounded retries, exponential backoff with jitter, and honor Retry-After where applicable.
+- Resume only when HTTP range support and validators (ETag/Last-Modified) establish that the partial file belongs to the same representation.
+- Download to temporary files, validate, then atomically promote. Preserve prior valid outputs.
+- Batch continues after an individual failure by default, records each outcome, and exits non-zero if any required job failed.
+- Validate container/streams/duration with FFprobe; do not infer validity from file existence or extension.
+- Protect against path traversal, unsafe archive entries, accidental overwrite, credential leakage and unbounded resource use.
+- Make cancellation and cleanup predictable.
+
+## Current blockers / limitations
+
+- GitHub Issues are disabled on the fork at the time of baseline inspection; enable Issues in repository Settings before creating milestones/issues.
+- Connector does not expose a repository-settings mutation or fork action. File/branch/commit/PR operations are available.
+- No local build/test has been run through the GitHub connector. Any code changes must be tested in a local checkout or CI before acceptance.
+- Embedded MP4Box binary provenance and redistribution obligations need a per-platform audit; upstream `BINARIES.md` identifies GPAC/MP4Box as LGPL-2.1 but does not by itself establish all notices/source-offer/build details.
+
+## Current next action
+
+Finish Sprint 0 by reviewing dependency and binary licensing, agreeing the architecture and acceptance criteria, enabling GitHub Issues, and completing the baseline documentation. Do not begin Sprint 1 until Sprint 0 acceptance checks are met.
