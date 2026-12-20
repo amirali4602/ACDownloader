@@ -11,5 +11,13 @@ func promoteFile(src, dst string, overwrite bool) error {
 	if overwrite {
 		flags |= windows.MOVEFILE_REPLACE_EXISTING
 	}
-	return windows.MoveFileEx(src, dst, flags)
+	srcPath, err := windows.UTF16PtrFromString(src)
+	if err != nil {
+		return err
+	}
+	dstPath, err := windows.UTF16PtrFromString(dst)
+	if err != nil {
+		return err
+	}
+	return windows.MoveFileEx(srcPath, dstPath, flags)
 }
