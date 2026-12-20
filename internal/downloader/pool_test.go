@@ -647,7 +647,6 @@ func TestPoolSubmitDocumentsHonorsExplicitOverwrite(t *testing.T) {
 	assertFileContent(t, dest, []byte("new-document"))
 }
 
-
 func TestPoolSubmitVTTHonorsExplicitOverwrite(t *testing.T) {
 	server := newPoolServer(t, map[string][]byte{"/captions.vtt": []byte("new-caption")})
 	pool := startPool(t, server.Client(), PoolConfig{NumWorkers: 1})
