@@ -14,6 +14,7 @@
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
 - Sprint 1 Issue #6: complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 closed.
+- Sprint 1 Issue #7: active on `feat/sprint-01-safe-acquisition-lifecycle`; [draft PR #11](https://github.com/amirali4602/ACDownloader/pull/11) opened for early CI validation at head `2f103af2ac612098d9e7c41477dfd14e7224cc03`. Test workflow queued; lint workflow in progress.
 
 ## Objective
 
