@@ -12,22 +12,22 @@ import (
 func TestInspectDirectoryClassifiesAssetsAndUsesRelativePaths(t *testing.T) {
 	root := t.TempDir()
 	files := map[string]string{
-		"recording.mp4":                 "mp4",
-		"raw.zip":                       "zip",
-		"captions.vtt":                  "WEBVTT",
-		"transcript.txt":                "transcript",
-		"chat.txt":                      "chat",
-		"metadata.json":                 `{"title":"Lecture","source_url":"https://example.test/?session=secret-token"}`,
-		"raw/indexstream.xml":           "<root/>",
-		"raw/transcriptstream.xml":      "<root/>",
-		"raw/fttitle2.xml":              "<root/>",
-		"raw/ftresource3.xml":           "<root/>",
-		"raw/ftfileshare4.xml":          "<root/>",
-		"raw/segment.flv":               "flv",
-		"documents/slides.pdf":          "pdf",
-		"misc/unrecognized.payload":     "unknown",
-		"raw/unrecognized.xml":          "<not valid xml",
-		"empty.vtt":                     "",
+		"recording.mp4":             "mp4",
+		"raw.zip":                   "zip",
+		"captions.vtt":              "WEBVTT",
+		"transcript.txt":            "transcript",
+		"chat.txt":                  "chat",
+		"metadata.json":             `{"title":"Lecture","source_url":"https://example.test/?session=secret-token"}`,
+		"raw/indexstream.xml":       "<root/>",
+		"raw/transcriptstream.xml":  "<root/>",
+		"raw/fttitle2.xml":          "<root/>",
+		"raw/ftresource3.xml":       "<root/>",
+		"raw/ftfileshare4.xml":      "<root/>",
+		"raw/segment.flv":           "flv",
+		"documents/slides.pdf":      "pdf",
+		"misc/unrecognized.payload": "unknown",
+		"raw/unrecognized.xml":      "<not valid xml",
+		"empty.vtt":                 "",
 	}
 	for name, content := range files {
 		path := filepath.Join(root, filepath.FromSlash(name))
