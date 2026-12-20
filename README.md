@@ -4,7 +4,7 @@ ACDownloader is a Windows-first, cross-platform project to make Adobe Connect re
 
 This repository currently contains the inherited Go CLI baseline from [keanucz/AdobeConnectDL](https://github.com/keanucz/AdobeConnectDL). Sprint 0 establishes the project architecture, dependency/licensing records and CI baseline. The application has **not** yet been rewritten into the planned job-processing architecture.
 
-> **Current baseline note:** the executable and Go module still use the upstream name `adobeconnectdl` and module path `github.com/keanucz/AdobeConnectDL`. Their migration is planned for Sprint 1. No ACDownloader release binaries are published yet.
+> **Current baseline note:** the Go module now uses `github.com/amirali4602/ACDownloader`. The inherited CLI command and executable remain named `adobeconnectdl`; renaming that user-facing command is separate from the module-path migration. No ACDownloader release binaries are published yet.
 
 ## Current inherited CLI capabilities
 
