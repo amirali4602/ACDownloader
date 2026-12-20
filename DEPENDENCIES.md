@@ -1,8 +1,8 @@
 # Dependencies and External Tools
 
-This inventory describes the Go module requirements declared by the inherited baseline's `go.mod`. Versions and license texts below were checked against the upstream repository's version tag or, for pseudo-versions, the referenced source commit where available. This is a source-level inventory, not a legal opinion.
+This inventory describes the Go module requirements declared by the inherited baseline's `go.mod`, plus CI evidence from Go 1.25.0. Versions and license texts below were checked against upstream tags or source commits where available. This is an engineering inventory, not a legal opinion.
 
-**Scope:** 4 direct and 27 indirect requirements (31 declared modules). The exact resolved build list still requires a reproducible `go list -m all` run with the repository's Go 1.25 toolchain; do not treat `go.sum`'s historical `/go.mod` checksums as proof that every historical version is an active dependency. Issue [#2](https://github.com/amirali4602/ACDownloader/issues/2) remains open until the build list and any nested notices are checked.
+**Declared scope:** 4 direct and 27 indirect requirements (31 declared modules). On 2026-12-20, GitHub Actions ran `go list -m all` with Go 1.25.0 and resolved **114 external modules** (plus the main module). The module graph therefore contains 83 additional transitives beyond the 31 requirements declared directly in `go.mod`. The `go-licenses` report for the default `./...` package build identified 17 external modules with imported Go packages and their license files. Historical `/go.mod` checksum entries in `go.sum` are not treated as proof that every historical version is active. The optional `embed_mp4box` build-tag path and non-Go bundled GPAC/MP4Box archives require separate treatment.
 
 ## Direct Go dependencies
 
@@ -77,3 +77,36 @@ This inventory describes the Go module requirements declared by the inherited ba
 - [ ] Re-run the audit when dependency versions or build flags change.
 
 **Status:** Partial source-level inventory. Issue #2 must remain open until the resolved module graph and nested notices are reconciled on an executable Go 1.25 environment.
+
+
+## Go 1.25.0 CI inventory evidence — 2026-12-20
+
+GitHub Actions on PR #8 ran the following commands with Go 1.25.0 on Ubuntu 26.04:
+
+- `go list -m all`: succeeded; 114 external modules in the resolved build list (115 lines including the main module).
+- `go run github.com/google/go-licenses@v1.6.0 report ./...`: succeeded for the default build. It reported the imported package dependencies below. The source URLs and license identifiers are the tool's output.
+
+| Module/package | License |
+|---|---|
+| `github.com/aymanbagabas/go-osc52/v2` | MIT |
+| `github.com/charmbracelet/colorprofile` | MIT |
+| `github.com/charmbracelet/lipgloss` | MIT |
+| `github.com/charmbracelet/log` | MIT |
+| `github.com/charmbracelet/x/ansi` | MIT |
+| `github.com/charmbracelet/x/cellbuf` | MIT |
+| `github.com/charmbracelet/x/term` | MIT |
+| `github.com/go-logfmt/logfmt` | MIT |
+| `github.com/keanucz/AdobeConnectDL` | MIT (upstream project) |
+| `github.com/lucasb-eyer/go-colorful` | MIT |
+| `github.com/mattn/go-isatty` | MIT |
+| `github.com/mattn/go-runewidth` | MIT |
+| `github.com/muesli/termenv` | MIT |
+| `github.com/rivo/uniseg` | MIT |
+| `github.com/spf13/cobra` | Apache-2.0 |
+| `github.com/spf13/pflag` | BSD-3-Clause |
+| `github.com/xo/terminfo` | MIT |
+| `golang.org/x/net/html` | BSD-3-Clause |
+
+The full resolved module list is visible in the [Go quality-gates Actions run](https://github.com/amirali4602/ACDownloader/actions/runs/50642476926). The license report above is package-import based; it is not a blanket license assertion for every module in the module graph. The CI workflow now also runs a separate report with `GOFLAGS=-tags=embed_mp4box` so the optional embedded-build Go dependencies are not silently omitted. That run must complete before this section is considered final.
+
+**Still open:** file-level/nested notices (especially MPL-2.0 `golang-lru/v2` and component notices in `klauspost/compress`), any dependencies introduced only by optional build tags, and the separate GPAC/MP4Box binary provenance and LGPL review. Do not publish release artifacts until the binary audit and required notices/source obligations are resolved.
