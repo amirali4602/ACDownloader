@@ -781,7 +781,6 @@ func TestDownloadFileHonorsCancellation(t *testing.T) {
 	}
 }
 
-
 func TestDownloadFileClassifiesHTTPStatusAndRetryAfter(t *testing.T) {
 	tests := []struct {
 		name        string
