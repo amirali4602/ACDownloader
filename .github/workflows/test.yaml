@@ -26,15 +26,13 @@ jobs:
       - name: Download dependencies
         run: go mod download
 
+      - name: Verify module files are tidy
+        run: go mod tidy -diff
+
       - name: Record resolved module graph
         run: go list -m all
 
       - name: Report dependency licenses
-        run: go run github.com/google/go-licenses@v1.6.0 report ./...
-
-      - name: Report embedded-build dependency licenses
-        env:
-          GOFLAGS: -tags=embed_mp4box
         run: go run github.com/google/go-licenses@v1.6.0 report ./...
 
       - name: Run tests
