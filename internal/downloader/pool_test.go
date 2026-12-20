@@ -508,7 +508,6 @@ func TestDownloadWithPool(t *testing.T) {
 	}
 }
 
-
 func TestPoolConvenienceMethodsCompleteRejectedSubmissions(t *testing.T) {
 	pool := NewDownloadPool(http.DefaultClient, PoolConfig{NumWorkers: 1})
 
@@ -551,19 +550,17 @@ func TestPoolRejectsSubmissionsBeforeStart(t *testing.T) {
 	}
 }
 
-func TestPoolConcurrentSubmitAndStopDoesNotPanic(t *testing.T) {
+func TestPoolConcurrentSubmitAndStopDoesNotPanic(_ *testing.T) {
 	pool := NewDownloadPool(http.DefaultClient, PoolConfig{NumWorkers: 1, QueueSize: 1})
 	pool.Start()
 
 	var submitters sync.WaitGroup
 	for range 20 {
-		submitters.Add(1)
-		go func() {
-			defer submitters.Done()
+		submitters.Go(func() {
 			for range 100 {
 				pool.Submit(DownloadJob{Name: "concurrent"})
 			}
-		}()
+		})
 	}
 	pool.Stop()
 	submitters.Wait()
