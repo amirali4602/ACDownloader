@@ -16,6 +16,17 @@
 - Sprint 1 Issue #6: complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 closed.
 - Sprint 1 Issue #7: implementation and acceptance work complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) remains unmerged pending review and explicit user approval.
 
+### Issue #7 validation evidence
+
+Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
+- [Test / Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50673832984) passed: module tidy, dependency/license report, `go test -race`, Windows cross-compilation, vet and build.
+- The same workflow's `windows-downloader` job passed on `windows-latest`, executing `go test -v ./internal/downloader` including overwrite/preservation tests.
+- [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50673833014) passed.
+- Coverage: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%.
+
+The report/handoff documentation commits are separate from the validated code changes; refresh the final PR-head checks before review.
+
+
 ## Objective
 
 Build a reliable, cross-platform Adobe Connect recording downloader that can acquire authorized recordings and associated assets, preserve raw inputs, inspect and reconstruct media where technically possible, and produce validated MP4/MKV outputs. A download must not be reported as a successful completed recording if required media reconstruction or validation failed.
@@ -90,7 +101,7 @@ Test coverage from the verified run:
 - `internal/mp4box`: 92.2%
 - `internal/version`: 100.0%
 
-This is Linux CI evidence only. Windows/macOS integration coverage remains later work.
+CI now includes Linux full quality gates plus a Windows runtime downloader job. Broader Windows/macOS application-level integration remains future work.
 
 ### Sprint 0 issue disposition
 
