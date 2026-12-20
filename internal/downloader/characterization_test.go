@@ -104,7 +104,12 @@ func TestFetchPageInfoHTTPStatuses(t *testing.T) {
 	}{
 		{name: "unauthorized", status: http.StatusUnauthorized, wantAuth: true, wantErr: true},
 		{name: "forbidden", status: http.StatusForbidden, wantAuth: true, wantErr: true},
-		{\n\t\t\tname:     "server error is treated as auth required by inherited behavior",\n\t\t\tstatus:   http.StatusInternalServerError,\n\t\t\twantAuth: true,\n\t\t\twantErr:  true,\n\t\t},
+		{
+			name:     "server error is treated as auth required by inherited behavior",
+			status:   http.StatusInternalServerError,
+			wantAuth: true,
+			wantErr:  true,
+		},
 		{name: "not found is unexpected status", status: http.StatusNotFound, wantErr: true},
 		{name: "bad gateway is unexpected status", status: http.StatusBadGateway, wantErr: true},
 	}
