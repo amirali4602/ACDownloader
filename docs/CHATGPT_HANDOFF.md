@@ -14,7 +14,9 @@ You are my senior Go/software architect, media-processing engineer and technical
 - On PR #9 head `c68812e579668d09fd862ba6c435a7aac237bcbf`, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50647126227) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50647126233) both passed.
 - Active branch: `test/sprint-01-downloader-characterization`, based on merged main at the start of Issue #6 (`aa577351b4376d879b2aace2dff0a5dc6803d1be`).
 - Active issue: [#6 — Characterize existing downloader behavior](https://github.com/amirali4602/ACDownloader/issues/6).
-- Issue #6 implementation includes deterministic tests, URL log redaction and a supported-recording behavior document. A PR has not yet been opened; CI has not yet run on the active branch. Refresh the live branch head and compare before acting.
+- [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open on branch `test/sprint-01-downloader-characterization`, head `b09bacd`.
+- On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50648668470) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50648668469) both passed. The test job passed module checks, license report, race tests, vet and build.
+- Issue #6 implementation and CI acceptance are complete; PR #10 is unmerged and awaits explicit user approval. Refresh live state before acting.
 - Issue #7 remains open and is next after Issue #6 is accepted.
 - Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
 
@@ -45,7 +47,9 @@ Implemented in current branch:
 - README and `docs/TESTING.md` link the behavior document.
 - `docs/sprint-reports/sprint-01.md` and `PROJECT_STATE.md` track current progress.
 
-**Next actions:** inspect the complete branch diff and all URL log fields; check test code for compile/format issues; open a focused PR for Issue #6; wait for Test / quality gates and Lint; resolve all failures and update report/handoff with exact CI evidence. Do not claim tests pass until Actions confirms it. Do not close Issue #6 or merge its PR without explicit user approval.
+**Acceptance evidence on head `b09bacd`:** [Test / quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50648668470); [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50648668469). Test coverage: `cmd` 25.7%, `internal/downloader` 85.4%, `internal/mp4box` 92.2%, `internal/version` 100.0%. The PR's test workflow passed module tidy, dependency/license checks, `go test -race`, vet and build. Verified Linux only.
+
+**Next actions:** review PR #10 and obtain explicit user approval to merge. Do not close Issue #6 or merge without approval. After merge, and once the user confirms proceeding, start Issue #7.
 
 Current behavior limitations are deliberately documented, not solved in this task. In particular, transfers still write directly to destination paths and are not yet protected by the safe temp-file/promotion lifecycle. Do not silently expand Issue #6 into Issue #7.
 
