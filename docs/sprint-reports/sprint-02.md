@@ -1,6 +1,6 @@
 # Sprint 2 — Recording inspection
 
-**Status:** Issue #12 complete and merged via [PR #13](https://github.com/amirali4602/ACDownloader/pull/13). Sprint 2 continues with [Issue #14](https://github.com/amirali4602/ACDownloader/issues/14).
+**Status:** Issues #12 and #14 complete and merged via [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) and [PR #14](https://github.com/amirali4602/ACDownloader/pull/14). Sprint 2 continues with [Issue #15](https://github.com/amirali4602/ACDownloader/issues/15), FFprobe-based local media inspection.
 
 ## Objective
 
@@ -50,11 +50,11 @@ Validated implementation revision: `c6d336a3883368286f42c1e6d10eb9bc819054cb`. M
 
 ## Follow-up: Issue #14 — structured XML evidence parsing
 
-[Issue #14](https://github.com/amirali4602/ACDownloader/issues/14) is open. The active branch is `feat/sprint-02-xml-evidence`, based on merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`.
+[Issue #14](https://github.com/amirali4602/ACDownloader/issues/14) is complete and closed. [PR #14](https://github.com/amirali4602/ACDownloader/pull/14) merged into main as `5383324b7f6db30db47b6ea6336d1348cd4b58e1`.
 
 Start by inspecting the anonymized XML fixtures already in the repository and recording the observed formats. Then implement typed, versioned and deterministic parsing for fixture-supported fields, with source-file provenance and explicit timestamp units. Do not infer schemas or timestamp semantics from filenames. Keep parsing read-only/local and separate from FFprobe, cross-file timeline correlation heuristics, reconstruction, CLI, persistence and GUI.
 
-## Issue #14 — structured XML evidence parsing (in progress)
+## Issue #14 — structured XML evidence parsing (complete and merged)
 
 ### Fixture inspection
 
@@ -74,7 +74,7 @@ Observed data shapes:
 - File-share pod: message time/type and Object fields `filePath`, `fileName`, `fileSize`, and `userName`.
 - No raw recording `ftresource*.xml` file exists. However, `internal/downloader/documents_test.go` includes a synthetic resource-pod XML fixture with `Array/Object/newValue` file and link entries. The structured parser supports that exact tested shape, extracting name, type, size and encoded name while omitting URL values; this is not a claim of compatibility with all real resource-pod variants.
 
-### Implementation added (CI pending)
+### Implementation merged
 
 - `internal/recording/xml_evidence.go`: typed schema-versioned evidence models and `ParseXMLEvidence`.
 - Supports four real recording-fixture filename families (indexstream, transcriptstream, fttitle and ftfileshare) plus the synthetic ftresource unit-test shape.
@@ -95,11 +95,19 @@ Validated implementation revision: `dac6e69c40efd7c2635a58bf768ec5131c19cabf`.
 - All six anonymized recording XML fixtures and synthetic resource-pod file/link cases passed.
 - The local installed Go toolchain is 1.23.2, below the repository's Go 1.25.0 requirement; authoritative validation was performed in GitHub Actions.
 
-### Next steps
+### Merge and validation
 
-1. Refresh the branch head and inspect the Actions runs triggered by these commits.
-2. Fix any compile, test, race, vet, build or lint failures; add regression tests as needed.
-3. Review parser scope and secret-redaction behavior, then complete acceptance documentation.
-4. [PR #14](https://github.com/amirali4602/ACDownloader/pull/14) is open and ready for review after all checks passed. Do not merge without explicit user approval.
+- Merge commit: `5383324b7f6db30db47b6ea6336d1348cd4b58e1`; Issue #14 is closed.
+- Final PR head: `1cae54916d1dad362691a8f5579243e8590e25a2`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50680811969) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50680811887) on the final PR head.
+- Both workflows also completed successfully on the merge commit.
 
-Later Sprint 2 work: FFprobe-based stream inspection, evidence-backed timeline correlation, and an inspection report. Reconstruction remains a later phase.
+## Issue #15 — FFprobe-based local media stream inspection
+
+[Issue #15 — Inspect local media streams with FFprobe](https://github.com/amirali4602/ACDownloader/issues/15) is open.
+
+Branch: `feat/sprint-02-ffprobe-inspection`, based on merge commit `5383324b7f6db30db47b6ea6336d1348cd4b58e1`.
+
+Implement a read-only adapter for inspecting an already-downloaded local media file using an installed FFprobe executable. Output a versioned deterministic report containing allowlisted container and stream facts with explicit units. Use safe argument passing, bounded execution/output, context cancellation, and typed errors that do not leak raw tool output or sensitive metadata. Tests must use a fake executable and cover successful multi-stream JSON, optional fields, malformed JSON, non-zero exit, missing executable, cancellation/timeouts and output limits.
+
+Do not correlate XML and media timelines, reconstruct, remux, transcode, download, extract archives, probe remote URLs, add CLI/UI or persist jobs in this issue. Those are later tasks.
