@@ -226,7 +226,8 @@ func InspectMedia(ctx context.Context, sourcePath string, options FFprobeOptions
 			return MediaInspection{}, commandContext.Err()
 		}
 		var executableError *exec.Error
-		if errors.Is(err, os.ErrNotExist) || (errors.As(err, &executableError) && errors.Is(executableError.Err, exec.ErrNotFound)) {
+		if errors.Is(err, os.ErrNotExist) ||
+			(errors.As(err, &executableError) && errors.Is(executableError.Err, exec.ErrNotFound)) {
 			return MediaInspection{}, ErrFFprobeNotFound
 		}
 		return MediaInspection{}, ErrFFprobeFailed
