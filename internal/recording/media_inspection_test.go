@@ -48,7 +48,11 @@ func helperOptions(t *testing.T, mode, output string) FFprobeOptions {
 func mediaFixture(t *testing.T) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "recording with spaces.mp4")
-	if err := os.WriteFile(path, []byte("not a real media file; helper executable supplies probe data"), 0o600); err != nil {
+	if err := os.WriteFile(
+		path,
+		[]byte("not a real media file; helper executable supplies probe data"),
+		0o600,
+	); err != nil {
 		t.Fatal(err)
 	}
 	return path
