@@ -609,3 +609,23 @@ func TestPoolFullQueueRejectsConvenienceSubmission(t *testing.T) {
 
 	close(release)
 }
+
+
+func TestPoolExplicitOverwriteReplacesExistingOutput(t *testing.T) {
+	video := make([]byte, 2048)
+	copy(video, "new-video-content")
+	server := newPoolServer(t, map[string][]byte{"/video.mp4": video})
+	pool := startPool(t, server.Client(), PoolConfig{NumWorkers: 1})
+
+	dest := filepath.Join(t.TempDir(), "video.mp4")
+	if err := os.WriteFile(dest, []byte("old-valid-output"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	result := <-pool.SubmitMP4(
+		context.Background(), server.URL+"/video.mp4", dest, "", nil, nil, true,
+	)
+	if result.Err != nil {
+		t.Fatalf("explicit overwrite failed: %v", result.Err)
+	}
+	assertFileContent(t, dest, video)
+}
