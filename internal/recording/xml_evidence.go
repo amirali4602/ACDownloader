@@ -385,6 +385,14 @@ func parseResources(message *xmlEvidenceNode) []XMLResource {
 			SizeRaw:     safeEvidenceText(childText(value, "size")),
 			EncodedName: safeEvidenceText(childText(value, "encodedName")),
 		}
+		if resource.Type == "" {
+			stringsInValue := children(value, "String")
+			if len(stringsInValue) >= 3 &&
+				strings.TrimSpace(stringsInValue[2].text.String()) == "link" {
+				resource.Name = safeEvidenceText(strings.TrimSpace(stringsInValue[0].text.String()))
+				resource.Type = "link"
+			}
+		}
 		if resource.Name != "" || resource.Type != "" {
 			resources = append(resources, resource)
 		}
