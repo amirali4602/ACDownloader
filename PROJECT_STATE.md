@@ -14,7 +14,7 @@
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
 - Sprint 1 Issue #6: complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 closed.
-- Sprint 1 Issue #7: active on `feat/sprint-01-safe-acquisition-lifecycle`; [draft PR #11](https://github.com/amirali4602/ACDownloader/pull/11) opened for early CI validation at head `2f103af2ac612098d9e7c41477dfd14e7224cc03`. Test workflow queued; lint workflow in progress.
+- Sprint 1 Issue #7: implementation and acceptance work complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) remains unmerged pending review and explicit user approval.
 
 ## Objective
 
@@ -99,7 +99,7 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 - [#4 baseline tests and CI](https://github.com/amirali4602/ACDownloader/issues/4): resolved; test, vet, build, module checks and lint all pass.
 - [#5 module path migration](https://github.com/amirali4602/ACDownloader/issues/5): complete; [PR #9 merged](https://github.com/amirali4602/ACDownloader/pull/9).
 - [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10).
-- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): active; atomic temporary-file downloads, transfer classification and cancellation tests are being implemented.
+- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): implementation complete on PR #11; issue remains open until the user-approved PR is merged.
 
 ## Sprint roadmap
 
@@ -115,10 +115,23 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 9. Packaging, releases and documentation.
 10. Optional AI features (transcription, summaries, categorization and transcript search).
 
+## Sprint 1 Issue #7 — implementation status
+
+Implemented on PR #11:
+- Unique sibling temporary-file transfers; response validation, file sync/close and promotion only after completion.
+- Cleanup on HTTP, read, write, validation and cancellation failures; previous outputs remain intact unless explicit overwrite is requested.
+- Atomic no-overwrite publication on non-Windows systems and native Windows `MoveFileExW` replacement semantics.
+- Explicit overwrite propagation through MP4, ZIP, VTT and document paths, including worker-pool jobs.
+- Non-blocking pool submission, queue-full/stopped/not-started rejection handling, completed result channels, cancellation propagation and synchronized shutdown.
+- Typed HTTP status errors, transient/permanent classification, and raw `Retry-After` retention.
+- Local HTTP-server tests, pool lifecycle regression tests, Windows cross-compilation and Windows runtime downloader tests.
+
+The transfer layer does not yet implement automatic retry scheduling or byte-range resume; these remain higher-level/future work. See `docs/RETRY_AND_JOB_LIFECYCLE.md`.
+
 ## Important quality requirements
 
 - Separate acquisition status from processing status. Failed processing must remain retryable without another download.
-- Retry only transient failures (network interruptions, 408, 429, selected 5xx); use bounded retries, exponential backoff with jitter and Retry-After.
+- When retry scheduling is implemented, retry only transient failures (network interruptions, 408, 429, selected 5xx); use bounded attempts, exponential backoff with jitter and `Retry-After`.
 - Resume only with range support and matching ETag/Last-Modified validators.
 - Download to temporary files, validate, then atomically promote. Preserve prior valid outputs.
 - Batch continues after an individual failure by default, records each outcome and exits non-zero if any required job failed.
@@ -140,4 +153,4 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 
 ## Current next action
 
-Continue Issue #7 on `feat/sprint-01-safe-acquisition-lifecycle`: complete the safe transfer lifecycle, context cancellation and HTTP/network error classification; add deterministic local-server tests; run CI and lint; review the full diff; then update the sprint report and handoff. Do not merge the Issue #7 PR without explicit user approval. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
+Review [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) and its final CI evidence. Issue #7 implementation and acceptance work are complete, but the PR is not merged and Issue #7 remains open. Do not merge without explicit user approval. Continue only with review feedback or follow-up work requested by the user. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
