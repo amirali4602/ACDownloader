@@ -1,6 +1,6 @@
 # ACDownloader — Project State
 
-> Authoritative handoff document. Update this file at the end of every sprint.
+ > Authoritative project status. For a ready-to-paste new-chat continuation prompt, use [docs/CHATGPT_HANDOFF.md](docs/CHATGPT_HANDOFF.md). Update both files at the end of every sprint.
 
 ## Repository
 
@@ -10,7 +10,7 @@
 - Default branch: `main`
 - Current work branch: `docs/sprint-00-project-baseline`
 - Open pull request: [#1 — Sprint 0 project baseline](https://github.com/amirali4602/ACDownloader/pull/1)
-- Latest branch commit at this update: recorded by the PR head; update this field after each subsequent commit.
+- Latest known handoff commit: `d7feb816c663298e5c25cecaca15d7d378c44ab9` (refresh PR head before relying on it).
 - Baseline upstream commit observed on fork: `dba8401e8599f5dacc4f042707f39681df548770`
 - Current sprint: Sprint 0 — research, licensing, architecture and repository baseline
 - Sprint status: In progress; documentation baseline committed and draft PR #1 open. Issues are enabled; six tracking issues (#2–#7) have been created. No new application implementation has started.
@@ -107,6 +107,10 @@ The upstream downloader currently prioritizes direct MP4/VTT extraction and down
 - [Issue #5 — Go module path migration (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/5)
 - [Issue #6 — Downloader characterization tests (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/6)
 - [Issue #7 — Acquisition interfaces and safe transfer lifecycle (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/7)
+
+## ChatGPT continuation prompt
+
+Use [docs/CHATGPT_HANDOFF.md](docs/CHATGPT_HANDOFF.md) as the single compact prompt to paste into every new ChatGPT chat. It instructs the next chat to verify live GitHub state first, read the project docs, and resume the next unfinished Sprint 0 task without repeating discovery.
 
 ## Current next action
 
