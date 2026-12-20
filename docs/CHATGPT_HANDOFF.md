@@ -12,12 +12,13 @@ You are my senior Go/software architect, media-processing engineer and technical
 - Sprint 0 PR #8 merged as `7994f237f1e735fb2eae1a722de496da3afc39ae`.
 - Sprint 1 Issue #5 PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.
 - On PR #9 head `c68812e579668d09fd862ba6c435a7aac237bcbf`, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50647126227) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50647126233) both passed.
-- Active branch: `test/sprint-01-downloader-characterization`, based on merged main at the start of Issue #6 (`aa577351b4376d879b2aace2dff0a5dc6803d1be`).
+- Main branch baseline after PR #10: `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`.
+- Active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
 - Issue #6 is complete and closed; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`.
 - PR #10 is merged. Current active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
 - On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) both passed. The test job passed module checks, license report, race tests, vet and build.
 - Issue #6 is merged and closed. Issue #7 is the active task; refresh live branch and CI state before acting.
-- Issue #7 is open and actively being implemented on `feat/sprint-01-safe-acquisition-lifecycle`; [draft PR #11](https://github.com/amirali4602/ACDownloader/pull/11) is open at head `2f103af2ac612098d9e7c41477dfd14e7224cc03`.
+- Issue #7 implementation and acceptance work are complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) is still unmerged and awaiting review and explicit user approval.
 - Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
 
 ## Product objective
@@ -53,13 +54,26 @@ Implemented in current branch:
 
 Current behavior limitations are deliberately documented, not solved in this task. In particular, transfers still write directly to destination paths and are not yet protected by the safe temp-file/promotion lifecycle. Do not silently expand Issue #6 into Issue #7.
 
-### Issue #7 — safe acquisition lifecycle — active
+### Issue #7 — safe acquisition lifecycle — implementation complete; PR not merged
 
-Draft PR #11 currently contains the first safe-transfer implementation: unique sibling temporary files, validation before promotion, fsync/close before rename, cleanup on failure/cancellation, default preservation of existing files, explicit overwrite propagation for main MP4/ZIP paths, and transient network/HTTP status classification. Tests cover success, collision preservation, truncated response and cancellation.
+Branch: `feat/sprint-01-safe-acquisition-lifecycle`.
 
-Early CI at PR head `2f103af2ac612098d9e7c41477dfd14e7224cc03`: [Test / quality gates queued](https://github.com/amirali4602/ACDownloader/actions/runs/50670055406); [Lint in progress](https://github.com/amirali4602/ACDownloader/actions/runs/50670055444). Refresh these checks; do not assume they passed.
+PR #11 implements:
+- Unique sibling temporary-file downloads; response/body validation before promotion; sync and close before publication.
+- Cleanup on HTTP, read, write, validation and cancellation errors; preservation of prior outputs unless explicit overwrite is requested.
+- Atomic no-overwrite publication on non-Windows systems and Windows `MoveFileExW` with `MOVEFILE_WRITE_THROUGH`; `MOVEFILE_REPLACE_EXISTING` is used only for explicit overwrite.
+- Explicit overwrite propagation through MP4, ZIP, VTT and document paths, including pool job submission.
+- Non-blocking pool submission; explicit rejection when not started, stopped or full; convenience methods complete their result channels; concurrent Stop calls wait for shutdown.
+- Context cancellation through active HTTP requests and queued-job processing.
+- Typed HTTP status errors, transient classification for network failures, incomplete bodies, 408, 429 and 5xx, permanent 4xx handling, and raw `Retry-After` retention.
+- Regression tests for pool rejection, full queue, concurrent shutdown, cancellation, existing-output preservation, explicit overwrite and HTTP status classification.
+- CI includes Linux race/quality gates, Windows cross-compilation, and a Windows runtime downloader test job.
 
-**Next steps:** resolve CI failures; verify pool queue cancellation and stopped-pool submission behavior; add status/Retry-After tests; review Windows overwrite/rename behavior; run test/race/vet/build/lint; update report/state/handoff; then request review. Keep PR draft until acceptance criteria are met.
+The transfer layer does not implement automatic retry scheduling or byte-range resume. Those remain higher-level/future work; `Retry-After` is retained as metadata for that layer.
+
+The latest verified code revision before the final documentation sync passed Linux test/quality gates and Windows downloader runtime tests. The final docs commit must be followed by a fresh CI check; use live GitHub state rather than relying on this snapshot.
+
+**Next steps:** refresh final PR head and CI, inspect the final diff, request review, and wait for explicit user merge approval. Never merge PR #11 without approval.
 
 - [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7).
 - After Issue #6's PR is accepted and merged with user approval, proceed to Issue #7: testable discovery/transfer boundaries, context cancellation, temporary downloads, validation before promotion, transient/permanent error classification and preserving valid existing outputs.
@@ -68,8 +82,8 @@ Early CI at PR head `2f103af2ac612098d9e7c41477dfd14e7224cc03`: [Test / quality 
 
 - Modes: download-only; download-and-process; process existing assets without downloading; validate existing output.
 - Batch manifest supports URL plus custom lecture name. Bounded workers, progress, cancellation, continue after per-job failure, per-job results and non-zero batch exit if any required job fails.
-- Configurable bounded retries for transient errors only (timeouts/network resets, 408, 429, selected 5xx); exponential backoff+jitter; honor Retry-After. Do not blindly retry invalid URLs/auth failures.
-- Safe resume only with range support and matching ETag/Last-Modified and valid Content-Range.
+- Future retry scheduling must use bounded attempts for transient errors only (timeouts/network resets, 408, 429, selected 5xx), exponential backoff+jitter and the retained Retry-After value. Do not blindly retry invalid URLs/auth failures. Automatic retries are not implemented yet.
+- Safe resume is future work and requires range support, matching ETag/Last-Modified and valid Content-Range.
 - Failed processing must be retryable without downloading again. Separate acquisition and processing state.
 - Temp-file download, validate then atomic promote; preserve prior valid outputs; explicit overwrite.
 - Preserve captions, transcripts, chat, metadata, docs and raw archives where available.
@@ -106,4 +120,4 @@ Early CI at PR head `2f103af2ac612098d9e7c41477dfd14e7224cc03`: [Test / quality 
 
 ## First response in a new chat
 
-Briefly confirm live main SHA, active branch, Issue #7 PR/CI status and open issues. Continue Issue #7 without repeating completed Sprint 0, Issue #5 or Issue #6 work. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
+Briefly confirm live main SHA, active branch, PR #11 head/draft status, Issue #7 status and final CI checks. Issue #7 implementation is complete; do not repeat it or merge without explicit user approval. Address review feedback or follow-up work only. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
