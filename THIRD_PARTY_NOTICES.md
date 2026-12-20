@@ -11,3 +11,8 @@ The upstream project documents its embedded MP4Box binaries as self-compiled fro
 ## Other dependencies
 
 See `DEPENDENCIES.md`. This notice file must be expanded with exact license texts and acknowledgements when the audit identifies redistribution obligations. Do not treat this placeholder inventory as a completed compliance audit.
+
+
+## Distribution hold — inherited MP4Box/GPAC archives
+
+The four upstream 7z-compressed MP4Box archives and their `embed_mp4box` implementation have been removed from the current source tree. No GPAC/MP4Box binary is included in configured release builds. Historical Git commits retain the inherited files, but they must not be reintroduced into release artifacts. MP4Box is external-only if needed. The original upstream MIT license remains in `LICENSE` and does not supersede GPAC's separate terms.

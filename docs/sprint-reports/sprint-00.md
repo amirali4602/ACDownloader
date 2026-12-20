@@ -1,67 +1,109 @@
 # Sprint 0 — Research, Licensing, Architecture and Repository Baseline
 
-**Status:** In progress  
+**Status:** Acceptance work complete on PR #8; awaiting explicit merge approval.  
 **Repository:** [amirali4602/ACDownloader](https://github.com/amirali4602/ACDownloader)  
-**Work branch:** `docs/sprint-00-project-baseline`
+**Baseline PR:** [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)  
+**Completion PR:** [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)  
+**Work branch:** `chore/sprint-00-ci-acceptance`
 
-## Completed during baseline inspection
+## Sprint objective
+
+Establish the product direction, repository baseline, architecture, dependency/license inventory, safe third-party distribution policy and reproducible Go CI checks before beginning application refactoring.
+
+## Completed
+
+### Project baseline and documentation
 
 - Verified the repository is a public fork of `keanucz/AdobeConnectDL`.
-- Confirmed the upstream project uses Go 1.25.0 and Cobra.
-- Inspected repository structure: CLI, downloader, MP4Box adapter, version package and GitHub Actions workflows.
-- Confirmed the upstream MIT license and original copyright notice are present.
-- Confirmed the existing implementation prioritizes direct MP4/VTT retrieval and uses the raw archive for supporting assets.
-- Identified embedded MP4Box/GPAC licensing and provenance as a release-blocking audit item.
-- Added initial project-state, requirements, architecture, roadmap, licensing, dependency, third-party notice, retry lifecycle and testing documents.
+- Preserved the upstream MIT license and original copyright notice.
+- Documented product requirements, architecture, roadmap, retry/job lifecycle, testing strategy, licensing and project state.
+- Modernized README to separate inherited current capabilities from future roadmap features and document authorized-use/security guidance.
+- Updated `PROJECT_STATE.md`, this report and `docs/CHATGPT_HANDOFF.md` for continuity.
 
-## Findings and risks
+### Dependency and license inventory
 
-- Existing `go.mod` module path still points to `github.com/keanucz/AdobeConnectDL`. Migrate imports and module path deliberately with tests before publishing ACDownloader as an independent module.
-- Existing downloader is a useful baseline but does not yet implement the full planned job model, safe resume/retry policy or media reconstruction pipeline.
-- The current CLI uses a hard-coded worker count and has distinct sequential/concurrent batch paths; a unified job orchestration layer is a later engineering task.
-- GitHub Issues are enabled. Six tracking issues #2–#7 exist and are currently open.
-- No local Go tests have been executed through the GitHub connector. CI or a local checkout is required for executable verification.
-- Embedded MP4Box binary version/build details and LGPL compliance materials require further audit.
+- Reconciled the current module files to **3 direct + 17 indirect requirements** (20 declared modules).
+- Removed the unused sevenzip direct dependency and the indirect requirements made unnecessary by removal of embedded MP4Box.
+- Ran `go mod tidy -diff` successfully in CI; `go.mod` and `go.sum` match Go 1.25.0 tidy output.
+- Ran `go list -m all`: 36 external modules in the resolved build list, plus the main module.
+- Ran `go run github.com/google/go-licenses@v1.6.0 report ./...` successfully. The report identified package-level license files for the default build; `DEPENDENCIES.md` records the report and the module-level license inventory.
+- Documented MIT, Apache-2.0 and BSD-3-Clause obligations and package-level notice distinctions.
 
-## Dependency inventory progress — Issue #2
+### Embedded MP4Box / GPAC disposition
 
-The current `go.mod` declares **31 modules: 4 direct and 27 indirect**. `DEPENDENCIES.md` now lists every declared requirement with its pinned version, role, repository-level license classification and a link to the corresponding upstream license text at the selected tag/source commit.
+The upstream baseline contained four compressed MP4Box archives and a build-tagged extractor. The upstream note only said the binaries were self-compiled from GPAC; exact versions, source revisions, build flags, checksums and linked components were not documented.
 
-The source-level review identified permissive MIT, BSD-3-Clause and Apache-2.0 modules, plus the MPL-2.0 HashiCorp LRU module. The inventory also flags additional component/file-level notices in `klauspost/compress` and `golang-lru/v2`; these require a nested-notice review before distribution.
+Rather than carry an unresolved LGPL v2.1 redistribution risk:
+- Removed the four compressed archives from the current source tree.
+- Removed the embedded extraction implementation and its unused Go dependency.
+- Updated the MP4Box adapter to use only an explicit path, `ADOBECONNECTDL_MP4BOX`, or system PATH.
+- Removed `embed_mp4box` from GoReleaser build tags.
+- Corrected GoReleaser's GitHub and GHCR destinations to this fork.
+- Documented that historical Git commits still retain upstream blobs and they must not be restored into releases.
 
-**Not complete:** `go list -m all` has not been run with Go 1.25, so the resolved module graph has not yet been reconciled against the 31 declared requirements and `go.sum`. Historical `/go.mod` checksum entries in `go.sum` are not treated as proof of active dependencies. Issue #2 remains open.
+This resolves the distribution question by **not redistributing embedded GPAC/MP4Box binaries**. MP4Box remains external-only if required; FFmpeg/FFprobe are the planned media toolchain.
 
-## CI / workflow evidence
+### CI and quality gates
 
-The repository has `.github/workflows/test.yaml` and `lint.yaml` configured for pull requests. The test workflow was updated to include `workflow_dispatch` (commit `c55aafd41f880211346aacd1ae753227fa7989b3`). After the commit, GitHub returned zero workflow runs for the PR head for both `pull_request` and `push`, zero runs for the branch/repository, and no commit status checks. The connected integration's workflow endpoints returned 404 despite the Contents API reading the workflow files, and it exposes no dispatch action. It is not yet possible to determine whether Actions is disabled in repository settings or the connected app lacks Actions API permission. No CI pass is claimed.
+Fixed the golangci-lint v2 configuration (`mapliteral` is the supported exhaustive map option) and pinned golangci-lint v2.16.0.
 
-## Tracking created after Issues were enabled
+The GitHub Actions test workflow now runs:
+1. `go mod download`
+2. `go mod tidy -diff`
+3. `go list -m all`
+4. `go run github.com/google/go-licenses@v1.6.0 report ./...`
+5. `go test -v -race -coverprofile=coverage.out ./...`
+6. `go vet ./...`
+7. `go build ./...`
 
-- [#2 — Go dependency license inventory](https://github.com/amirali4602/ACDownloader/issues/2) — source-level inventory added; resolved module graph and nested notices pending.
-- [#3 — MP4Box/GPAC binary audit](https://github.com/amirali4602/ACDownloader/issues/3)
-- [#4 — Baseline Go tests and CI evidence](https://github.com/amirali4602/ACDownloader/issues/4)
-- [#5 — Go module path migration (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/5)
-- [#6 — Downloader characterization tests (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/6)
-- [#7 — Acquisition interfaces and safe transfer lifecycle (Sprint 1)](https://github.com/amirali4602/ACDownloader/issues/7)
+## Verified CI results
 
-Repository metadata confirms `has_issues: true`. The connected tools do not expose milestone creation, so no milestones have been created.
+Latest verified PR #8 head at completion: `f5d54177b1fabb198449370a8910030d97d082c2`.
 
-## Not yet completed
+- Platform: Ubuntu 26.04
+- Go: 1.25.0
+- golangci-lint: v2.16.0
+- [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50643695666): **passed**
+- [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50643695656): **passed**
 
-- Reconcile the dependency inventory with `go list -m all` using Go 1.25 and inspect nested/file-level notices.
-- Per-platform MP4Box/GPAC and aria2 provenance and redistribution review.
-- Local test execution and CI result review.
-- README modernization to clearly separate verified current capabilities from planned features.
-- Sprint 0 acceptance sign-off.
+Coverage reported by `go test -race`:
+| Package | Statement coverage |
+|---|---:|
+| `cmd` | 25.7% |
+| `internal/downloader` | 83.0% |
+| `internal/mp4box` | 92.2% |
+| `internal/version` | 100.0% |
+
+These results verify Linux CI only. Windows/macOS CI and end-to-end testing against authorized real recordings remain future work.
+
+## Sprint 0 issue disposition
+
+- [#2 — Go dependency license inventory](https://github.com/amirali4602/ACDownloader/issues/2): current module files are tidy, resolved graph recorded and package-level license report passes.
+- [#3 — MP4Box/GPAC audit](https://github.com/amirali4602/ACDownloader/issues/3): embedded archives/extractor removed from current tree and release build; no bundled binary distribution.
+- [#4 — Baseline Go tests and CI evidence](https://github.com/amirali4602/ACDownloader/issues/4): tests, vet, build, module checks and lint pass.
+- [#5 — Module path migration](https://github.com/amirali4602/ACDownloader/issues/5): Sprint 1.
+- [#6 — Downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): Sprint 1.
+- [#7 — Acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): Sprint 1.
+
+## Known limitations and deferred work
+
+- The Go module path and CLI executable name still use upstream identifiers; migrate deliberately in Sprint 1.
+- Current downloader is inherited baseline code. It does not yet implement the complete job model, safe resume/retry policy, persistent history or timeline-aware media reconstruction.
+- Only Ubuntu Linux CI was executed in Sprint 0; Windows/macOS integration coverage is planned later.
+- No release or release tag was created. Do not publish until release packaging, third-party notices and cross-platform behavior are reviewed.
+- GitHub milestone creation is not exposed by the connected repository tools; issues are used for sprint tracking.
 
 ## Exit criteria
 
-Sprint 0 is complete only after the remaining items are resolved or explicitly accepted with documented rationale. Sprint 1 must not be represented as started before that gate.
+**Acceptance work complete on PR #8; merge awaits explicit approval.**
 
+- [x] Project requirements, architecture and roadmap documented.
+- [x] Current inherited behavior and planned behavior distinguished in README.
+- [x] Current Go dependencies inventoried and module files tidied.
+- [x] Package-level Go license report executed.
+- [x] Embedded MP4Box/GPAC archives removed from current source and release configuration.
+- [x] Go tests, race detector, vet, build and lint pass in GitHub Actions.
+- [x] Project state, handoff and sprint report updated.
+- [ ] PR #8 merged after explicit user approval.
 
-## Local execution environment check
-
-- The available container reports `go version go1.23.2 linux/amd64`, below the repository's `go 1.25.0` requirement.
-- A shallow clone of the working branch was attempted with Git; it failed because this runtime could not resolve `github.com` (`Could not resolve host: github.com`).
-- Consequently, `go list -m all`, `go test ./...`, `go vet ./...` and `go build` were **not run**. No pass/fail result is inferred.
-- The GitHub connector can inspect and edit repository files, but it does not provide a local Go toolchain. A Go 1.25-capable local checkout or successful GitHub Actions run is required to complete Issues #2 and #4.
+**Sprint 1 must not begin until PR #8 is merged and the user approves proceeding.**

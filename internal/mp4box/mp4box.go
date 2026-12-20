@@ -1,5 +1,4 @@
-// Package mp4box provides an interface to run MP4Box for embedding subtitles into MP4 files.
-// MP4Box is much smaller than FFmpeg and sufficient for subtitle embedding tasks.
+// Package mp4box provides an interface to run an externally installed MP4Box binary.
 package mp4box
 
 import (
@@ -23,7 +22,6 @@ type Runner struct {
 // 1) explicit path argument if non-empty
 // 2) ADOBECONNECTDL_MP4BOX environment variable
 // 3) MP4Box found on PATH
-// 4) Embedded binary (extracted on first use)
 func Locate(explicit string) (string, error) {
 	if explicit != "" {
 		return explicit, nil
@@ -40,11 +38,8 @@ func Locate(explicit string) (string, error) {
 			return p, nil
 		}
 	}
-	if p, err := extractEmbedded(runtime.GOOS, runtime.GOARCH); err == nil {
-		return p, nil
-	}
 	return "", errors.New(
-		"MP4Box not found; set ADOBECONNECTDL_MP4BOX, provide --mp4box, install MP4Box, or use a supported platform for the embedded binary",
+		"MP4Box not found; set ADOBECONNECTDL_MP4BOX, provide --mp4box, or install MP4Box",
 	)
 }
 
