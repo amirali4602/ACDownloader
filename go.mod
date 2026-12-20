@@ -1,4 +1,4 @@
-module github.com/keanucz/AdobeConnectDL
+module github.com/amirali4602/ACDownloader
 
 go 1.25.0
 

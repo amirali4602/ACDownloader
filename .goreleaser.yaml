@@ -23,9 +23,9 @@ builds:
   - arm64
   ldflags:
   - -s -w
-  - -X github.com/keanucz/AdobeConnectDL/internal/version.Version={{.Version}}
-  - -X github.com/keanucz/AdobeConnectDL/internal/version.Commit={{.ShortCommit}}
-  - -X github.com/keanucz/AdobeConnectDL/internal/version.Date={{.Date}}
+  - -X github.com/amirali4602/ACDownloader/internal/version.Version={{.Version}}
+  - -X github.com/amirali4602/ACDownloader/internal/version.Commit={{.ShortCommit}}
+  - -X github.com/amirali4602/ACDownloader/internal/version.Date={{.Date}}
 
 archives:
 - id: default

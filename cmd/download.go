@@ -14,9 +14,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/keanucz/AdobeConnectDL/internal/downloader"
-	"github.com/keanucz/AdobeConnectDL/internal/mp4box"
-	"github.com/keanucz/AdobeConnectDL/internal/version"
+	"github.com/amirali4602/ACDownloader/internal/downloader"
+	"github.com/amirali4602/ACDownloader/internal/mp4box"
+	"github.com/amirali4602/ACDownloader/internal/version"
 )
 
 var (

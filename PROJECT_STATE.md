@@ -11,9 +11,9 @@
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
 - Current work branch: `chore/sprint-00-ci-acceptance`
-- Latest verified CI head: `f5d54177b1fabb198449370a8910030d97d082c2`; Test and Lint both pass. Refresh live state before acting.
-- Sprint 0 status: **Acceptance checks complete on PR #8; PR is open and awaiting merge approval.**
-- Do not begin Sprint 1 until PR #8 is merged and the user approves the next sprint.
+- Sprint 1 branch: `feat/sprint-01-module-path`, based on merged Sprint 0 commit `7994f237f1e735fb2eae1a722de496da3afc39ae`. Module-path migration is implemented in this branch; CI verification is pending.
+- Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
+- Sprint 1 is in progress on `feat/sprint-01-module-path`; Issue #5 is the active task.
 
 ## Objective
 
@@ -50,7 +50,7 @@ The fork is still based on the upstream Go CLI:
 - `internal/downloader/`: recording-page parsing, HTTP download, archive extraction, captions, documents and related assets.
 - `internal/mp4box/`: adapter for an externally installed MP4Box executable.
 - `internal/version/`: version metadata.
-- Current CLI executable and Go module path still use upstream names: `adobeconnectdl` and `github.com/keanucz/AdobeConnectDL`. The deliberate migration is Sprint 1 work.
+- The Go module path is `github.com/amirali4602/ACDownloader` (Sprint 1, Issue #5). The inherited CLI command and executable remain `adobeconnectdl`; this is intentionally unchanged by the module-path-only migration.
 
 The inherited downloader prioritizes direct MP4/VTT retrieval and downloads a raw ZIP for supplementary assets. This is a useful acquisition baseline, not proof that every Adobe Connect recording variant is handled correctly. The full planned job model, safe resume/retry policy, persistent history and reconstruction pipeline have not yet been implemented.
 
@@ -96,13 +96,13 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 - [#2 dependency inventory](https://github.com/amirali4602/ACDownloader/issues/2): resolved for current Go source/build configuration; 20 declared requirements, tidy module files and successful package license report.
 - [#3 MP4Box/GPAC audit](https://github.com/amirali4602/ACDownloader/issues/3): resolved by removing embedded archives and extraction code from the current tree and disabling embedded release builds; no GPAC binary is distributed. Historical Git commits retain the original upstream files.
 - [#4 baseline tests and CI](https://github.com/amirali4602/ACDownloader/issues/4): resolved; test, vet, build, module checks and lint all pass.
-- [#5 module path migration](https://github.com/amirali4602/ACDownloader/issues/5): Sprint 1.
-- [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): Sprint 1.
-- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): Sprint 1.
+- [#5 module path migration](https://github.com/amirali4602/ACDownloader/issues/5): in progress on `feat/sprint-01-module-path`.
+- [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): next in Sprint 1.
+- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): subsequent Sprint 1 task.
 
 ## Sprint roadmap
 
-0. Research, licensing, architecture and repository baseline — acceptance work complete; PR #8 awaits merge approval.
+0. Research, licensing, architecture and repository baseline — complete; PR #8 merged.
 1. Harden and modularize the existing acquisition/downloader core.
 2. Recording inspection and asset inventory.
 3. Media processing and reconstruction pipeline.
@@ -139,4 +139,4 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 
 ## Current next action
 
-Review [PR #8](https://github.com/amirali4602/ACDownloader/pull/8). All Sprint 0 acceptance checks pass on its latest head. Obtain approval to merge it; after merge, begin Sprint 1 using Issues #5–#7. Do not repeat Sprint 0 discovery or re-open completed work without new evidence.
+Continue Sprint 1 on `feat/sprint-01-module-path`. Finish Issue #5 (Go module path migration), then proceed to Issues #6 and #7. Do not repeat Sprint 0 discovery or re-open completed work without new evidence.

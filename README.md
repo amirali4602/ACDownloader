@@ -2,9 +2,9 @@
 
 ACDownloader is a Windows-first, cross-platform project to make Adobe Connect recording downloads dependable and verifiable.
 
-This repository currently contains the inherited Go CLI baseline from [keanucz/AdobeConnectDL](https://github.com/keanucz/AdobeConnectDL). Sprint 0 establishes the project architecture, dependency/licensing records and CI baseline. The application has **not** yet been rewritten into the planned job-processing architecture.
+This repository currently contains the inherited Go CLI baseline from [keanucz/AdobeConnectDL](https://github.com/keanucz/AdobeConnectDL). Sprint 0 established the project architecture, dependency/licensing records and CI baseline. The application has **not** yet been rewritten into the planned job-processing architecture.
 
-> **Current baseline note:** the executable and Go module still use the upstream name `adobeconnectdl` and module path `github.com/keanucz/AdobeConnectDL`. Their migration is planned for Sprint 1. No ACDownloader release binaries are published yet.
+> **Current baseline note:** the Go module now uses `github.com/amirali4602/ACDownloader`. The inherited CLI command and executable remain named `adobeconnectdl`; renaming that user-facing command is separate from the module-path migration. No ACDownloader release binaries are published yet.
 
 ## Current inherited CLI capabilities
 
@@ -37,7 +37,7 @@ To run the inherited downloader:
 
 Replace the example with a recording URL you are authorized to access. If the recording requires a session URL, handle that URL as a credential: do not paste it into public issues, commit it, or share logs containing it.
 
-If MP4Box is installed separately, provide its path with `--mp4box` or the `ADOBECONNECTDL_MP4BOX` environment variable. The embedded MP4Box/GPAC archives inherited from upstream are under a separate provenance and redistribution review. **Do not create or distribute release artifacts that bundle them until that review is complete.**
+If MP4Box is installed separately, provide its path with `--mp4box` or the `ADOBECONNECTDL_MP4BOX` environment variable. The inherited embedded MP4Box/GPAC archives and extraction code were removed in Sprint 0. MP4Box is external-only; do not restore the unverified upstream binaries to release artifacts.
 
 ## Project direction
 

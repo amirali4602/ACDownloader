@@ -19,9 +19,9 @@ COPY . .
 
 # Build the binary
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w \
-  -X github.com/keanucz/AdobeConnectDL/internal/version.Version=${VERSION} \
-  -X github.com/keanucz/AdobeConnectDL/internal/version.Commit=${COMMIT} \
-  -X github.com/keanucz/AdobeConnectDL/internal/version.Date=${BUILD_DATE}" \
+  -X github.com/amirali4602/ACDownloader/internal/version.Version=${VERSION} \
+  -X github.com/amirali4602/ACDownloader/internal/version.Commit=${COMMIT} \
+  -X github.com/amirali4602/ACDownloader/internal/version.Date=${BUILD_DATE}" \
   -o /adobeconnectdl .
 
 # Runtime stage

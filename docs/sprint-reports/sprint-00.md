@@ -87,7 +87,7 @@ These results verify Linux CI only. Windows/macOS CI and end-to-end testing agai
 
 ## Known limitations and deferred work
 
-- The Go module path and CLI executable name still use upstream identifiers; migrate deliberately in Sprint 1.
+- The Go module path and CLI executable name used upstream identifiers at Sprint 0 close. The module path migration is Sprint 1 Issue #5; the inherited CLI command/executable name is intentionally separate and remains `adobeconnectdl`.
 - Current downloader is inherited baseline code. It does not yet implement the complete job model, safe resume/retry policy, persistent history or timeline-aware media reconstruction.
 - Only Ubuntu Linux CI was executed in Sprint 0; Windows/macOS integration coverage is planned later.
 - No release or release tag was created. Do not publish until release packaging, third-party notices and cross-platform behavior are reviewed.

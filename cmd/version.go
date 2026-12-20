@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/keanucz/AdobeConnectDL/internal/version"
+	"github.com/amirali4602/ACDownloader/internal/version"
 )
 
 var versionCmd = &cobra.Command{
