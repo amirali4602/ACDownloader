@@ -756,14 +756,10 @@ func (d *Downloader) downloadFile(
 	}
 	tmpClosed = true
 
-	if !opts.Overwrite {
-		if _, err := os.Lstat(dest); err == nil {
+	if err := promoteFile(tmpPath, dest, opts.Overwrite); err != nil {
+		if !opts.Overwrite && errors.Is(err, os.ErrExist) {
 			return fmt.Errorf("%w: %s", ErrOutputExists, dest)
-		} else if !errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("inspect destination: %w", err)
 		}
-	}
-	if err := promoteFile(tmpPath, dest); err != nil {
 		return fmt.Errorf("promote completed download: %w", err)
 	}
 	logInfo(logger, "downloaded", "path", filepath.Base(dest), "bytes", totalWritten)
