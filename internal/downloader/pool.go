@@ -49,6 +49,7 @@ type DownloadJob struct {
 	// Download parameters (for download jobs)
 	URL      string
 	DestPath string
+	Overwrite bool
 	Cookies  []*http.Cookie
 	Referer  string
 	Kind     fileKind
@@ -243,6 +244,7 @@ func (p *DownloadPool) processJob(job DownloadJob) {
 			Cookies:    job.Cookies,
 			Referer:    job.Referer,
 			Kind:       job.Kind,
+			Overwrite:  job.Overwrite,
 			OnProgress: job.OnProgress,
 		}, p.logger)
 	}
@@ -297,11 +299,14 @@ func (p *DownloadPool) SubmitMP4(
 	referer string,
 	cookies []*http.Cookie,
 	onProgress ProgressCallback,
+	overwrite ...bool,
 ) <-chan DownloadResult {
 	result := make(chan DownloadResult, 1)
 
+	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	job := DownloadJob{
 		Type:       JobTypeMP4,
+		Overwrite:  overwriteExisting,
 		Name:       filepath.Base(destPath),
 		URL:        url,
 		DestPath:   destPath,
@@ -331,11 +336,14 @@ func (p *DownloadPool) SubmitZip(
 	destPath string,
 	referer string,
 	cookies []*http.Cookie,
+	overwrite ...bool,
 ) <-chan DownloadResult {
 	result := make(chan DownloadResult, 1)
 
+	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 	job := DownloadJob{
 		Type:     JobTypeZip,
+		Overwrite: overwriteExisting,
 		Name:     filepath.Base(destPath),
 		URL:      url,
 		DestPath: destPath,
