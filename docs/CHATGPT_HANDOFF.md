@@ -12,13 +12,13 @@ You are my senior Go/software architect, media-processing engineer and technical
 - Sprint 0 PR #8 merged as `7994f237f1e735fb2eae1a722de496da3afc39ae`.
 - Sprint 1 Issue #5 PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.
 - On PR #9 head `c68812e579668d09fd862ba6c435a7aac237bcbf`, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50647126227) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50647126233) both passed.
-- Main branch baseline after PR #10: `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`.
-- Active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
+- Current `main` after PR #11: `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`.
+- PR #11's feature branch `feat/sprint-01-safe-acquisition-lifecycle` has been merged; continue from `main`.
 - Issue #6 is complete and closed; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`.
 - PR #10 is merged. Current active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
 - On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) both passed. The test job passed module checks, license report, race tests, vet and build.
 - Issue #6 is merged and closed. Issue #7 is the active task; refresh live branch and CI state before acting.
-- Issue #7 implementation and acceptance work are complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) is unmerged and awaiting review and explicit user approval.
+- Issue #7 is complete; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) merged into `main` as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; Issue #7 is closed.
 - Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
 - Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
 
@@ -55,7 +55,7 @@ Implemented in current branch:
 
 Current behavior limitations are deliberately documented, not solved in this task. In particular, transfers still write directly to destination paths and are not yet protected by the safe temp-file/promotion lifecycle. Do not silently expand Issue #6 into Issue #7.
 
-### Issue #7 — safe acquisition lifecycle — implementation complete; PR not merged
+### Issue #7 — safe acquisition lifecycle — complete and merged
 
 Branch: `feat/sprint-01-safe-acquisition-lifecycle`.
 
@@ -74,9 +74,9 @@ The transfer layer does not implement automatic retry scheduling or byte-range r
 
 Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test / Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50673832984), including Linux race tests, module/license checks, Windows cross-compilation, vet/build and the Windows downloader runtime job; [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50673833014). Coverage: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%. The final documentation-only commits should be followed by a fresh check; always refresh live GitHub state.
 
-**Next steps:** refresh final PR head and CI, inspect the final diff, request review, and wait for explicit user merge approval. Never merge PR #11 without approval.
+**Completion:** User confirmed PR #11 was merged. The live `main` branch is at `8d2c5ed9f320540115241b9ed0ff9449d623c4b`; PR #11 is closed/merged and Issue #7 has been closed. Final PR-head test/quality gates, Windows runtime downloader job and lint passed.
 
-- [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7).
+- [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7) — complete, closed.
 - After Issue #6's PR is accepted and merged with user approval, proceed to Issue #7: testable discovery/transfer boundaries, context cancellation, temporary downloads, validation before promotion, transient/permanent error classification and preserving valid existing outputs.
 
 ## Product behavior requirements to preserve
@@ -94,7 +94,7 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 ## Sprint roadmap
 
 0. Research, licensing, architecture and repository baseline — complete.
-1. Downloader core hardening and tests — in progress (#5 complete, #6 active, #7 next).
+1. Downloader core hardening and tests — complete (#5, #6 and #7 merged).
 2. Recording inspection/asset inventory.
 3. Timeline-aware media processing/reconstruction.
 4. MP4/MKV export and validation.
@@ -121,4 +121,4 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 
 ## First response in a new chat
 
-Briefly confirm live main SHA, active branch, PR #11 head/draft status, Issue #7 status and final CI checks. Issue #7 implementation is complete; do not repeat it or merge without explicit user approval. Address review feedback or follow-up work only. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
+Briefly confirm live `main` SHA `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`, PR #11 merged, and Issue #7 closed. Do not repeat completed Sprint 1 work. Inspect the roadmap and identify the next Sprint 2 issue for recording inspection and asset inventory; refresh all live GitHub state before acting. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
