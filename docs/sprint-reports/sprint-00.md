@@ -95,7 +95,7 @@ These results verify Linux CI only. Windows/macOS CI and end-to-end testing agai
 
 ## Exit criteria
 
-<badge color="success">Acceptance work complete</badge>
+**Acceptance work complete on PR #8; merge awaits explicit approval.**
 
 - [x] Project requirements, architecture and roadmap documented.
 - [x] Current inherited behavior and planned behavior distinguished in README.
