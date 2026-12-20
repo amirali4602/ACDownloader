@@ -1,4 +1,4 @@
-name: Test (PR baseline)
+name: Test (Go quality gates)
 
 on:
   push:
@@ -26,5 +26,14 @@ jobs:
       - name: Download dependencies
         run: go mod download
 
+      - name: Record resolved module graph
+        run: go list -m all
+
       - name: Run tests
         run: go test -v -race -coverprofile=coverage.out ./...
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Build all packages
+        run: go build ./...
