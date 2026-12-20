@@ -685,9 +685,12 @@ func (d *Downloader) downloadFile(
 		return fmt.Errorf("create temporary download: %w", err)
 	}
 	tmpPath := tmp.Name()
+	tmpClosed := false
 	defer func() {
-		if closeErr := tmp.Close(); retErr == nil && closeErr != nil {
-			retErr = fmt.Errorf("close temporary download: %w", closeErr)
+		if !tmpClosed {
+			if closeErr := tmp.Close(); retErr == nil && closeErr != nil {
+				retErr = fmt.Errorf("close temporary download: %w", closeErr)
+			}
 		}
 		if retErr != nil {
 			_ = os.Remove(tmpPath)
@@ -739,8 +742,10 @@ func (d *Downloader) downloadFile(
 		return fmt.Errorf("sync temporary download: %w", err)
 	}
 	if err := tmp.Close(); err != nil {
+		tmpClosed = true
 		return fmt.Errorf("close temporary download: %w", err)
 	}
+	tmpClosed = true
 
 	if !opts.Overwrite {
 		if _, err := os.Lstat(dest); err == nil {
