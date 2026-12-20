@@ -33,7 +33,7 @@ The source-level review identified permissive MIT, BSD-3-Clause and Apache-2.0 m
 
 ## CI / workflow evidence
 
-The repository has `test.yaml` and `lint.yaml` workflows configured for pull requests. The release workflow is tag-triggered. A workflow-run lookup for the current PR head returned zero runs at the time of this report. No CI pass is claimed.
+The repository has `.github/workflows/test.yaml` and `lint.yaml` configured for pull requests. The test workflow was updated to include `workflow_dispatch` (commit `c55aafd41f880211346aacd1ae753227fa7989b3`). After the commit, GitHub returned zero workflow runs for the PR head for both `pull_request` and `push`, zero runs for the branch/repository, and no commit status checks. The connected integration's workflow endpoints returned 404 despite the Contents API reading the workflow files, and it exposes no dispatch action. It is not yet possible to determine whether Actions is disabled in repository settings or the connected app lacks Actions API permission. No CI pass is claimed.
 
 ## Tracking created after Issues were enabled
 
