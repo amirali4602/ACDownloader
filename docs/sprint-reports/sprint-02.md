@@ -4,7 +4,7 @@
 
 ## Objective
 
-Create the first recording-inspection primitive: a read-only, deterministic inventory of files already acquired for a recording. This is not yet media-stream inspection or reconstruction.
+Build read-only, deterministic recording-inspection primitives for local assets, Adobe Connect XML evidence and FFprobe media streams. Timeline correlation and reconstruction remain separate follow-up work.
 
 ## Issue #12 — Read-only recording asset inventory and manifest
 
@@ -108,17 +108,25 @@ Validated implementation revision: `dac6e69c40efd7c2635a58bf768ec5131c19cabf`.
 
 Branch: `feat/sprint-02-ffprobe-inspection`, based on merge commit `5383324b7f6db30db47b6ea6336d1348cd4b58e1`.
 
-### Implementation added (repository CI pending)
+### Implementation complete — PR #15 ready for review
 
 - Added `internal/recording/media_inspection.go`: `InspectMedia`, schema version 1, typed format/stream models, allowlisted FFprobe JSON fields, explicit units, stable stream ordering, local regular-file/symlink checks and URL rejection.
-- FFprobe runs with argument arrays (no shell), `-show_entries` allowlisting, `context.WithTimeout`, 30-second default / 5-minute hard timeout, 8 MiB default stdout limit / 64 MiB hard cap, and discarded stderr. Raw tags, filenames and process diagnostics are not retained.
+- FFprobe runs with argument arrays (no shell), `-show_entries` allowlisting, `context.WithTimeout`, 30-second default / 5-minute hard timeout, 8 MiB default stdout/stderr limits / 64 MiB hard caps, and no retained stderr. Raw tags, filenames and process diagnostics are not retained.
 - Added `internal/recording/media_inspection_test.go` using the Go test executable as a cross-platform fake FFprobe child. It covers multi-stream audio/video, optional fields, deterministic JSON, malformed/trailing/empty JSON, process failure and stderr secrecy, missing executable, timeout/cancellation, output bounds, URL/directory/empty input and symlink rejection.
-- Local isolated harness (Go 1.23.2): `go test -race -cover ./...` passed at 86.1% statement coverage. A generated two-stream MP4 also passed an additional smoke test against the installed FFprobe binary. This is not a full repository test run; GitHub Actions validation is pending.
+- Local isolated harness (Go 1.23.2): `go test -race -cover ./...` passed. A generated two-stream MP4 also passed an additional smoke test against the installed FFprobe binary.
+- Final PR head: `f2d5d6366445945fc12b31a42a42f78b9b89edca`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50682810519): Go 1.25.0 race tests, module tidy/dependency/license checks, Windows cross-compilation, `go vet`, `go build`, and Windows downloader runtime. [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50682810575). `internal/recording` package coverage: 91.6%.
 
-### Remaining acceptance work
+### Acceptance and next action
 
-- Review the adapter and ensure the latest branch content is gofmt-clean.
-- Open/update the PR and run the repository's Go 1.25 quality gates, Windows runtime tests, vet/build and lint.
-- Fix any CI findings and update the validation evidence before requesting review.
+- [x] Typed versioned inspection report with explicit units and stable JSON.
+- [x] Local regular-file validation, URL rejection and safe argument handling.
+- [x] Context cancellation, bounded process duration, and bounded stdout/stderr.
+- [x] Typed errors without leaking raw command output or arbitrary metadata.
+- [x] Fake-process tests for multi-stream JSON, optional values, malformed/trailing/empty JSON, process failure, missing executable, cancellation/timeouts, output bounds and path validation.
+- [x] Go 1.25 quality gates, Windows runtime tests, vet/build and lint pass.
+- [x] Architecture, testing, supported-recording, project-state, handoff and Sprint 2 report updated.
+- [x] [PR #15](https://github.com/amirali4602/ACDownloader/pull/15) is open and ready for review.
+
+Wait for user review and explicit merge approval. Do not merge without approval. After merge, verify the main branch and Issue #15 closure before planning the next evidence-correlation task.
 
 Do not correlate XML and media timelines, reconstruct, remux, transcode, download, extract archives, probe remote URLs, add CLI/UI or persist jobs in this issue. Those are later tasks.
