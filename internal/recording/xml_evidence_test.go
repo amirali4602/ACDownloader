@@ -175,12 +175,20 @@ func TestParseXMLEvidenceResourcePodUsesSyntheticDownloaderFixtureShape(t *testi
     <url><![CDATA[https://example.test/library?token=private-secret]]></url>
   </newValue>
 </Object></Array></Message>
+<Message><Array><Object>
+  <newValue>
+    <Number><![CDATA[1]]></Number>
+    <String><![CDATA[Feedback]]></String>
+    <String><![CDATA[https://example.test/feedback?access_token=another-secret]]></String>
+    <String><![CDATA[link]]></String>
+  </newValue>
+</Object></Array></Message>
 </root>`)
 	evidence, err := ParseXMLEvidence("ftresource7.xml", xmlData)
 	if err != nil {
 		t.Fatalf("ParseXMLEvidence() error = %v", err)
 	}
-	if evidence.Kind != XMLEvidenceResource || len(evidence.Records) != 2 {
+	if evidence.Kind != XMLEvidenceResource || len(evidence.Records) != 3 {
 		t.Fatalf("unexpected resource evidence: %+v", evidence)
 	}
 	file := evidence.Records[0].Resources
@@ -192,6 +200,11 @@ func TestParseXMLEvidenceResourcePodUsesSyntheticDownloaderFixtureShape(t *testi
 	link := evidence.Records[1].Resources
 	if len(link) != 1 || link[0].Name != "Library" || link[0].Type != "link" {
 		t.Fatalf("link resource = %+v", link)
+	}
+	legacyLink := evidence.Records[2].Resources
+	if len(legacyLink) != 1 || legacyLink[0].Name != "Feedback" ||
+		legacyLink[0].Type != "link" {
+		t.Fatalf("legacy string-array web link = %+v", legacyLink)
 	}
 	encoded, err := json.Marshal(evidence)
 	if err != nil {
@@ -243,7 +256,7 @@ func TestParseXMLEvidenceIsDeterministicAndReportsUnknownNamesOnly(t *testing.T)
 
 func TestParseXMLEvidenceRedactsSecretQueryValues(t *testing.T) {
 	xmlData := []byte(`<root><Message time="1&amp;token=super-secret" type="cycleEntry">
-<Method>cycleEntry</Method><Object><CYCLEFORMAT><MSG>link https://example.test/a?session=super-secret&amp;ok=1</MSG></CYCLEFORMAT></Object>
+<Method>cycleEntry</Method><Object><CYCLEFORMAT><MSG>link https://example.test/a?session=super-secret&amp;ok=1&amp;access_token=another-secret</MSG></CYCLEFORMAT></Object>
 </Message></root>`)
 	evidence, err := ParseXMLEvidence("transcriptstream.xml", xmlData)
 	if err != nil {
@@ -253,7 +266,8 @@ func TestParseXMLEvidenceRedactsSecretQueryValues(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal evidence: %v", err)
 	}
-	if strings.Contains(string(encoded), "super-secret") {
+	if strings.Contains(string(encoded), "super-secret") ||
+		strings.Contains(string(encoded), "another-secret") {
 		t.Fatal("secret query value leaked into evidence JSON")
 	}
 	if !strings.Contains(string(encoded), "[REDACTED]") {
