@@ -52,7 +52,7 @@ The checked-in anonymized fixtures contain six XML files across `lecture1`, `lec
 
 The new `ParseXMLEvidence` API supports these four observed filename families. Each normalized document carries a relative source path, schema version, header values, source-order record ordinals and unsupported element/attribute names (not their values). Timestamp attributes and transcript child-time fields are preserved as raw strings with unit `unspecified`; no conversion or cross-file correlation is performed.
 
-The current checked-in fixtures do **not** contain an `ftresource*.xml` file. The inherited downloader has separate legacy extraction logic and synthetic tests for resource pods, but this structured evidence parser deliberately does not claim a fixture-validated resource-pod schema yet. URLs and unknown XML field values are not copied into normalized evidence; common credential-bearing query values in retained text are redacted.
+The checked-in recording fixtures do **not** contain a raw `ftresource*.xml` file. However, `internal/downloader/documents_test.go` contains a synthetic resource-pod XML fixture with `Array/Object/newValue` entries for file and link resources. The structured parser supports that tested shape and extracts only name, resource type, size and encoded name; it deliberately omits `url`, `downloadUrl` and `playbackFileName` values. This is unit-test-fixture coverage, not confirmation of every real-world resource-pod variant. URLs and unknown XML field values are not copied into normalized evidence; common credential-bearing query values in retained text are redacted.
 
 ## Known limitations and unverified cases
 
