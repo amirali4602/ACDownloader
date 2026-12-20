@@ -76,10 +76,12 @@ func TestInspectMediaMapsAllowlistedMultiStreamFields(t *testing.T) {
 	if err != nil {
 		t.Fatalf("InspectMedia() error = %v", err)
 	}
-	if inspection.SchemaVersion != MediaInspectionSchemaVersion || inspection.Format.Name != "mov,mp4,m4a" {
+	if inspection.SchemaVersion != MediaInspectionSchemaVersion ||
+		inspection.Format.Name != "mov,mp4,m4a" {
 		t.Fatalf("unexpected inspection: %+v", inspection)
 	}
-	if len(inspection.Streams) != 2 || inspection.Streams[0].Index != 0 || inspection.Streams[1].Index != 1 {
+	if len(inspection.Streams) != 2 || inspection.Streams[0].Index != 0 ||
+		inspection.Streams[1].Index != 1 {
 		t.Fatalf("streams were not normalized by index: %+v", inspection.Streams)
 	}
 	if inspection.Streams[0].WidthPixels == nil || *inspection.Streams[0].WidthPixels != 1920 ||
@@ -90,13 +92,15 @@ func TestInspectMediaMapsAllowlistedMultiStreamFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(encoded), "must not leak") || strings.Contains(string(encoded), "secret") {
+	if strings.Contains(string(encoded), "must not leak") ||
+		strings.Contains(string(encoded), "secret") {
 		t.Fatalf("unapproved FFprobe tags leaked: %s", encoded)
 	}
 }
 
 func TestInspectMediaHandlesOptionalFieldsAndStableJSON(t *testing.T) {
-	options := helperOptions(t, "json", `{"streams":[{"index":0,"codec_type":"video","codec_name":"h264"}]}`)
+	payload := `{"streams":[{"index":0,"codec_type":"video","codec_name":"h264"}]}`
+	options := helperOptions(t, "json", payload)
 	first, err := InspectMedia(context.Background(), mediaFixture(t), options)
 	if err != nil {
 		t.Fatal(err)
@@ -186,10 +190,14 @@ func TestInspectMediaRejectsNonLocalAndNonRegularInputs(t *testing.T) {
 		t.Fatalf("URL error = %v", err)
 	}
 	directory := t.TempDir()
-	if _, err := InspectMedia(context.Background(), directory, FFprobeOptions{}); !errors.Is(err, ErrMediaFileNotRegular) {
+	if _, err := InspectMedia(
+		context.Background(), directory, FFprobeOptions{},
+	); !errors.Is(err, ErrMediaFileNotRegular) {
 		t.Fatalf("directory error = %v", err)
 	}
-	if _, err := InspectMedia(context.Background(), "", FFprobeOptions{}); !errors.Is(err, ErrMediaPathEmpty) {
+	if _, err := InspectMedia(
+		context.Background(), "", FFprobeOptions{},
+	); !errors.Is(err, ErrMediaPathEmpty) {
 		t.Fatalf("empty path error = %v", err)
 	}
 }
@@ -204,7 +212,9 @@ func TestInspectMediaRejectsSymlink(t *testing.T) {
 		t.Skipf("symlink unavailable: %v", err)
 	}
 	options := helperOptions(t, "json", `{}`)
-	if _, err := InspectMedia(context.Background(), link, options); !errors.Is(err, ErrMediaFileNotRegular) {
+	if _, err := InspectMedia(
+		context.Background(), link, options,
+	); !errors.Is(err, ErrMediaFileNotRegular) {
 		t.Fatalf("symlink error = %v", err)
 	}
 }
