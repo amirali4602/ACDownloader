@@ -97,8 +97,8 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
   - `transcriptstream.xml`: CYCLEFORMAT stage messages, optional SND speaker, and a distinct chat-record shape.
   - `fttitle*.xml`: rich-text markup inside CDATA in Object/newValue.
   - `ftfileshare*.xml`: file path, name, size and user fields.
-- No checked-in `ftresource*.xml` fixture exists. Do not assume its schema; the structured parser currently excludes it.
-- Added `internal/recording/xml_evidence.go` and `xml_evidence_test.go`. The parser emits versioned deterministic structures with relative source provenance, raw timestamps (unit `unspecified`), source-order records, unsupported names (not values), and common credential-query redaction.
+- No raw recording `ftresource*.xml` fixture exists, but `internal/downloader/documents_test.go` contains a synthetic resource-pod fixture. The parser supports only that tested `Array/Object/newValue` shape, extracts file/link metadata fields and omits URL values. Do not generalize this to all resource-pod variants.
+- Added `internal/recording/xml_evidence.go` and `xml_evidence_test.go`. The parser emits versioned deterministic structures with relative source provenance on documents and records, raw timestamps (unit `unspecified`), source-order records, unsupported names (not values), omitted resource URL fields, and common credential-query redaction.
 - Tests exercise all six real anonymized XML fixtures and synthetic malformed, empty, partial, unknown, duplicate, timestamp and path-safety cases.
 - Architecture, testing and supported-recording docs have been updated.
 - CI is not yet validated for the current branch head. Refresh live branch/commit/Actions state and fix any failures before requesting review.
