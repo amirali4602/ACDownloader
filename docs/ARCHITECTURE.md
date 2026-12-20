@@ -19,14 +19,14 @@ Desktop (Wails) ─┘             │
                                └── Reporting / metadata
 ```
 
-The existing repository currently has a Cobra CLI and an `internal/downloader` package. This diagram is the target architecture, not a statement that all boxes exist today.
+The repository has a Cobra CLI, the inherited `internal/downloader` package, and (Sprint 2, Issue #12) an initial `internal/recording` domain package for read-only local asset inventory. The remaining boxes are target architecture, not a statement that they all exist today.
 
 ## Target package boundaries
 
 - `internal/connect`: Adobe Connect URL parsing, recording page discovery and supported response parsing.
 - `internal/acquire`: HTTP transfers, authentication context, retries, safe temporary files, resume and asset manifests.
 - `internal/archive`: safe archive inventory/extraction and raw asset indexing.
-- `internal/recording`: domain types, recording manifest, timeline and stream metadata.
+- `internal/recording`: domain types and a versioned, read-only local asset manifest (initial inventory only; timeline and stream metadata remain future work).
 - `internal/media/ffmpeg`: FFmpeg/FFprobe process adapters.
 - `internal/media/reconstruct`: timeline-aware reconstruction strategies selected from inspected evidence.
 - `internal/jobs`: job state machine, batch orchestration, cancellation and persistence.
@@ -40,10 +40,10 @@ Avoid premature package proliferation: extract boundaries when a tested use case
 
 1. Validate the supplied recording URL and redact secrets from all diagnostic representations.
 2. Discover recording metadata and available canonical media/caption URLs.
-3. Build an asset manifest before transfer.
+3. After acquisition, inventory the local recording directory with `internal/recording`; pre-transfer asset discovery and download planning remain acquisition responsibilities.
 4. Download the canonical MP4 when available; separately preserve relevant raw ZIP and supporting assets.
 5. Verify transfer completion (HTTP status, expected length when known, checksum where available).
-6. Safely inventory/extract the archive and index metadata, captions, transcripts, chat, documents and links.
+6. Safely extract the archive, then inventory local assets. The initial manifest records file paths, conservative kinds, extensions and sizes; parsing XML contents and indexing timeline/stream evidence remain follow-up work.
 7. Inspect media streams, timestamps, durations and source relationships with FFprobe.
 8. Choose a supported processing strategy based on evidence. Prefer remuxing over transcoding when possible.
 9. Reconstruct only when source structure and timing information are sufficient. Never concatenate arbitrary FLV chunks.
