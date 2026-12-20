@@ -302,7 +302,7 @@ func (l *captureLogger) Error(msg any, keyvals ...any) { l.add(msg, keyvals...) 
 func TestPageDiscoveryLogsRedactSessionAndSignedURL(t *testing.T) {
 	var server *httptest.Server
 	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = fmt.Fprintf(w, `<html><title>Private</title><script>var casRecordingURL = '%s/video.mp4?token=video-secret&Signature=signed-secret';</script></html>`, server.URL)
+		_, _ = fmt.Fprintf(w, `<script>var casRecordingURL='%s/v?token=v-secret&Signature=s-secret';</script>`, server.URL)
 	}))
 	defer server.Close()
 
@@ -313,7 +313,7 @@ func TestPageDiscoveryLogsRedactSessionAndSignedURL(t *testing.T) {
 	}
 
 	logged := strings.Join(logger.entries, "\n")
-	for _, secret := range []string{"page-secret", "video-secret", "signed-secret"} {
+	for _, secret := range []string{"page-secret", "v-secret", "s-secret"} {
 		if strings.Contains(logged, secret) {
 			t.Errorf("log output contains secret %q: %s", secret, logged)
 		}
