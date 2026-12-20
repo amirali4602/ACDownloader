@@ -783,11 +783,11 @@ func TestDownloadFileHonorsCancellation(t *testing.T) {
 
 func TestDownloadFileClassifiesHTTPStatusAndRetryAfter(t *testing.T) {
 	tests := []struct {
-		name        string
-		status      int
-		retryAfter  string
-		transient   bool
-		notFound    bool
+		name       string
+		status     int
+		retryAfter string
+		transient  bool
+		notFound   bool
 	}{
 		{name: "request timeout", status: http.StatusRequestTimeout, transient: true},
 		{name: "rate limited with retry after", status: http.StatusTooManyRequests, retryAfter: "17", transient: true},
