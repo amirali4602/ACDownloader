@@ -172,6 +172,9 @@ func ParseXMLEvidence(sourcePath string, data []byte) (XMLEvidence, error) {
 			Method:            safeEvidenceText(childText(message, "Method")),
 		}
 		object := firstChild(message, "Object")
+		if kind == XMLEvidenceResource {
+			record.Resources = parseResources(message)
+		}
 		if kind == XMLEvidenceIndexStream {
 			record.StringValue = safeEvidenceText(childText(message, "String"))
 			record.NumberValue = safeEvidenceText(childText(message, "Number"))
@@ -184,8 +187,6 @@ func ParseXMLEvidence(sourcePath string, data []byte) (XMLEvidence, error) {
 				record.Transcript = parseTranscript(object)
 			case XMLEvidenceTitle:
 				record.TitleRichText = safeEvidenceText(childText(object, "newValue"))
-			case XMLEvidenceResource:
-				record.Resources = parseResources(message)
 			case XMLEvidenceFileShare:
 				record.SharedFile = parseSharedFile(object)
 			}
