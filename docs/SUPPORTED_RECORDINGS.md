@@ -39,6 +39,21 @@ The raw archive URL is constructed from the recording base path as `output/{reco
 
 The `internal/recording` package now exposes `InspectDirectory`, a read-only scanner for an already-downloaded recording directory. It returns a versioned JSON-ready manifest with slash-normalized relative paths, conservative asset kinds, byte sizes and extensions in deterministic path order. Known categories include canonical MP4, FLV/F4V segments, ZIP archives, VTT/SRT captions, transcript/chat text, `metadata.json`, recognized Adobe Connect XML evidence files, common office/PDF documents and unknown files. Unknown regular files are retained. The scanner does not parse file contents, inspect media streams, extract archives, write a manifest, or follow symlinks; symlinks and non-regular entries are skipped. It does not read `metadata.json`, so URLs, cookies and session values are not copied into the manifest.
 
+## Observed XML evidence fixtures (Sprint 2, Issue #14)
+
+The checked-in anonymized fixtures contain six XML files across `lecture1`, `lecture2` and `lecture5`:
+
+| Source fixture | File | Observed structure |
+|---|---|---|
+| `lecture1` | `indexstream.xml` | `onMetaData` with attendee `Object` entries (`anonymousName`, `fullName`, optional custom first/last names and product IDs), plus a `playEvent` with `String` and `Number` values. |
+| `lecture1`, `lecture5` | `transcriptstream.xml` | `cycleEntry` records with `CYCLEFORMAT/MSG`; the lecture5 sample also has `SND` speaker data. lecture1 additionally has chat records with `iconType`, `label`, `name` and child `time`. |
+| `lecture1`, `lecture2` | `fttitle*.xml` | A `data` message whose `Object/newValue` is CDATA containing rich-text markup. The markup is retained as opaque text; it is not interpreted as trusted HTML. |
+| `lecture1` | `ftfileshare10.xml` | `cycleEntry` messages with `Object/filePath`, `fileName`, `fileSize` and `userName`. |
+
+The new `ParseXMLEvidence` API supports these four observed filename families. Each normalized document carries a relative source path, schema version, header values, source-order record ordinals and unsupported element/attribute names (not their values). Timestamp attributes and transcript child-time fields are preserved as raw strings with unit `unspecified`; no conversion or cross-file correlation is performed.
+
+The current checked-in fixtures do **not** contain an `ftresource*.xml` file. The inherited downloader has separate legacy extraction logic and synthetic tests for resource pods, but this structured evidence parser deliberately does not claim a fixture-validated resource-pod schema yet. URLs and unknown XML field values are not copied into normalized evidence; common credential-bearing query values in retained text are redacted.
+
 ## Known limitations and unverified cases
 
 - No real Adobe Connect account or credential is needed for the automated test suite; local `httptest` servers exercise the observed request/response behavior. Real-world compatibility across Adobe Connect releases remains unverified.
@@ -47,7 +62,7 @@ The `internal/recording` package now exposes `InspectDirectory`, a read-only sca
 - The implementation classifies HTTP 500 as an authentication error for page requests. This is inherited behavior and may misclassify unrelated server failures.
 - MP4 validation is intentionally shallow: a non-HTML response and a minimum size do not prove that the file is a valid, complete MP4. Content length, checksums and FFprobe validation are not currently enforced by the acquisition path.
 - ZIP validation initially checks the ZIP signature; full archive parsing occurs later during extraction. Malformed or truncated archives may therefore fail after the ZIP has been downloaded.
-- The initial recording inventory classifies files from conservative path/extension patterns only. It does not validate MP4/ZIP contents, parse XML payloads, infer timeline relationships, or run FFprobe.
+- The initial recording inventory classifies files from conservative path/extension patterns only. The XML evidence parser handles only the fixture-observed formats listed above; it does not validate MP4/ZIP contents, parse unobserved resource-pod schemas, infer timeline relationships, or run FFprobe.
 - Archive extraction path-containment checks are covered by tests, but additional platform-specific path forms and symlink/hardlink behavior require further security review before treating extraction as fully hardened.
 - There is no exhaustive matrix for private recordings, expired CAS signatures, all caption endpoint variants, all document-pod schemas, very large recordings, or Windows/macOS filesystem semantics.
 
