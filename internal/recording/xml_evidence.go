@@ -158,12 +158,14 @@ func ParseXMLEvidence(sourcePath string, data []byte) (XMLEvidence, error) {
 			Method:            safeEvidenceText(childText(message, "Method")),
 		}
 		object := firstChild(message, "Object")
+		if kind == XMLEvidenceIndexStream {
+			record.StringValue = safeEvidenceText(childText(message, "String"))
+			record.NumberValue = safeEvidenceText(childText(message, "Number"))
+		}
 		if object != nil {
 			switch kind {
 			case XMLEvidenceIndexStream:
 				record.Attendees = parseAttendees(firstChild(object, "attendees"))
-				record.StringValue = safeEvidenceText(childText(message, "String"))
-				record.NumberValue = safeEvidenceText(childText(message, "Number"))
 			case XMLEvidenceTranscriptStream:
 				record.Transcript = parseTranscript(object)
 			case XMLEvidenceTitle:
