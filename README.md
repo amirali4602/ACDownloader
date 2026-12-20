@@ -57,6 +57,7 @@ See:
 - [Requirements](docs/REQUIREMENTS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Testing strategy](docs/TESTING.md)
+- [Supported recording patterns and current limitations](docs/SUPPORTED_RECORDINGS.md)
 - [Licensing and attribution](docs/LICENSING.md)
 - [Go dependency inventory](DEPENDENCIES.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
