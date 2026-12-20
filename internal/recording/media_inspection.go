@@ -120,6 +120,24 @@ type boundedBuffer struct {
 	limit  int64
 }
 
+type boundedDiscard struct {
+	written int64
+	limit   int64
+}
+
+func (d *boundedDiscard) Write(p []byte) (int, error) {
+	remaining := d.limit - d.written
+	if remaining <= 0 {
+		return 0, ErrFFprobeOutputTooLarge
+	}
+	if int64(len(p)) > remaining {
+		d.written += remaining
+		return int(remaining), ErrFFprobeOutputTooLarge
+	}
+	d.written += int64(len(p))
+	return len(p), nil
+}
+
 func (b *boundedBuffer) Write(p []byte) (int, error) {
 	remaining := b.limit - int64(b.buffer.Len())
 	if remaining <= 0 {
@@ -186,10 +204,11 @@ func InspectMedia(ctx context.Context, sourcePath string, options FFprobeOptions
 		"-v", "error", "-show_entries", "format=format_name,format_long_name,nb_streams,start_time,duration,size,bit_rate:stream=index,codec_type,codec_name,profile,width,height,pix_fmt,sample_fmt,sample_rate,channels,channel_layout,avg_frame_rate,r_frame_rate,time_base,start_time,duration,bit_rate",
 		"-of", "json", "-i", absolutePath)
 	stdout := &boundedBuffer{limit: maxOutput}
+	stderr := &boundedDiscard{limit: maxOutput}
 	command.Stdout = stdout
-	command.Stderr = io.Discard
+	command.Stderr = stderr
 	if err := command.Run(); err != nil {
-		if errors.Is(err, ErrFFprobeOutputTooLarge) || stdout.buffer.Len() >= int(maxOutput) {
+		if errors.Is(err, ErrFFprobeOutputTooLarge) || stdout.buffer.Len() >= int(maxOutput) || stderr.written >= maxOutput {
 			return MediaInspection{}, ErrFFprobeOutputTooLarge
 		}
 		if errors.Is(commandContext.Err(), context.DeadlineExceeded) {
