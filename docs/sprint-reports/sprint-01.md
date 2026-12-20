@@ -68,16 +68,16 @@
 ### Regression coverage
 
 - Local HTTP-server tests cover successful promotion, existing-output preservation, explicit overwrite, truncated responses, temporary-file cleanup, cancellation, HTTP status classification and `Retry-After`.
-- Pool tests cover pre-start and stopped submission rejection, full-queue rejection, completed result channels, concurrent Submit/Stop, MP4/VTT/document overwrite propagation and batch results.
+- Pool tests cover pre-start and stopped submission rejection, full-queue rejection, completed result channels, concurrent Submit/Stop, and MP4/ZIP/VTT/document overwrite propagation and batch results.
 - Windows runtime tests execute the downloader package, including preservation and explicit replacement of existing files.
 
 ### CI evidence
 
-Latest code revision before final documentation sync: `eef0f892db46707d159ae50bb57b15e844b52914`.
+Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
 
-- [Test / Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50673577096) — passed, including module tidy, license report, `go test -race`, Windows cross-compilation, vet and build.
+- [Test / Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50673832984) — passed, including module tidy, license report, `go test -race`, Windows cross-compilation, vet and build.
 - The same workflow's Windows downloader job passed on `windows-latest`, including explicit overwrite and preservation tests.
-- Lint was being rerun after final formatting corrections; refresh live checks for the current PR head before review.
+- [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50673833014) — passed on the same code revision.
 - Coverage on the Linux test job: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%.
 
 Automatic retry scheduling and byte-range resume are not implemented by this issue. The transfer layer classifies failures and retains Retry-After metadata for future higher-level orchestration.
