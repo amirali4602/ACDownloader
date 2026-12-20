@@ -55,22 +55,22 @@ func TestRecordingPageDiscoveryVariants(t *testing.T) {
 		wantVTT   string
 	}{
 		{
-			name: "HTML video and track elements",
-			body: `<html><head><title>HTML Recording</title></head><body><video src="/media.mp4"><track src="/captions.vtt"></video></body></html>`,
+			name:      "HTML video and track elements",
+			body:      `<html><head><title>HTML Recording</title></head><body><video src="/media.mp4"><track src="/captions.vtt"></video></body></html>`,
 			wantTitle: "HTML Recording", wantVideo: "/media.mp4", wantVTT: "/captions.vtt",
 		},
 		{
-			name: "JavaScript transcript filename fallback",
+			name:      "JavaScript transcript filename fallback",
 			body: `<html><head><title>JS Captions</title></head><script>var transcriptFilename = 'lecture\x20captions.vtt';</script></html>`,
 			wantTitle: "JS Captions", wantVTT: "lecture captions.vtt",
 		},
 		{
-			name: "CAS stream takes precedence over video element",
+			name:      "CAS stream takes precedence over video element",
 			body: `<title>CAS Recording</title><video src="/fallback.mp4"></video><script>var casRecordingURL = '/signed.mp4?token=secret';</script>`,
 			wantTitle: "CAS Recording", wantVideo: "/signed.mp4?token=secret",
 		},
 		{
-			name: "malformed HTML returns available title without inventing media",
+			name:      "malformed HTML returns available title without inventing media",
 			body: `<html><title>Partial page</title><video><track></html>`,
 			wantTitle: "Partial page",
 		},
@@ -126,7 +126,7 @@ func TestFetchPageInfoHTTPStatuses(t *testing.T) {
 				t.Fatalf("fetchPageInfo error = %v, wantErr %v", err, tt.wantErr)
 			}
 			if errors.Is(err, ErrAuthRequired) != tt.wantAuth {
-				t.Fatalf("errors.Is(err, ErrAuthRequired) = %v, want %v (err=%v)", errors.Is(err, ErrAuthRequired), tt.wantAuth, err)
+				t.Fatalf(\n\t\t\t\t"errors.Is(err, ErrAuthRequired) = %v, want %v (err=%v)",\n\t\t\t\terrors.Is(err, ErrAuthRequired), tt.wantAuth, err,\n\t\t\t)
 			}
 		})
 	}
