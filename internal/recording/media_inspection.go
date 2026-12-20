@@ -216,7 +216,9 @@ func InspectMedia(ctx context.Context, sourcePath string, options FFprobeOptions
 	command.Stdout = stdout
 	command.Stderr = stderr
 	if err := command.Run(); err != nil {
-		if errors.Is(err, ErrFFprobeOutputTooLarge) || stdout.buffer.Len() >= int(maxOutput) || stderr.written >= maxOutput {
+		if errors.Is(err, ErrFFprobeOutputTooLarge) ||
+			stdout.buffer.Len() >= int(maxOutput) ||
+			stderr.written >= maxOutput {
 			return MediaInspection{}, ErrFFprobeOutputTooLarge
 		}
 		if errors.Is(commandContext.Err(), context.DeadlineExceeded) {
