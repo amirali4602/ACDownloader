@@ -12,12 +12,12 @@ You are my senior Go/software architect, media-processing engineer and technical
 - Sprint 0 PR #8 merged as `7994f237f1e735fb2eae1a722de496da3afc39ae`.
 - Sprint 1 Issue #5 PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.
 - On PR #9 head `c68812e579668d09fd862ba6c435a7aac237bcbf`, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50647126227) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50647126233) both passed.
-- Current `main` after PR #11: `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`.
+- Current `main` baseline for Sprint 2: `1b2a0053c8bef20270daeb136aaa5b8f794aa207`.
 - PR #11's feature branch `feat/sprint-01-safe-acquisition-lifecycle` has been merged; continue from `main`.
 - Issue #6 is complete and closed; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`.
-- PR #10 is merged. Current active branch: `feat/sprint-01-safe-acquisition-lifecycle` for Issue #7.
+- PR #10 and PR #11 are merged; do not resume their feature branches.
 - On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) both passed. The test job passed module checks, license report, race tests, vet and build.
-- Issues #5, #6 and #7 are merged and closed. Sprint 1 is complete; refresh live repository state before planning Sprint 2.
+- Issues #5, #6 and #7 are merged and closed. Sprint 1 is complete.
 - Issue #7 is complete; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) merged into `main` as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; Issue #7 is closed.
 - Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
 - Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
@@ -53,7 +53,7 @@ Implemented in current branch:
 
 **Completion:** User approved merge. PR #10 merged as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 is closed. CI passed on the final PR head.
 
-Current behavior limitations are deliberately documented, not solved in this task. In particular, transfers still write directly to destination paths and are not yet protected by the safe temp-file/promotion lifecycle. Do not silently expand Issue #6 into Issue #7.
+Issue #7 subsequently implemented safe temporary-file transfer, cleanup and promotion semantics. See the Issue #7 section below.
 
 ### Issue #7 — safe acquisition lifecycle — complete and merged
 
@@ -77,7 +77,18 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 **Completion:** User confirmed PR #11 was merged. The live `main` branch is at `8d2c5ed9f320540115241b9ed0ff9449d623c4b`; PR #11 is closed/merged and Issue #7 has been closed. Final PR-head test/quality gates, Windows runtime downloader job and lint passed.
 
 - [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7) — complete, closed.
-- Sprint 1 is complete through Issue #7. The next phase is Sprint 2: recording inspection and asset inventory. The repository currently has no open issues; define the first Sprint 2 issue with measurable acceptance criteria and fixtures before implementation.
+- Sprint 1 is complete through Issue #7. Sprint 2 is active on Issue #12; see the Sprint 2 section below.
+
+## Sprint 2 — Recording inspection (in progress)
+
+- Active issue: [#12 — Add a read-only recording asset inventory and manifest](https://github.com/amirali4602/ACDownloader/issues/12).
+- Branch: `feat/sprint-02-recording-inventory`.
+- Base `main`: `1b2a0053c8bef20270daeb136aaa5b8f794aa207`.
+- Latest branch commit at handoff: `5cb8e4f85a06b882c68416e8c981bb318b0c3b8a`.
+- Initial implementation: `internal/recording/manifest.go` and `manifest_test.go`. It provides a read-only, deterministic JSON-ready file inventory, relative paths, conservative file classification, unknown-file retention, and symlink/non-regular entry skipping. It does not read metadata contents or inspect media streams.
+- Initial tests cover classifications, empty/malformed/unknown files, stable JSON, credential exclusion, existing anonymized fixtures, invalid roots and symlink behavior.
+- CI has not yet been run on this branch. Local Go is 1.23.2 but project requires Go 1.25.0; use GitHub Actions and report exact outcomes.
+- Remaining work: finish docs/report, review/gofmt code, run test/race/vet/build/lint CI, address failures, and prepare a draft PR for user review. Never merge without explicit approval.
 
 ## Product behavior requirements to preserve
 
@@ -121,4 +132,4 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 
 ## First response in a new chat
 
-Briefly confirm the live `main` branch, PR #11 merged, and Issue #7 closed. Do not repeat completed Sprint 1 work. No GitHub issues are currently open; plan and create the first Sprint 2 issue for recording inspection and asset inventory, with test fixtures and measurable acceptance criteria. Refresh all live GitHub state before acting. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
+Refresh live GitHub state. Continue Issue #12 on `feat/sprint-02-recording-inventory`; inspect current branch head and workflow runs before editing. Finish the read-only asset inventory and tests, update docs and sprint report, run Go 1.25 CI, and prepare a draft PR. Sprint 1 is complete; do not repeat it. Never merge without explicit user approval. Always end each work session with a copy-paste continuation prompt containing exact repository state, completed work, test/CI evidence, next tasks and acceptance criteria.
