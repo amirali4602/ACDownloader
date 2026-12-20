@@ -835,7 +835,6 @@ func TestDownloadFileClassifiesHTTPStatusAndRetryAfter(t *testing.T) {
 	}
 }
 
-
 func TestDownloadFileExplicitOverwriteReplacesExistingOutput(t *testing.T) {
 	payload := []byte("new-complete-payload")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -857,7 +856,6 @@ func TestDownloadFileExplicitOverwriteReplacesExistingOutput(t *testing.T) {
 	}
 	assertFileContent(t, dest, payload)
 }
-
 
 func TestDownloadDocumentsHonorsExplicitOverwrite(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
