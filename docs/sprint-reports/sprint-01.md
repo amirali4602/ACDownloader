@@ -1,6 +1,6 @@
 # Sprint 1 — Downloader core hardening and tests
 
-**Status:** Issue #5 merged and verified; Issue #6 implementation in progress on `test/sprint-01-downloader-characterization`. No PR has been opened yet and CI has not yet run on the current branch.
+**Status:** Issue #5 merged and verified; Issue #6 implementation and CI acceptance complete. [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open and awaiting explicit merge approval.
 
 ## Sprint baseline
 
@@ -32,21 +32,21 @@
 - Linked the supported-recording document from README and testing strategy.
 - Existing fixtures remain anonymized and tests require no Adobe Connect credentials.
 
-### Pending validation
+### Validation evidence — latest PR head `b09bacd`
 
-- CI has not yet been run on this branch.
-- Confirm gofmt, tests, race detector, vet, build, license report and lint after opening the PR.
-- Fix any failures before claiming Issue #6 acceptance.
-- Inspect the final diff for any URL log fields that still expose signed query strings.
-- Record any discovered current-behavior defects without silently broadening this characterization task into the safe-transfer redesign tracked by Issue #7.
+- [Test / quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50648668470)
+- [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50648668469)
+- The test workflow passed module tidy, dependency graph, license report, `go test -race`, `go vet` and `go build`.
+- Coverage: `cmd` 25.7%, `internal/downloader` 85.4%, `internal/mp4box` 92.2%, `internal/version` 100.0%.
+- Verified on Ubuntu 26.04 / Go 1.25.0 only; Windows/macOS remain unverified.
 
 ### Acceptance checklist
 
-- [ ] Deterministic local HTTP tests cover supported page discovery and failure behavior.
-- [ ] URL/session/cookie/signed-query redaction tests pass.
-- [ ] Output collision and archive traversal tests pass.
-- [ ] Current supported page patterns and limitations are documented.
-- [ ] Go test/race/vet/build and lint pass on the PR head.
+- [x] Deterministic local HTTP tests cover supported page discovery and failure behavior.
+- [x] URL/session/cookie/signed-query redaction tests pass.
+- [x] Output collision and archive traversal tests pass.
+- [x] Current supported page patterns and limitations are documented.
+- [x] Go test/race/vet/build and lint pass on the PR head.
 - [ ] Issue #6 is closed only after the user-approved PR is merged.
 
 ## Next
