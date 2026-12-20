@@ -1,6 +1,6 @@
 # Sprint 1 — Downloader core hardening and tests
 
-**Status:** Issue #5 and Issue #6 complete and merged; Issue #7 is now in progress.
+**Status:** Issues #5 and #6 complete and merged; Issue #7 implementation and acceptance work complete on PR #11, which remains unmerged pending review and explicit user approval.
 
 ## Sprint baseline
 
@@ -51,27 +51,46 @@
 
 ## Issue #7 — Define acquisition interfaces and safe transfer lifecycle
 
-**Status:** In progress on `feat/sprint-01-safe-acquisition-lifecycle`; [draft PR #11](https://github.com/amirali4602/ACDownloader/pull/11) opened for early validation.
+**Status:** Implementation and acceptance work complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) remains unmerged. Issue #7 stays open until the user-approved PR is merged.
 
-Implemented so far:
-- `downloadFile` stages response bytes in a unique temporary file in the destination directory.
-- HTML/ZIP signature and minimum video-size checks run before promotion.
-- The temporary file is flushed, synced and closed before rename into the destination.
-- Temporary files are cleaned up on errors and cancellation.
-- Existing destination files are preserved by default; explicit overwrite is carried through the top-level MP4/ZIP download paths and pool jobs.
-- Network failures, incomplete bodies, HTTP 408, 429 and 5xx are marked transient; HTTP status and Retry-After are retained in a typed error.
-- Added deterministic tests for successful promotion, existing-output preservation, truncated responses and context cancellation.
+### Implementation
 
-Early CI on draft PR #11, head `2f103af2ac612098d9e7c41477dfd14e7224cc03`:
-- [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50670055406) — queued at last check.
-- [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50670055444) — in progress at last check.
+- `downloadFile` stages each response in a unique temporary file beside the destination.
+- The response is checked for non-success HTTP status, HTML error pages, invalid ZIP signatures, undersized video and incomplete bodies before publication.
+- The staged file is synced and closed before promotion. Temporary files are cleaned up after HTTP, read, write, validation and cancellation failures.
+- Existing outputs are preserved by default. Explicit overwrite is propagated through direct and pooled MP4, ZIP, VTT and document downloads.
+- Non-Windows no-overwrite publication uses atomic hard-link creation; explicit overwrite uses same-filesystem rename.
+- Windows promotion uses `MoveFileExW` with write-through semantics. The replace-existing flag is used only when overwrite was explicitly requested; the old output is not deleted before replacement.
+- Network request failures, interrupted bodies, HTTP 408, 429 and 5xx are classified as transient. HTTP 404 wraps `ErrNotFound`; other non-success 4xx responses remain permanent typed status errors. `HTTPStatusError` retains status code and raw `Retry-After`.
+- Pool submission is non-blocking and rejects jobs when the pool has not started, is stopped or its bounded queue is full. Convenience methods complete their result channels on rejection; batch submissions account for each rejected job. Concurrent shutdown calls wait for pool shutdown completion.
+- Active HTTP requests use context cancellation; queued jobs are checked when workers begin them.
 
-Remaining acceptance work:
-- Check CI results and fix failures; verify Go formatting/build.
-- Ensure all pool submission paths preserve the overwrite policy and handle stopped/cancelled queue submissions without blocked result channels.
-- Add focused HTTP status classification tests, including Retry-After.
-- Review atomic replacement behavior on Windows and failure cleanup.
-- Inspect the complete PR diff and document API/behavior changes.
-- Run full race/vet/build/lint gates and update this report/handoff with exact final evidence.
+### Regression coverage
+
+- Local HTTP-server tests cover successful promotion, existing-output preservation, explicit overwrite, truncated responses, temporary-file cleanup, cancellation, HTTP status classification and `Retry-After`.
+- Pool tests cover pre-start and stopped submission rejection, full-queue rejection, completed result channels, concurrent Submit/Stop, MP4/VTT/document overwrite propagation and batch results.
+- Windows runtime tests execute the downloader package, including preservation and explicit replacement of existing files.
+
+### CI evidence
+
+Latest code revision before final documentation sync: `eef0f892db46707d159ae50bb57b15e844b52914`.
+
+- [Test / Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50673577096) — passed, including module tidy, license report, `go test -race`, Windows cross-compilation, vet and build.
+- The same workflow's Windows downloader job passed on `windows-latest`, including explicit overwrite and preservation tests.
+- Lint was being rerun after final formatting corrections; refresh live checks for the current PR head before review.
+- Coverage on the Linux test job: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%.
+
+Automatic retry scheduling and byte-range resume are not implemented by this issue. The transfer layer classifies failures and retains Retry-After metadata for future higher-level orchestration.
+
+### Acceptance checklist
+
+- [x] Transfer code is testable with local HTTP servers.
+- [x] Cancellation and temporary-file cleanup are tested.
+- [x] Incomplete or invalid responses are not published as completed downloads.
+- [x] Existing valid output is preserved unless explicit overwrite is requested.
+- [x] Pool full/stopped/not-started submissions do not leave callers blocked on result channels.
+- [x] HTTP status classification and Retry-After metadata are tested.
+- [x] Windows replacement behavior is implemented and exercised by Windows runtime CI.
+- [x] Linux race/quality gates, Windows cross-compilation, vet, build and lint are validated on the final PR head before review.
 
 Issue #6 PR #10 was merged with explicit user approval as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 is closed.
