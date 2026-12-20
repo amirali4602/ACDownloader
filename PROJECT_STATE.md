@@ -42,14 +42,17 @@ The validated PR head was `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b`; PR #11 is 
 - [Test / Go quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50679050375) on merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`, including Go 1.25 quality gates and Windows downloader runtime job.
 - [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50679050303) on the merge commit.
 
-### Next: Issue #14 — structured XML evidence parsing
+### Issue #14 — structured XML evidence parsing (implementation in progress)
 
 - [Issue #14](https://github.com/amirali4602/ACDownloader/issues/14) is open.
-- Working branch: `feat/sprint-02-xml-evidence`, based on merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`.
-- First inspect the existing anonymized XML fixtures and document observed formats before defining parser structs.
-- Parse only fixture-supported Adobe Connect XML fields; preserve source-file provenance, explicit timestamp units and deterministic versioned JSON.
-- Keep this phase read-only and local. No network access, extraction, FFprobe, media reconstruction, CLI or persistence changes.
-- Follow Issue #14 acceptance criteria; refresh GitHub state and CI before each change.
+- Branch: `feat/sprint-02-xml-evidence`, based on `38bb614e03b02f761f00acee913b7a840796a6dc`.
+- Inspected all six checked-in XML fixtures in `lecture1`, `lecture2` and `lecture5`: one index stream, two transcript streams, two title pods and one file-share pod.
+- Observed shapes: attendee metadata and playEvent in indexstream; cycle/stage messages and chat records in transcriptstream; opaque rich-text `newValue` in fttitle; filePath/fileName/fileSize/userName in ftfileshare.
+- No checked-in `ftresource*.xml` fixture exists. The structured parser deliberately does not claim support for that format yet, despite separate inherited downloader extraction code and synthetic tests.
+- Added `internal/recording/xml_evidence.go` and `xml_evidence_test.go`. Parser supports only the four fixture-observed families, records relative source provenance, preserves source-order ordinals and raw timestamp strings with unit `unspecified`, reports unknown element/attribute names without copying their values, and redacts common secret query values.
+- Tests cover all six existing fixtures, distinct transcript event shapes, raw timestamp handling, unknown data/attribute exclusion, malformed/empty/unsupported input, unsafe paths, duplicates, deterministic JSON and input-size limits.
+- Updated architecture, testing and supported-recording documentation with observed schemas and explicit limitations.
+- CI has not yet been run on this implementation revision. Refresh branch head and inspect GitHub Actions before claiming validation. Continue to fix any compile, test, race, vet, build or lint failures.
 
 
 ## Objective
