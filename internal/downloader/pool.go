@@ -451,8 +451,10 @@ func (p *DownloadPool) SubmitDocuments(
 	destDir string,
 	cookies []*http.Cookie,
 	referer string,
+	overwrite ...bool,
 ) <-chan DownloadResult {
 	results := make(chan DownloadResult, len(docs))
+	overwriteExisting := len(overwrite) > 0 && overwrite[0]
 
 	if len(docs) == 0 {
 		close(results)
@@ -481,8 +483,9 @@ func (p *DownloadPool) SubmitDocuments(
 			DestPath: destPath,
 			Cookies:  cookies,
 			Referer:  referer,
-			Kind:     fileKindBinary,
-			Ctx:      ctx,
+			Kind:      fileKindBinary,
+			Overwrite: overwriteExisting,
+			Ctx:       ctx,
 			OnComplete: func(err error) {
 				if err != nil {
 					results <- DownloadResult{Err: err}
@@ -514,8 +517,9 @@ func (p *DownloadPool) WaitForDocuments(
 	destDir string,
 	cookies []*http.Cookie,
 	referer string,
+	overwrite ...bool,
 ) int {
-	results := p.SubmitDocuments(ctx, docs, destDir, cookies, referer)
+	results := p.SubmitDocuments(ctx, docs, destDir, cookies, referer, overwrite...)
 
 	var downloaded int
 	for result := range results {
