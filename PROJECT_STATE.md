@@ -97,7 +97,7 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 - [#3 MP4Box/GPAC audit](https://github.com/amirali4602/ACDownloader/issues/3): resolved by removing embedded archives and extraction code from the current tree and disabling embedded release builds; no GPAC binary is distributed. Historical Git commits retain the original upstream files.
 - [#4 baseline tests and CI](https://github.com/amirali4602/ACDownloader/issues/4): resolved; test, vet, build, module checks and lint all pass.
 - [#5 module path migration](https://github.com/amirali4602/ACDownloader/issues/5): complete; [PR #9 merged](https://github.com/amirali4602/ACDownloader/pull/9).
-- [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): in progress on `test/sprint-01-downloader-characterization`; tests/docs implemented, CI pending.
+- [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): implementation and CI acceptance complete; [PR #10 open, awaiting explicit merge approval](https://github.com/amirali4602/ACDownloader/pull/10).
 - [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): next in Sprint 1.
 
 ## Sprint roadmap
@@ -139,4 +139,4 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 
 ## Current next action
 
-Finish validation for Issue #6 on `test/sprint-01-downloader-characterization`. Open/review a focused PR, inspect CI and resolve failures before closing the issue. After the PR is merged with explicit user approval, proceed to Issue #7. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
+Review [PR #10](https://github.com/amirali4602/ACDownloader/pull/10). Issue #6 implementation and CI acceptance are complete on head `b09bacd`; both [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50648668470) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50648668469) pass. Do not merge without explicit user approval. After merge and user approval, proceed to Issue #7. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
