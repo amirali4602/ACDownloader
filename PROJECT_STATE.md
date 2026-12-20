@@ -10,7 +10,7 @@
 - Default branch: `main`
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
-- Latest product merge: PR #11 merged as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`. Latest `main` baseline for Sprint 2: `1b2a0053c8bef20270daeb136aaa5b8f794aa207`.
+- Latest product merge: [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) merged into `main` as `38bb614e03b02f761f00acee913b7a840796a6dc` (2026-12-20).
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
 - Sprint 1 Issue #6: complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 closed.
@@ -29,12 +29,28 @@ The validated PR head was `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b`; PR #11 is 
 
 ## Sprint 2 — Recording inspection (in progress)
 
-- First task: [Issue #12 — Add a read-only recording asset inventory and manifest](https://github.com/amirali4602/ACDownloader/issues/12).
-- Working branch: `feat/sprint-02-recording-inventory`.
-- Validated implementation revision: `c6d336a3883368286f42c1e6d10eb9bc819054cb`; [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) is ready for review; refresh GitHub for its live head.
-- Implemented in this branch: `internal/recording/manifest.go` and `manifest_test.go`. The scanner is read-only, deterministic, uses relative slash-normalized paths, conservatively classifies known file types, retains unknown regular files, skips symlinks/non-regular entries and never reads metadata contents.
-- Validation: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50678318849) on the implementation revision, including `go test -race`, Windows cross-compilation, `go vet`, build, dependency/license checks and the Windows downloader runtime job. [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50678318846). `internal/recording` coverage is 89.8%. The local Go 1.23.2 toolchain is below the required 1.25.0, so CI is the authoritative test evidence. PR #13 is ready for review. Wait for user feedback and explicit merge approval.
-- Next: format/review implementation, complete docs and fixtures, run CI on a draft PR, fix any failures, then request user review. Do not merge without explicit approval.
+### Completed: Issue #12 — read-only recording asset inventory
+
+- [Issue #12](https://github.com/amirali4602/ACDownloader/issues/12) is closed; [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) merged into `main` as `38bb614e03b02f761f00acee913b7a840796a6dc`.
+- The merged `internal/recording` package provides a versioned, deterministic, read-only local asset manifest with relative slash-normalized paths, conservative kinds, byte sizes and extensions.
+- Unknown regular files are retained; symlinks and non-regular entries are skipped without following targets. Metadata contents are not read and credentials are not copied.
+- The scanner does not extract archives, inspect media streams, invoke FFprobe/FFmpeg, or alter downloader/CLI behavior.
+- Coverage for `internal/recording` was 89.8% on the validated implementation revision.
+
+### Merge validation
+
+- [Test / Go quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50679050375) on merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`, including Go 1.25 quality gates and Windows downloader runtime job.
+- [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50679050303) on the merge commit.
+
+### Next: Issue #14 — structured XML evidence parsing
+
+- [Issue #14](https://github.com/amirali4602/ACDownloader/issues/14) is open.
+- Working branch: `feat/sprint-02-xml-evidence`, based on merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`.
+- First inspect the existing anonymized XML fixtures and document observed formats before defining parser structs.
+- Parse only fixture-supported Adobe Connect XML fields; preserve source-file provenance, explicit timestamp units and deterministic versioned JSON.
+- Keep this phase read-only and local. No network access, extraction, FFprobe, media reconstruction, CLI or persistence changes.
+- Follow Issue #14 acceptance criteria; refresh GitHub state and CI before each change.
+
 
 ## Objective
 
@@ -125,7 +141,7 @@ CI now includes Linux full quality gates plus a Windows runtime downloader job. 
 
 0. Research, licensing, architecture and repository baseline — complete; PR #8 merged.
 1. Harden and modularize the existing acquisition/downloader core.
-2. Recording inspection and asset inventory — in progress (Issue #12).
+2. Recording inspection and asset inventory — in progress (Issue #14; Issue #12 inventory merged).
 3. Media processing and reconstruction pipeline.
 4. MP4/MKV export and validation.
 5. Persistent batch/job management, retries and resume.
@@ -173,4 +189,4 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 
 ## Current next action
 
-Sprint 1 issues #5, #6 and #7 are complete and merged. Sprint 2 is active: Issue #12 is being implemented on `feat/sprint-02-recording-inventory`. Review the branch and its CI before opening the PR for review. Do not merge without explicit user approval. See [Sprint 2 report](docs/sprint-reports/sprint-02.md).
+Sprint 1 is complete. Sprint 2 Issue #12 is merged (PR #13, merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`); its Go quality gates and lint passed on the merge commit. Continue Sprint 2 Issue #14 on `feat/sprint-02-xml-evidence`, starting with inspection of existing XML fixtures before parser design. Do not merge without explicit user approval. See [Sprint 2 report](docs/sprint-reports/sprint-02.md).
