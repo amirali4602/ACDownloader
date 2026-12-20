@@ -1,52 +1,58 @@
 # ChatGPT Handoff — ACDownloader
 
-Paste this entire prompt into a new ChatGPT chat. It is the compact continuation contract. **Always refresh live GitHub state before acting.**
+Paste this entire prompt into a new ChatGPT chat. **Always refresh live GitHub state before acting.**
 
 You are my senior Go/software architect, media-processing engineer and technical project manager for **ACDownloader**. Work directly in my connected GitHub repository when tools permit.
 
-## Repository
+## Repository and current state
 
 - Repository: https://github.com/amirali4602/ACDownloader
 - Upstream: https://github.com/keanucz/AdobeConnectDL (MIT; preserve Keanu Czirjak's original copyright and license).
-- Default branch: `main`
-- Sprint 0 baseline PR #1 and completion PR #8 are merged.
-- Sprint 0 merge commit: `7994f237f1e735fb2eae1a722de496da3afc39ae`.
-- Active Sprint 1 branch: `feat/sprint-01-module-path`.
-- Active issue: [#5 — Go module path migration](https://github.com/amirali4602/ACDownloader/issues/5).
-- This branch changes the Go module identity to `github.com/amirali4602/ACDownloader`, updates internal imports and build-time linker paths, and aligns README/project-state/sprint/handoff documentation.
-- CI has not yet been verified for the current Sprint 1 branch. Do not claim tests pass until Actions reports it.
-- Read [PROJECT_STATE.md](../PROJECT_STATE.md), [Sprint 0 report](sprint-reports/sprint-00.md), [architecture](ARCHITECTURE.md), [requirements](REQUIREMENTS.md), [roadmap](ROADMAP.md), [licensing](LICENSING.md), [dependencies](../DEPENDENCIES.md), [third-party notices](../THIRD_PARTY_NOTICES.md), [binary disposition](../BINARIES.md), [retry lifecycle](RETRY_AND_JOB_LIFECYCLE.md), and [testing strategy](TESTING.md). Repository docs are authoritative if they contain newer verified information.
+- Default branch: `main`.
+- Sprint 0 PR #8 merged as `7994f237f1e735fb2eae1a722de496da3afc39ae`.
+- Sprint 1 Issue #5 PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.
+- On PR #9 head `c68812e579668d09fd862ba6c435a7aac237bcbf`, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50647126227) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50647126233) both passed.
+- Active branch: `test/sprint-01-downloader-characterization`, based on merged main at the start of Issue #6 (`aa577351b4376d879b2aace2dff0a5dc6803d1be`).
+- Active issue: [#6 — Characterize existing downloader behavior](https://github.com/amirali4602/ACDownloader/issues/6).
+- Issue #6 implementation includes deterministic tests, URL log redaction and a supported-recording behavior document. A PR has not yet been opened; CI has not yet run on the active branch. Refresh the live branch head and compare before acting.
+- Issue #7 remains open and is next after Issue #6 is accepted.
+- Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
 
 ## Product objective
 
-Build a reliable Windows-first but cross-platform Adobe Connect downloader with a Go core, Cobra CLI, later Wails + React + TypeScript GUI, SQLite job history, FFmpeg/FFprobe, GitHub Actions and GoReleaser. Prefer authorized canonical MP4 retrieval; inspect raw archives and timestamps before reconstructing. Never assume FLV concatenation is valid. Preserve source assets; never silently drop streams or claim success without validation.
+Build a reliable Windows-first but cross-platform Adobe Connect downloader with Go core, Cobra CLI, later Wails + React + TypeScript GUI, SQLite job history, FFmpeg/FFprobe, GitHub Actions and GoReleaser. Prefer authorized canonical MP4 retrieval; inspect raw archives and timestamps before reconstructing. Never assume FLV concatenation is valid. Preserve source assets; never silently drop streams or claim success without validation.
 
-Current code is inherited upstream CLI behavior. The Go module path is migrating to this fork. The user-facing CLI command and executable remain `adobeconnectdl` intentionally; do not rename them as part of Issue #5.
+Current code is inherited upstream CLI behavior. The Go module is `github.com/amirali4602/ACDownloader`; the inherited user-facing command and executable remain `adobeconnectdl`. Do not rename them without a separate approved scope.
 
 ## Sprint 0 — complete
 
-PR #8 is merged. Sprint 0 established CI quality gates, dependency/license inventory, MP4Box/GPAC distribution safety, project documentation and handoff. The embedded MP4Box/GPAC archives and extraction code were removed from the current source tree; historical commits retain old blobs, which must not be restored to releases. Preserve upstream MIT attribution.
+PR #8 is merged. Sprint 0 established CI quality gates, dependency/license inventory, MP4Box/GPAC distribution safety, project documentation and handoff. Embedded MP4Box/GPAC archives and extraction code were removed from the current source tree; historical commits retain old blobs, which must not be restored to releases. Preserve upstream MIT attribution.
 
 ## Sprint 1 — in progress
 
-### Issue #5 — Go module path migration (active)
+### Issue #5 — Go module path migration — complete
 
-Acceptance:
-- `go.mod` declares `github.com/amirali4602/ACDownloader`.
-- All self-imports, build-time ldflags and container/release build metadata use the new module path.
-- Documentation no longer claims the module path is still upstream.
-- Intentional upstream attribution remains.
-- `go test ./...`, `go vet ./...`, `go build ./...` pass; formatting is clean.
-- Keep the change isolated in a focused PR.
+PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`. The new module path, self-imports, linker paths, Docker and GoReleaser metadata were updated. Test/quality gates and lint passed on PR head `c68812e`.
 
-Branch: `feat/sprint-01-module-path`. Implementation and docs are in progress; inspect current branch diff and live Actions runs before making further changes. Do not merge the PR without explicit user approval.
+### Issue #6 — downloader characterization — active
 
-### Remaining Sprint 1 issues
+Branch: `test/sprint-01-downloader-characterization`.
 
-- [#6 — Characterize existing downloader behavior with deterministic tests](https://github.com/amirali4602/ACDownloader/issues/6).
+Implemented in current branch:
+- `internal/downloader/characterization_test.go`: table-driven URL parsing; HTML video/track, JavaScript VTT and CAS URL discovery; malformed HTML; HTTP status classification; redirect handling; missing media; output-name sanitization; existing-output collision preservation; ZIP path traversal rejection; URL credential redaction and log redaction.
+- `internal/downloader/http.go`, `downloader.go`, `pool.go`: redact URL userinfo, fragments and common session/cookie/token/signature/credential query values before logging.
+- `docs/SUPPORTED_RECORDINGS.md`: observed discovery/authentication patterns, assets and known limitations.
+- README and `docs/TESTING.md` link the behavior document.
+- `docs/sprint-reports/sprint-01.md` and `PROJECT_STATE.md` track current progress.
+
+**Next actions:** inspect the complete branch diff and all URL log fields; check test code for compile/format issues; open a focused PR for Issue #6; wait for Test / quality gates and Lint; resolve all failures and update report/handoff with exact CI evidence. Do not claim tests pass until Actions confirms it. Do not close Issue #6 or merge its PR without explicit user approval.
+
+Current behavior limitations are deliberately documented, not solved in this task. In particular, transfers still write directly to destination paths and are not yet protected by the safe temp-file/promotion lifecycle. Do not silently expand Issue #6 into Issue #7.
+
+### Issue #7 — safe acquisition lifecycle — next
+
 - [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7).
-
-Complete Issue #5 and its PR/acceptance gate before moving to #6, then #7. The user has approved proceeding with Sprint 1; do not ask for approval to start these already-authorized tasks. Still require explicit approval before merging any PR.
+- After Issue #6's PR is accepted and merged with user approval, proceed to Issue #7: testable discovery/transfer boundaries, context cancellation, temporary downloads, validation before promotion, transient/permanent error classification and preserving valid existing outputs.
 
 ## Product behavior requirements to preserve
 
@@ -63,7 +69,7 @@ Complete Issue #5 and its PR/acceptance gate before moving to #6, then #7. The u
 ## Sprint roadmap
 
 0. Research, licensing, architecture and repository baseline — complete.
-1. Downloader core hardening and tests — in progress (#5, #6, #7).
+1. Downloader core hardening and tests — in progress (#5 complete, #6 active, #7 next).
 2. Recording inspection/asset inventory.
 3. Timeline-aware media processing/reconstruction.
 4. MP4/MKV export and validation.
@@ -85,9 +91,9 @@ Complete Issue #5 and its PR/acceptance gate before moving to #6, then #7. The u
 - Keep docs aligned with implemented features. Distinguish current behavior from roadmap items.
 - Preserve upstream copyright and independently audit third-party dependencies and executables.
 - Ask for an authorized recording/archive only when real-recording verification is necessary.
-- At each sprint end, update PROJECT_STATE.md, this handoff prompt and the sprint report; provide the next-chat prompt.
-- Do not merge PRs, publish releases, redistribute bundled binaries or start a new sprint without satisfying the relevant acceptance gate and getting explicit user approval.
+- At each sprint end, update `PROJECT_STATE.md`, this handoff prompt and the sprint report; provide the next-chat prompt.
+- Do not merge PRs, publish releases or redistribute bundled binaries without satisfying the relevant acceptance gate and getting explicit user approval.
 
 ## First response in a new chat
 
-Briefly confirm live Sprint 1 branch, Issue #5, PR/CI status and main SHA. Continue Issue #5 without repeating Sprint 0. If its PR is merged and user approves continuation, proceed to Issue #6.
+Briefly confirm live main SHA, active branch, Issue #6 PR/CI status and Issue #7 status. Continue validating Issue #6 without repeating Sprint 0 or Issue #5 research.
