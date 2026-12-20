@@ -679,7 +679,9 @@ func TestDownloadFilePromotesOnlyCompletedTemporaryFile(t *testing.T) {
 
 	dest := filepath.Join(t.TempDir(), "asset.bin")
 	dl := New(server.Client())
-	if err := dl.downloadFile(context.Background(), server.URL, dest, downloadOptions{Kind: fileKindBinary}, nil); err != nil {
+	if err := dl.downloadFile(
+		context.Background(), server.URL, dest, downloadOptions{Kind: fileKindBinary}, nil,
+	); err != nil {
 		t.Fatalf("downloadFile() error = %v", err)
 	}
 	assertFileContent(t, dest, payload)
@@ -695,7 +697,7 @@ func TestDownloadFilePromotesOnlyCompletedTemporaryFile(t *testing.T) {
 
 func TestDownloadFilePreservesExistingOutput(t *testing.T) {
 	payload := []byte("replacement-content")
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/octet-stream")
 		_, _ = w.Write(payload)
 	}))
@@ -724,7 +726,7 @@ func TestDownloadFilePreservesExistingOutput(t *testing.T) {
 }
 
 func TestDownloadFileIncompleteResponsePreservesExistingOutput(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("Content-Length", "100")
 		_, _ = w.Write([]byte("partial"))
@@ -776,5 +778,60 @@ func TestDownloadFileHonorsCancellation(t *testing.T) {
 	}
 	if _, err := os.Stat(dest); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("destination should not exist after cancellation, stat error = %v", err)
+	}
+}
+
+
+func TestDownloadFileClassifiesHTTPStatusAndRetryAfter(t *testing.T) {
+	tests := []struct {
+		name        string
+		status      int
+		retryAfter  string
+		transient   bool
+		notFound    bool
+	}{
+		{name: "request timeout", status: http.StatusRequestTimeout, transient: true},
+		{name: "rate limited with retry after", status: http.StatusTooManyRequests, retryAfter: "17", transient: true},
+		{name: "server error", status: http.StatusServiceUnavailable, transient: true},
+		{name: "bad request is permanent", status: http.StatusBadRequest},
+		{name: "unauthorized is permanent", status: http.StatusUnauthorized},
+		{name: "forbidden is permanent", status: http.StatusForbidden},
+		{name: "not found is permanent", status: http.StatusNotFound, notFound: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				if tt.retryAfter != "" {
+					w.Header().Set("Retry-After", tt.retryAfter)
+				}
+				w.WriteHeader(tt.status)
+			}))
+			defer server.Close()
+
+			dl := New(server.Client())
+			err := dl.downloadFile(
+				context.Background(), server.URL, filepath.Join(t.TempDir(), "asset.bin"),
+				downloadOptions{Kind: fileKindBinary}, nil,
+			)
+			if err == nil {
+				t.Fatal("expected HTTP status error")
+			}
+			if got := errors.Is(err, ErrTransient); got != tt.transient {
+				t.Fatalf("errors.Is(ErrTransient) = %v, want %v (err: %v)", got, tt.transient, err)
+			}
+			if got := errors.Is(err, ErrNotFound); got != tt.notFound {
+				t.Fatalf("errors.Is(ErrNotFound) = %v, want %v (err: %v)", got, tt.notFound, err)
+			}
+			var statusErr *HTTPStatusError
+			if !errors.As(err, &statusErr) {
+				t.Fatalf("expected HTTPStatusError, got %T: %v", err, err)
+			}
+			if statusErr.StatusCode != tt.status {
+				t.Fatalf("status code = %d, want %d", statusErr.StatusCode, tt.status)
+			}
+			if statusErr.RetryAfter != tt.retryAfter {
+				t.Fatalf("Retry-After = %q, want %q", statusErr.RetryAfter, tt.retryAfter)
+			}
+		})
 	}
 }
