@@ -1,0 +1,25 @@
+# ACDownloader Roadmap
+
+This roadmap describes intended work. A roadmap item is not implemented merely because it appears here.
+
+| Sprint | Focus | Exit outcome |
+|---|---|---|
+| 0 | Research, licensing, architecture, repository baseline | Approved architecture, dependency/binary audit, project docs, milestones and issues |
+| 1 | Acquisition core hardening | Tested URL discovery, HTTP transfer, safe paths, clear errors and cancellation |
+| 2 | Recording inspection | Asset manifest and reliable inventory of media/metadata/timeline evidence |
+| 3 | Media processing/reconstruction | Strategy selection and tested processing for supported source layouts |
+| 4 | MP4/MKV export and validation | Validated output with stream/duration checks and processing report |
+| 5 | Job management | Persistent states, batch continuation, retry and safe resume |
+| 6 | CLI workflows | Download, process, inspect, validate, retry, batch and configuration commands |
+| 7 | Desktop GUI | Wails + React/TypeScript UI using shared application services |
+| 8 | Integration testing | Fixture suite and Windows/Linux/macOS CI coverage |
+| 9 | Packaging and releases | Reproducible builds, audited dependencies, release assets and installation docs |
+| 10 | Optional AI features | Opt-in transcription, summaries, categorization and searchable transcripts |
+
+## Release direction
+
+- Use annotated SemVer tags for software releases, not sprint labels.
+- First usable preview: v0.1.0, after core download and validation acceptance gates.
+- Use v0.x patch releases for preview fixes and minor releases for preview features.
+- v1.0.0 only after documented stable behavior, cross-platform tests and licensing review.
+- Never ship embedded third-party binaries until redistribution obligations are documented.
