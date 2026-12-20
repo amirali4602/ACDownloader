@@ -782,6 +782,9 @@ var ErrTransient = errors.New("transient download failure")
 // ErrOutputExists prevents accidental replacement of an existing asset.
 var ErrOutputExists = errors.New("output file already exists")
 
+// ErrPoolUnavailable indicates that a job could not be accepted by the pool.
+var ErrPoolUnavailable = errors.New("download pool is stopped or its queue is full")
+
 // DefaultConcurrency is the optimal number of concurrent downloads (benchmark-proven).
 const DefaultConcurrency = 12
 
