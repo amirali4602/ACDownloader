@@ -56,7 +56,7 @@ func TestInspectDirectoryClassifiesAssetsAndUsesRelativePaths(t *testing.T) {
 		if filepath.IsAbs(asset.Path) {
 			t.Errorf("asset path %q must be relative", asset.Path)
 		}
-		if strings.Contains(asset.Path, string(filepath.Separator)+string(filepath.Separator)) {
+		if strings.Contains(asset.Path, "//") {
 			t.Errorf("asset path %q contains duplicate separators", asset.Path)
 		}
 	}
@@ -193,6 +193,10 @@ func TestInspectDirectorySkipsSymlinksWithoutFollowingTargets(t *testing.T) {
 	link := filepath.Join(root, "linked.txt")
 	if err := os.Symlink(target, link); err != nil {
 		t.Skipf("symlinks are unavailable on %s: %v", runtime.GOOS, err)
+	}
+	directoryLink := filepath.Join(root, "linked-directory")
+	if err := os.Symlink(outside, directoryLink); err != nil {
+		t.Skipf("directory symlinks are unavailable on %s: %v", runtime.GOOS, err)
 	}
 
 	manifest, err := InspectDirectory(root)
