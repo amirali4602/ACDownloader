@@ -162,7 +162,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 
 	if d.pool != nil {
 		// Use shared download pool
-		zipResult := d.pool.SubmitZip(ctx, zipURL, tempZipPath, rawURL, initialCookies)
+		zipResult := d.pool.SubmitZip(ctx, zipURL, tempZipPath, rawURL, initialCookies, opts.Overwrite)
 		go func() {
 			defer close(zipDownloadDone)
 			logInfo(logger, "downloading recording data via pool", "url", redactURL(zipURL))
@@ -178,6 +178,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 				Cookies: initialCookies,
 				Referer: rawURL,
 				Kind:    fileKindZip,
+				Overwrite: opts.Overwrite,
 			}, logger); err != nil {
 				zipDownloadErr = err
 			}
@@ -248,7 +249,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 		startMP4 := func(dest string) <-chan DownloadResult {
 			if d.pool != nil {
 				logInfo(logger, "downloading video via pool", "url", redactURL(pageInfo.VideoSrc))
-				return d.pool.SubmitMP4(ctx, pageInfo.VideoSrc, dest, referer, cookies, opts.OnProgress)
+				return d.pool.SubmitMP4(ctx, pageInfo.VideoSrc, dest, referer, cookies, opts.OnProgress, opts.Overwrite)
 			}
 
 			resultCh := make(chan DownloadResult, 1)
@@ -259,6 +260,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 					Referer:    referer,
 					Kind:       fileKindVideo,
 					OnProgress: opts.OnProgress,
+					Overwrite: opts.Overwrite,
 				}, logger); err != nil {
 					log(logger, "video src download failed", "error", err)
 					resultCh <- DownloadResult{Err: err}
@@ -469,6 +471,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 				Cookies: captionCookies,
 				Referer: referer,
 				Kind:    fileKindBinary,
+				Overwrite: opts.Overwrite,
 			}, logger); err != nil {
 				log(logger, "vtt download failed", "error", err)
 				vttPath = ""
