@@ -271,3 +271,38 @@ func TestDownloadFailsWhenNoMediaAssetsAreAvailable(t *testing.T) {
 		t.Fatalf("unexpected asset paths for missing media: %+v", result)
 	}
 }
+
+type captureLogger struct {
+	entries []string
+}
+
+func (l *captureLogger) add(msg any, keyvals ...any) {
+	l.entries = append(l.entries, fmt.Sprint(msg, " ", keyvals))
+}
+func (l *captureLogger) Debug(msg any, keyvals ...any) { l.add(msg, keyvals...) }
+func (l *captureLogger) Info(msg any, keyvals ...any)  { l.add(msg, keyvals...) }
+func (l *captureLogger) Warn(msg any, keyvals ...any)  { l.add(msg, keyvals...) }
+func (l *captureLogger) Error(msg any, keyvals ...any) { l.add(msg, keyvals...) }
+
+func TestPageDiscoveryLogsRedactSessionAndSignedURL(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = fmt.Fprintf(w, `<html><title>Private</title><script>var casRecordingURL = '%s/video.mp4?token=video-secret&Signature=signed-secret';</script></html>`, serverURLForTest)
+	}))
+	defer server.Close()
+	serverURLForTest = server.URL
+
+	logger := &captureLogger{}
+	_, err := New(server.Client()).fetchPageInfo(context.Background(), server.URL+"/recording/?session=page-secret", "", logger)
+	if err != nil {
+		t.Fatalf("fetchPageInfo error: %v", err)
+	}
+
+	logged := strings.Join(logger.entries, "\n")
+	for _, secret := range []string{"page-secret", "video-secret", "signed-secret"} {
+		if strings.Contains(logged, secret) {
+			t.Errorf("log output contains secret %q: %s", secret, logged)
+		}
+	}
+}
+
+var serverURLForTest string
