@@ -126,7 +126,10 @@ func TestFetchPageInfoHTTPStatuses(t *testing.T) {
 				t.Fatalf("fetchPageInfo error = %v, wantErr %v", err, tt.wantErr)
 			}
 			if errors.Is(err, ErrAuthRequired) != tt.wantAuth {
-				t.Fatalf(\n\t\t\t\t"errors.Is(err, ErrAuthRequired) = %v, want %v (err=%v)",\n\t\t\t\terrors.Is(err, ErrAuthRequired), tt.wantAuth, err,\n\t\t\t)
+				t.Fatalf(
+					"errors.Is(err, ErrAuthRequired) = %v, want %v (err=%v)",
+					errors.Is(err, ErrAuthRequired), tt.wantAuth, err,
+				)
 			}
 		})
 	}
