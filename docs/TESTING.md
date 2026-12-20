@@ -8,6 +8,8 @@ Cover URL parsing and redaction, page discovery, response classification, downlo
 
 Use deterministic local HTTP test servers and small synthetic media fixtures. Tests must not depend on private university recordings or require real Adobe Connect credentials. Keep a separate opt-in manual test plan for recordings the tester is authorized to access.
 
+See [Supported recording patterns and current limitations](SUPPORTED_RECORDINGS.md) for the currently characterized page-discovery and asset-acquisition behavior.
+
 ## Media validation
 
 Use FFprobe to verify:

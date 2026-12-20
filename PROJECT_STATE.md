@@ -10,10 +10,10 @@
 - Default branch: `main`
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
-- Current work branch: `chore/sprint-00-ci-acceptance`
-- Sprint 1 branch: `feat/sprint-01-module-path`, based on merged Sprint 0 commit `7994f237f1e735fb2eae1a722de496da3afc39ae`. Module-path migration is implemented in this branch; CI verification is pending.
+- Current work branch: `test/sprint-01-downloader-characterization`
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
-- Sprint 1 is in progress on `feat/sprint-01-module-path`; Issue #5 is the active task.
+- Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
+- Sprint 1 Issue #6 implementation and CI acceptance are complete on `test/sprint-01-downloader-characterization`; [PR #10](https://github.com/amirali4602/ACDownloader/pull/10) is open and awaits explicit merge approval. Latest head: `aebddf2`.
 
 ## Objective
 
@@ -96,9 +96,9 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 - [#2 dependency inventory](https://github.com/amirali4602/ACDownloader/issues/2): resolved for current Go source/build configuration; 20 declared requirements, tidy module files and successful package license report.
 - [#3 MP4Box/GPAC audit](https://github.com/amirali4602/ACDownloader/issues/3): resolved by removing embedded archives and extraction code from the current tree and disabling embedded release builds; no GPAC binary is distributed. Historical Git commits retain the original upstream files.
 - [#4 baseline tests and CI](https://github.com/amirali4602/ACDownloader/issues/4): resolved; test, vet, build, module checks and lint all pass.
-- [#5 module path migration](https://github.com/amirali4602/ACDownloader/issues/5): in progress on `feat/sprint-01-module-path`.
-- [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): next in Sprint 1.
-- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): subsequent Sprint 1 task.
+- [#5 module path migration](https://github.com/amirali4602/ACDownloader/issues/5): complete; [PR #9 merged](https://github.com/amirali4602/ACDownloader/pull/9).
+- [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): implementation and CI acceptance complete; [PR #10 open, awaiting explicit merge approval](https://github.com/amirali4602/ACDownloader/pull/10).
+- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): next in Sprint 1.
 
 ## Sprint roadmap
 
@@ -139,4 +139,4 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 
 ## Current next action
 
-Continue Sprint 1 on `feat/sprint-01-module-path`. Finish Issue #5 (Go module path migration), then proceed to Issues #6 and #7. Do not repeat Sprint 0 discovery or re-open completed work without new evidence.
+Review [PR #10](https://github.com/amirali4602/ACDownloader/pull/10). Issue #6 implementation and CI acceptance are complete on the active PR branch; both [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) pass. Do not merge without explicit user approval. After merge and user approval, proceed to Issue #7. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).

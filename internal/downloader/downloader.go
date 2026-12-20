@@ -166,7 +166,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 		zipResult := d.pool.SubmitZip(ctx, zipURL, tempZipPath, rawURL, initialCookies)
 		go func() {
 			defer close(zipDownloadDone)
-			logInfo(logger, "downloading recording data via pool", "url", zipURL)
+			logInfo(logger, "downloading recording data via pool", "url", redactURL(zipURL))
 			res := <-zipResult
 			zipDownloadErr = res.Err
 		}()
@@ -174,7 +174,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 		// Use direct goroutine
 		go func() {
 			defer close(zipDownloadDone)
-			logInfo(logger, "downloading recording data", "url", zipURL)
+			logInfo(logger, "downloading recording data", "url", redactURL(zipURL))
 			if err := d.downloadFile(ctx, zipURL, tempZipPath, downloadOptions{
 				Cookies: initialCookies,
 				Referer: rawURL,
@@ -248,13 +248,13 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 	if pageInfo.VideoSrc != "" {
 		startMP4 := func(dest string) <-chan DownloadResult {
 			if d.pool != nil {
-				logInfo(logger, "downloading video via pool", "url", pageInfo.VideoSrc)
+				logInfo(logger, "downloading video via pool", "url", redactURL(pageInfo.VideoSrc))
 				return d.pool.SubmitMP4(ctx, pageInfo.VideoSrc, dest, referer, cookies, opts.OnProgress)
 			}
 
 			resultCh := make(chan DownloadResult, 1)
 			go func() {
-				logInfo(logger, "downloading video", "url", pageInfo.VideoSrc)
+				logInfo(logger, "downloading video", "url", redactURL(pageInfo.VideoSrc))
 				if err := d.downloadFile(ctx, pageInfo.VideoSrc, dest, downloadOptions{
 					Cookies:    cookies,
 					Referer:    referer,
@@ -282,10 +282,10 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 	if zipDownloadErr != nil {
 		if errors.Is(zipDownloadErr, ErrNotFound) {
 			result.Warnings = append(result.Warnings, "Raw recording ZIP not available")
-			log(logger, "zip not available", "url", zipURL)
+			log(logger, "zip not available", "url", redactURL(zipURL))
 		} else if errors.Is(zipDownloadErr, ErrInvalidZip) {
 			result.Warnings = append(result.Warnings, "ZIP response was invalid")
-			log(logger, "zip invalid", "url", zipURL)
+			log(logger, "zip invalid", "url", redactURL(zipURL))
 		} else {
 			log(logger, "zip download failed", "error", zipDownloadErr)
 		}
@@ -465,7 +465,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 
 		if vttURL != "" {
 			vttPath = filepath.Join(rootDir, "captions.vtt")
-			logInfo(logger, "downloading captions", "url", vttURL)
+			logInfo(logger, "downloading captions", "url", redactURL(vttURL))
 			if err := d.downloadFile(ctx, vttURL, vttPath, downloadOptions{
 				Cookies: captionCookies,
 				Referer: referer,
@@ -474,7 +474,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 				log(logger, "vtt download failed", "error", err)
 				vttPath = ""
 			} else {
-				log(logger, "vtt downloaded", "path", vttPath)
+				log(logger, "vtt downloaded", "path", redactURL(vttPath))
 				d.processVTT(ctx, vttPath, result.MP4Path, rootDir, lecturerName, userMapping, opts.MP4Box, logger)
 			}
 		}
@@ -543,7 +543,7 @@ func (d *Downloader) fetchPageInfo(ctx context.Context, pageURL, session string,
 		req.AddCookie(&http.Cookie{Name: "BREEZESESSION", Value: session})
 	}
 
-	log(logger, "fetching page", "url", pageURL)
+	log(logger, "fetching page", "url", redactURL(pageURL))
 	resp, err := d.client.Do(req)
 	if err != nil {
 		return pageInfo{}, err
@@ -581,7 +581,7 @@ func (d *Downloader) fetchPageInfo(ctx context.Context, pageURL, session string,
 	}
 
 	if videoSrc != "" {
-		log(logger, "video src discovered", "url", videoSrc)
+		log(logger, "video src discovered", "url", redactURL(videoSrc))
 	}
 	if vttPath != "" {
 		log(logger, "vtt track discovered", "path", vttPath)
@@ -642,7 +642,7 @@ func (d *Downloader) downloadFile(
 	}
 	applyRequestOptions(req, reqOpts)
 
-	log(logger, "downloading file", "url", fileURL, "kind", opts.Kind)
+	log(logger, "downloading file", "url", redactURL(fileURL), "kind", opts.Kind)
 
 	resp, err := d.client.Do(req)
 	if err != nil {
@@ -654,7 +654,7 @@ func (d *Downloader) downloadFile(
 		logger,
 		"download response",
 		"url",
-		fileURL,
+		redactURL(fileURL),
 		"status",
 		resp.StatusCode,
 		"content-type",
@@ -703,12 +703,12 @@ func (d *Downloader) downloadFile(
 
 	// Validate content based on file kind
 	if isHTMLResponse(resp.Header, head[:n]) {
-		log(logger, "html response detected", "url", fileURL)
+		log(logger, "html response detected", "url", redactURL(fileURL))
 		return ErrNotFound
 	}
 
 	if opts.Kind == fileKindZip && n >= 4 && !isZipSignature(head[:n]) {
-		log(logger, "invalid zip signature", "url", fileURL)
+		log(logger, "invalid zip signature", "url", redactURL(fileURL))
 		return ErrInvalidZip
 	}
 
