@@ -200,9 +200,17 @@ func InspectMedia(ctx context.Context, sourcePath string, options FFprobeOptions
 
 	commandContext, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	command := exec.CommandContext(commandContext, executable,
-		"-v", "error", "-show_entries", "format=format_name,format_long_name,nb_streams,start_time,duration,size,bit_rate:stream=index,codec_type,codec_name,profile,width,height,pix_fmt,sample_fmt,sample_rate,channels,channel_layout,avg_frame_rate,r_frame_rate,time_base,start_time,duration,bit_rate",
-		"-of", "json", "-i", absolutePath)
+	const formatEntries = "format=format_name,format_long_name,nb_streams,start_time,duration,size,bit_rate:"
+	const streamEntries = "stream=index,codec_type,codec_name,profile,width,height,pix_fmt,sample_fmt," +
+		"sample_rate,channels,channel_layout,avg_frame_rate,r_frame_rate,time_base,start_time,duration,bit_rate"
+	command := exec.CommandContext(
+		commandContext,
+		executable,
+		"-v", "error",
+		"-show_entries", formatEntries+streamEntries,
+		"-of", "json",
+		"-i", absolutePath,
+	)
 	stdout := &boundedBuffer{limit: maxOutput}
 	stderr := &boundedDiscard{limit: maxOutput}
 	command.Stdout = stdout
