@@ -19,7 +19,7 @@ This inventory describes the Go module requirements declared by the inherited ba
 |---|---:|---|---|
 | `github.com/andybalholm/brotli` | `v1.1.1` | Brotli compression/decompression | MIT — [LICENSE](https://github.com/andybalholm/brotli/blob/v1.1.1/LICENSE) |
 | `github.com/aymanbagabas/go-osc52/v2` | `v2.0.1` | OSC 52 terminal clipboard support | MIT — [LICENSE](https://github.com/aymanbagabas/go-osc52/blob/v2.0.1/LICENSE) |
-| `github.com/bodgit/plumbing` | `v1.3.0` | Low-level support used by the archive dependency stack | BSD-3-Clause — [LICENSE](https://github.com/bodgit/plumbing/blob/v1.3.0/LICENSE) |
+| `github.com/bodgit/plumbing` | `v1.3.0` | General-purpose I/O pipeline helpers | BSD-3-Clause — [LICENSE](https://github.com/bodgit/plumbing/blob/v1.3.0/LICENSE) |
 | `github.com/bodgit/windows` | `v1.0.1` | Windows-specific support in the archive dependency stack | BSD-3-Clause — [LICENSE](https://github.com/bodgit/windows/blob/v1.0.1/LICENSE) |
 | `github.com/charmbracelet/colorprofile` | `v0.2.3-0.20250311203215-f60798e515dc` | Terminal color-profile detection | MIT — [LICENSE at source commit](https://github.com/charmbracelet/colorprofile/blob/f60798e515dc/LICENSE) |
 | `github.com/charmbracelet/lipgloss` | `v1.1.0` | Terminal styling | MIT — [LICENSE](https://github.com/charmbracelet/lipgloss/blob/v1.1.0/LICENSE) |
