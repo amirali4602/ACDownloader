@@ -11,7 +11,7 @@
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
 - Current work branch: `chore/sprint-00-ci-acceptance`
-- Latest verified CI head: `f5d54177b1fabb198449370a8910030d97d082c2`; Test and Lint both pass. Refresh live state before acting.
+- Sprint 1 branch: `feat/sprint-01-module-path`, based on merged Sprint 0 commit `7994f237f1e735fb2eae1a722de496da3afc39ae`. Module-path migration is implemented in this branch; CI verification is pending.
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 is in progress on `feat/sprint-01-module-path`; Issue #5 is the active task.
 
@@ -99,8 +99,6 @@ This is Linux CI evidence only. Windows/macOS integration coverage remains later
 - [#5 module path migration](https://github.com/amirali4602/ACDownloader/issues/5): in progress on `feat/sprint-01-module-path`.
 - [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): next in Sprint 1.
 - [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): subsequent Sprint 1 task.
-- [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): Sprint 1.
-- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): Sprint 1.
 
 ## Sprint roadmap
 
