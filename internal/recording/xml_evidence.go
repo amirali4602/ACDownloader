@@ -99,9 +99,9 @@ type XMLSharedFile struct {
 }
 
 type XMLResource struct {
-	Name string `json:"name,omitempty"`
-	Type string `json:"type,omitempty"`
-	SizeRaw string `json:"size_raw,omitempty"`
+	Name        string `json:"name,omitempty"`
+	Type        string `json:"type,omitempty"`
+	SizeRaw     string `json:"size_raw,omitempty"`
 	EncodedName string `json:"encoded_name,omitempty"`
 }
 
