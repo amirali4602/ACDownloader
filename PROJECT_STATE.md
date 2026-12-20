@@ -1,6 +1,6 @@
 # ACDownloader — Project State
 
- > Authoritative project status. For a ready-to-paste new-chat continuation prompt, use [docs/CHATGPT_HANDOFF.md](docs/CHATGPT_HANDOFF.md). Update both files at the end of every sprint.
+> Authoritative project status. For a ready-to-paste new-chat continuation prompt, use [docs/CHATGPT_HANDOFF.md](docs/CHATGPT_HANDOFF.md). Update both files as progress changes.
 
 ## Repository
 
@@ -9,11 +9,11 @@
 - Upstream: https://github.com/keanucz/AdobeConnectDL
 - Default branch: `main`
 - Current work branch: `docs/sprint-00-project-baseline`
-- Open pull request: [#1 — Sprint 0 project baseline](https://github.com/amirali4602/ACDownloader/pull/1)
-- Latest known handoff commit: `d7feb816c663298e5c25cecaca15d7d378c44ab9` (refresh PR head before relying on it).
+- Open pull request: [#1 — Sprint 0 project baseline](https://github.com/amirali4602/ACDownloader/pull/1) (draft; open)
+- Last live-verified PR head before this state update: `0bf41686296460b2c5781e36468cd4d2730b4d21`
 - Baseline upstream commit observed on fork: `dba8401e8599f5dacc4f042707f39681df548770`
 - Current sprint: Sprint 0 — research, licensing, architecture and repository baseline
-- Sprint status: In progress; documentation baseline committed and draft PR #1 open. Issues are enabled; six tracking issues (#2–#7) have been created. No new application implementation has started.
+- Sprint status: In progress. Documentation baseline and partial source-level dependency inventory are committed. No new application implementation has started.
 
 ## Objective
 
@@ -93,10 +93,12 @@ The upstream downloader currently prioritizes direct MP4/VTT extraction and down
 
 ## Current blockers / limitations
 
-- GitHub Issues are now enabled (verified via repository metadata). Tracking issues #2–#7 are open. The connector exposes issue creation but no milestone-creation action, so milestones still need to be created through the GitHub UI if desired. Documentation PR #1 remains draft/open.
-- Connector does not expose a repository-settings mutation or fork action. File/branch/commit/PR operations are available.
-- No local build/test has been run through the GitHub connector. Any code changes must be tested in a local checkout or CI before acceptance.
-- Embedded MP4Box binary provenance and redistribution obligations need a per-platform audit; upstream `BINARIES.md` identifies GPAC/MP4Box as LGPL-2.1 but does not by itself establish all notices/source-offer/build details.
+- GitHub Issues are enabled. Issues #2–#7 are open; PR #1 remains draft/open.
+- **Issue #2 — dependency inventory:** `DEPENDENCIES.md` now records 31 declared modules (4 direct, 27 indirect), pinned versions, purposes, repository-level license classifications and upstream license links. MIT, BSD-3-Clause, Apache-2.0 and MPL-2.0 obligations were identified. Still pending: run `go list -m all` with Go 1.25, reconcile the resolved graph, and inspect nested/file-level notices. Do not close #2 yet.
+- **Issue #3 — MP4Box/GPAC:** embedded binary provenance, per-platform versions/checksums/build options and LGPL source/relinking obligations remain unresolved. `BINARIES.md` also lists aria2 as GPL v2; its actual presence/use/distribution scope needs inspection.
+- **Issue #4 — baseline tests/CI:** no local Go tests have been executed in this workflow. Test and lint workflows are configured for pull requests; a workflow-run lookup for the previously verified PR head returned zero runs. Do not claim CI passed.
+- Connector does not expose a repository-settings mutation, fork action, or milestone-creation action. No milestones have been created.
+- No local build/test has been run through the GitHub connector. Executable verification requires a local checkout or successful GitHub Actions run.
 
 ## GitHub tracking
 
@@ -114,4 +116,4 @@ Use [docs/CHATGPT_HANDOFF.md](docs/CHATGPT_HANDOFF.md) as the single compact pro
 
 ## Current next action
 
-Finish Sprint 0 by completing the dependency and embedded-binary licensing audits and recording baseline Go test/CI evidence. Create project milestones through GitHub UI if desired; the connected GitHub tools currently do not expose milestone creation. Do not begin Sprint 1 until Sprint 0 acceptance checks are met.
+Continue Sprint 0 in order: finish #2 by running `go list -m all` with Go 1.25 and reconciling nested notices; then complete #3's embedded-binary audit and #4's actual test/CI evidence. Modernize the README only after verified behavior and audit status are clear. Do not begin Sprint 1 until Sprint 0 acceptance checks are met.
