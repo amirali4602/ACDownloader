@@ -285,11 +285,11 @@ func (l *captureLogger) Warn(msg any, keyvals ...any)  { l.add(msg, keyvals...) 
 func (l *captureLogger) Error(msg any, keyvals ...any) { l.add(msg, keyvals...) }
 
 func TestPageDiscoveryLogsRedactSessionAndSignedURL(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = fmt.Fprintf(w, `<html><title>Private</title><script>var casRecordingURL = '%s/video.mp4?token=video-secret&Signature=signed-secret';</script></html>`, serverURLForTest)
+	var server *httptest.Server
+	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = fmt.Fprintf(w, `<html><title>Private</title><script>var casRecordingURL = '%s/video.mp4?token=video-secret&Signature=signed-secret';</script></html>`, server.URL)
 	}))
 	defer server.Close()
-	serverURLForTest = server.URL
 
 	logger := &captureLogger{}
 	_, err := New(server.Client()).fetchPageInfo(context.Background(), server.URL+"/recording/?session=page-secret", "", logger)
@@ -304,5 +304,3 @@ func TestPageDiscoveryLogsRedactSessionAndSignedURL(t *testing.T) {
 		}
 	}
 }
-
-var serverURLForTest string
