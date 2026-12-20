@@ -59,7 +59,18 @@ func mediaFixture(t *testing.T) string {
 }
 
 func TestInspectMediaMapsAllowlistedMultiStreamFields(t *testing.T) {
-	payload := `{"format":{"format_name":"mov,mp4,m4a","format_long_name":"QuickTime / MOV","nb_streams":2,"start_time":"0.000000","duration":"12.500000","size":"123456","bit_rate":"79011","tags":{"comment":"must not leak"}},"streams":[{"index":1,"codec_type":"audio","codec_name":"aac","sample_rate":"48000","channels":2,"channel_layout":"stereo","time_base":"1/48000","duration":"12.5","bit_rate":"128000","tags":{"title":"secret"}},{"index":0,"codec_type":"video","codec_name":"h264","profile":"High","width":1920,"height":1080,"pix_fmt":"yuv420p","avg_frame_rate":"25/1","r_frame_rate":"25/1","time_base":"1/12800","duration":"12.5"}]}`
+	payload := `{
+		"format": {"format_name":"mov,mp4,m4a", "format_long_name":"QuickTime / MOV", "nb_streams":2,
+			"start_time":"0.000000", "duration":"12.500000", "size":"123456", "bit_rate":"79011",
+			"tags":{"comment":"must not leak"}},
+		"streams": [
+			{"index":1, "codec_type":"audio", "codec_name":"aac", "sample_rate":"48000", "channels":2,
+				"channel_layout":"stereo", "time_base":"1/48000", "duration":"12.5", "bit_rate":"128000",
+				"tags":{"title":"secret"}},
+			{"index":0, "codec_type":"video", "codec_name":"h264", "profile":"High", "width":1920,
+				"height":1080, "pix_fmt":"yuv420p", "avg_frame_rate":"25/1", "r_frame_rate":"25/1",
+				"time_base":"1/12800", "duration":"12.5"}
+		]}`
 	options := helperOptions(t, "json", payload)
 	inspection, err := InspectMedia(context.Background(), mediaFixture(t), options)
 	if err != nil {
@@ -71,7 +82,8 @@ func TestInspectMediaMapsAllowlistedMultiStreamFields(t *testing.T) {
 	if len(inspection.Streams) != 2 || inspection.Streams[0].Index != 0 || inspection.Streams[1].Index != 1 {
 		t.Fatalf("streams were not normalized by index: %+v", inspection.Streams)
 	}
-	if inspection.Streams[0].WidthPixels == nil || *inspection.Streams[0].WidthPixels != 1920 || inspection.Streams[1].SampleRateHz == nil || *inspection.Streams[1].SampleRateHz != "48000" {
+	if inspection.Streams[0].WidthPixels == nil || *inspection.Streams[0].WidthPixels != 1920 ||
+		inspection.Streams[1].SampleRateHz == nil || *inspection.Streams[1].SampleRateHz != "48000" {
 		t.Fatalf("missing video/audio facts: %+v", inspection.Streams)
 	}
 	encoded, err := json.Marshal(inspection)
@@ -127,7 +139,8 @@ func TestInspectMediaClassifiesProcessFailureWithoutLeakingStderr(t *testing.T) 
 }
 
 func TestInspectMediaClassifiesMissingExecutable(t *testing.T) {
-	_, err := InspectMedia(context.Background(), mediaFixture(t), FFprobeOptions{Executable: filepath.Join(t.TempDir(), "missing-ffprobe")})
+	options := FFprobeOptions{Executable: filepath.Join(t.TempDir(), "missing-ffprobe")}
+	_, err := InspectMedia(context.Background(), mediaFixture(t), options)
 	if !errors.Is(err, ErrFFprobeNotFound) {
 		t.Fatalf("error = %v, want ErrFFprobeNotFound", err)
 	}
@@ -167,7 +180,9 @@ func TestInspectMediaBoundsOutput(t *testing.T) {
 }
 
 func TestInspectMediaRejectsNonLocalAndNonRegularInputs(t *testing.T) {
-	if _, err := InspectMedia(context.Background(), "https://example.test/video.mp4", FFprobeOptions{}); !errors.Is(err, ErrMediaPathNotLocal) {
+	if _, err := InspectMedia(
+		context.Background(), "https://example.test/video.mp4", FFprobeOptions{},
+	); !errors.Is(err, ErrMediaPathNotLocal) {
 		t.Fatalf("URL error = %v", err)
 	}
 	directory := t.TempDir()
