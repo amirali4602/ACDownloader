@@ -10,7 +10,7 @@
 - Default branch: `main`
 - Current work branch: `docs/sprint-00-project-baseline`
 - Open pull request: [#1 — Sprint 0 project baseline](https://github.com/amirali4602/ACDownloader/pull/1) (draft; open)
-- Last live-verified PR head before this state update: `0bf41686296460b2c5781e36468cd4d2730b4d21`
+- Always refresh the live PR/branch head before editing; do not rely on a commit SHA copied from an earlier chat or report.
 - Baseline upstream commit observed on fork: `dba8401e8599f5dacc4f042707f39681df548770`
 - Current sprint: Sprint 0 — research, licensing, architecture and repository baseline
 - Sprint status: In progress. Documentation baseline and partial source-level dependency inventory are committed. No new application implementation has started.
