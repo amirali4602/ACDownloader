@@ -260,7 +260,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 					Referer:    referer,
 					Kind:       fileKindVideo,
 					OnProgress: opts.OnProgress,
-					Overwrite: opts.Overwrite,
+					Overwrite:  opts.Overwrite,
 				}, logger); err != nil {
 					log(logger, "video src download failed", "error", err)
 					resultCh <- DownloadResult{Err: err}
@@ -745,7 +745,10 @@ func (d *Downloader) downloadFile(
 		return fmt.Errorf("file too small (%d bytes), likely an error page", totalWritten)
 	}
 	if resp.ContentLength >= 0 && totalWritten != resp.ContentLength {
-		return fmt.Errorf("%w: incomplete response: received %d of %d bytes", ErrTransient, totalWritten, resp.ContentLength)
+		return fmt.Errorf(
+			"%w: incomplete response: received %d of %d bytes",
+			ErrTransient, totalWritten, resp.ContentLength,
+		)
 	}
 	if err := tmp.Sync(); err != nil {
 		return fmt.Errorf("sync temporary download: %w", err)
