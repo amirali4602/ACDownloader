@@ -52,7 +52,16 @@ The validated PR head was `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b`; PR #11 is 
 - Added `internal/recording/xml_evidence.go` and `xml_evidence_test.go`. Parser supports indexstream, transcriptstream, fttitle and ftfileshare real recording fixtures plus the synthetic ftresource test shape. It records relative source provenance per document and record, preserves source-order ordinals and raw timestamp strings with unit `unspecified`, reports unknown element/attribute names without copying their values, omits resource URLs and redacts common secret query values.
 - Tests cover all six existing fixtures, distinct transcript event shapes, raw timestamp handling, unknown data/attribute exclusion, malformed/empty/unsupported input, unsafe paths, duplicates, deterministic JSON and input-size limits.
 - Updated architecture, testing and supported-recording documentation with observed schemas and explicit limitations.
-- CI has not yet been run on this implementation revision. Refresh branch head and inspect GitHub Actions before claiming validation. Continue to fix any compile, test, race, vet, build or lint failures.
+### Validation — final PR head
+
+Validated final implementation revision: `dac6e69c40efd7c2635a58bf768ec5131c19cabf`.
+
+- [Go quality gates — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50680638590): Go 1.25.0, module tidy, resolved module graph, dependency/license report, `go test -v -race -coverprofile=coverage.out ./...`, Windows cross-compilation, `go vet ./...`, and `go build ./...`.
+- Windows downloader runtime job — passed on `windows-latest`.
+- [Lint — passed](https://github.com/amirali4602/ACDownloader/actions/runs/50680638534) with golangci-lint v2.16.0.
+- Coverage: `internal/recording` 93.7%; other packages: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%.
+- All six anonymized recording XML fixtures and the synthetic resource-pod file/link test cases passed.
+- [PR #14](https://github.com/amirali4602/ACDownloader/pull/14) is ready for review; do not merge without explicit user approval.
 
 
 ## Objective
@@ -192,4 +201,4 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 
 ## Current next action
 
-Sprint 1 is complete. Sprint 2 Issue #12 is merged (PR #13, merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`); its Go quality gates and lint passed on the merge commit. Continue Sprint 2 Issue #14 on `feat/sprint-02-xml-evidence`, starting with inspection of existing XML fixtures before parser design. Do not merge without explicit user approval. See [Sprint 2 report](docs/sprint-reports/sprint-02.md).
+Sprint 1 is complete. Sprint 2 Issue #12 is merged (PR #13, merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`); its Go quality gates and lint passed on the merge commit. Continue Sprint 2 Issue #14 on `feat/sprint-02-xml-evidence`. Fixture inspection, parser implementation and CI are complete on head `dac6e69c40efd7c2635a58bf768ec5131c19cabf`; [PR #14](https://github.com/amirali4602/ACDownloader/pull/14) is ready for review. Do not merge without explicit user approval. See [Sprint 2 report](docs/sprint-reports/sprint-02.md).
