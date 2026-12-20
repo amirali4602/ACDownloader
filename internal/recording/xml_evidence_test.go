@@ -88,7 +88,10 @@ func TestParseXMLEvidenceTranscriptFixturesPreservesDistinctEventShapes(t *testi
 	})
 
 	t.Run("lecture5 cycle record has a separate speaker field", func(t *testing.T) {
-		evidence, err := ParseXMLEvidence("transcriptstream.xml", readEvidenceFixture(t, "lecture5/transcriptstream.xml"))
+		evidence, err := ParseXMLEvidence(
+			"transcriptstream.xml",
+			readEvidenceFixture(t, "lecture5/transcriptstream.xml"),
+		)
 		if err != nil {
 			t.Fatalf("ParseXMLEvidence() error = %v", err)
 		}
