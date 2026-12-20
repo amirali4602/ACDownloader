@@ -10,11 +10,11 @@
 - Default branch: `main`
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
-- Current work branch: `feat/sprint-01-safe-acquisition-lifecycle`
+- Latest merged work: PR #11; working tree should start from `main` at `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`.
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
 - Sprint 1 Issue #6: complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 closed.
-- Sprint 1 Issue #7: implementation and acceptance work complete on `feat/sprint-01-safe-acquisition-lifecycle`; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) remains unmerged pending review and explicit user approval.
+- Sprint 1 Issue #7: **Complete; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) merged** into `main` as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; Issue #7 closed.
 
 ### Issue #7 validation evidence
 
@@ -24,7 +24,7 @@ Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
 - [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50673833014) passed.
 - Coverage: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%.
 
-The report/handoff documentation commits are separate from the validated code changes; refresh the final PR-head checks before review.
+The validated PR head was `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b`; PR #11 is now merged. Final PR-head checks passed.
 
 
 ## Objective
@@ -110,7 +110,7 @@ CI now includes Linux full quality gates plus a Windows runtime downloader job. 
 - [#4 baseline tests and CI](https://github.com/amirali4602/ACDownloader/issues/4): resolved; test, vet, build, module checks and lint all pass.
 - [#5 module path migration](https://github.com/amirali4602/ACDownloader/issues/5): complete; [PR #9 merged](https://github.com/amirali4602/ACDownloader/pull/9).
 - [#6 downloader characterization tests](https://github.com/amirali4602/ACDownloader/issues/6): complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10).
-- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): implementation complete on PR #11; issue remains open until the user-approved PR is merged.
+- [#7 acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7): complete; [PR #11 merged](https://github.com/amirali4602/ACDownloader/pull/11) as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; issue closed.
 
 ## Sprint roadmap
 
@@ -164,4 +164,4 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 
 ## Current next action
 
-Review [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) and its final CI evidence. Issue #7 implementation and acceptance work are complete, but the PR is not merged and Issue #7 remains open. Do not merge without explicit user approval. Continue only with review feedback or follow-up work requested by the user. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
+Sprint 1 downloader-core hardening issues #5, #6 and #7 are complete. PR #11 merged into `main` as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; Issue #7 is closed. Next, refresh the roadmap and inspect the next Sprint 2 issue(s) for recording inspection and asset inventory before starting implementation. See [Sprint 1 report](docs/sprint-reports/sprint-01.md) and [ChatGPT handoff](docs/CHATGPT_HANDOFF.md).
