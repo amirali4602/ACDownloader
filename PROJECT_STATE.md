@@ -11,7 +11,7 @@
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
 - Current work branch: `chore/sprint-00-ci-acceptance`
-- Latest verified CI head: `db2211497f4123c49b53e1992480233fc1c3606a`; Test and Lint both pass. Refresh live state before acting.
+- Latest verified CI head: `f5d54177b1fabb198449370a8910030d97d082c2`; Test and Lint both pass. Refresh live state before acting.
 - Sprint 0 status: **Acceptance checks complete on PR #8; PR is open and awaiting merge approval.**
 - Do not begin Sprint 1 until PR #8 is merged and the user approves the next sprint.
 
