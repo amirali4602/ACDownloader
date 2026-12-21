@@ -52,7 +52,7 @@ Inspected all six anonymized XML files used by `internal/recording/xml_evidence_
 - [x] Preserve unresolved observations and explicit reasons; do not infer unsupported relationships.
 - [x] Deterministic output and regression tests over all six checked-in fixtures.
 - [x] Add synthetic cases for missing media start-time candidates, unsupported schemas and invalid provenance.
-- [ ] Update architecture, testing, supported-recordings, project state and handoff.
+- [x] Update architecture, testing, supported-recordings, project state and handoff.
 - [ ] Run Go quality gates and lint on the final PR head.
 
 ## Scope boundaries
@@ -61,4 +61,4 @@ No timeline reconstruction or synchronization decisions, FLV parsing/concatenati
 
 ## Validation log
 
-No code implementation or test execution has been recorded for Issue #16 yet. The above is fixture/source inspection only; do not describe it as a passing test.
+Implemented `BuildEvidenceCorrelation` and table-driven tests covering all six checked-in XML fixtures, raw values/provenance, unknown XML clocks, unclassified `playEvent/Number`, deterministic JSON/order, absent media start times, schema mismatches and invalid/duplicate provenance. The synthetic multi-stream case deliberately retains unresolved relationships. Tests and lint have not yet been executed; CI results will be recorded only after the draft PR runs.
