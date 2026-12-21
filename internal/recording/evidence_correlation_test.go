@@ -33,7 +33,7 @@ func TestBuildEvidenceCorrelationInventoriesAllCheckedInFixtures(t *testing.T) {
 	media := &MediaInspection{
 		SchemaVersion: MediaInspectionSchemaVersion,
 		Format:        MediaFormat{StartTimeSeconds: &start},
-		Streams: []MediaStream{{Index: 0, StartTimeSeconds: &start}},
+		Streams:       []MediaStream{{Index: 0, StartTimeSeconds: &start}},
 	}
 	report, err := BuildEvidenceCorrelation(documents, "raw/lecture.mp4", media)
 	if err != nil {
@@ -131,7 +131,17 @@ func TestBuildEvidenceCorrelationRejectsUnsupportedSchemasAndProvenance(t *testi
 			media: validMedia,
 			want:  ErrCorrelationInvalidProvenance,
 		},
-		{"negative ordinal", []XMLEvidence{{SchemaVersion: XMLEvidenceSchemaVersion, SourcePath: "indexstream.xml", Records: []XMLRecord{{SourcePath: "indexstream.xml", Ordinal: -1}}}}, "raw/media.mp4", validMedia, ErrCorrelationInvalidProvenance},
+		{
+			name: "negative ordinal",
+			docs: []XMLEvidence{{
+				SchemaVersion: XMLEvidenceSchemaVersion,
+				SourcePath:    "indexstream.xml",
+				Records:       []XMLRecord{{SourcePath: "indexstream.xml", Ordinal: -1}},
+			}},
+			path:  "raw/media.mp4",
+			media: validMedia,
+			want:  ErrCorrelationInvalidProvenance,
+		},
 		{"nil media", []XMLEvidence{document}, "raw/media.mp4", nil, ErrCorrelationInvalidInput},
 		{"no XML", nil, "raw/media.mp4", validMedia, ErrCorrelationInvalidInput},
 	}
