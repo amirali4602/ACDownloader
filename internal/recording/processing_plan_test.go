@@ -413,7 +413,6 @@ func TestBuildProcessingPlanDeterministicAcrossInputOrder(t *testing.T) {
 	}
 }
 
-
 func TestBuildProcessingPlanPreservesEvidenceReferences(t *testing.T) {
 	manifest := Manifest{
 		SchemaVersion: ManifestSchemaVersion,
