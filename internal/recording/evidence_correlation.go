@@ -100,7 +100,10 @@ func BuildEvidenceCorrelation(
 	sort.Slice(documents, func(i, j int) bool {
 		return documents[i].SourcePath < documents[j].SourcePath
 	})
-	for _, document := range documents {
+	for documentIndex, document := range documents {
+		if documentIndex > 0 && documents[documentIndex-1].SourcePath == document.SourcePath {
+			return EvidenceCorrelation{}, fmt.Errorf("%w: duplicate XML document path", ErrCorrelationInvalidProvenance)
+		}
 		if document.SchemaVersion != XMLEvidenceSchemaVersion {
 			return EvidenceCorrelation{}, ErrCorrelationXMLSchemaVersion
 		}
@@ -108,8 +111,11 @@ func BuildEvidenceCorrelation(
 		if pathErr != nil || sourcePath != document.SourcePath {
 			return EvidenceCorrelation{}, fmt.Errorf("%w: XML document path", ErrCorrelationInvalidProvenance)
 		}
-		for _, record := range document.Records {
-			if record.Ordinal < 0 || record.SourcePath != document.SourcePath {
+		records := append([]XMLRecord(nil), document.Records...)
+		sort.Slice(records, func(i, j int) bool { return records[i].Ordinal < records[j].Ordinal })
+		for recordIndex, record := range records {
+			if record.Ordinal < 0 || record.SourcePath != document.SourcePath ||
+				(recordIndex > 0 && records[recordIndex-1].Ordinal == record.Ordinal) {
 				return EvidenceCorrelation{}, ErrCorrelationInvalidProvenance
 			}
 			if record.TimeAttributeRaw != "" {
