@@ -1,6 +1,6 @@
 # Sprint 2 — Recording inspection
 
-**Status:** Issues #12 and #14 complete and merged via [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) and [PR #14](https://github.com/amirali4602/ACDownloader/pull/14). Sprint 2 continues with [Issue #15](https://github.com/amirali4602/ACDownloader/issues/15), FFprobe-based local media inspection.
+**Status:** Sprint 2 complete. Issues #12, #14 and #15 are merged via [PR #13](https://github.com/amirali4602/ACDownloader/pull/13), [PR #14](https://github.com/amirali4602/ACDownloader/pull/14) and [PR #15](https://github.com/amirali4602/ACDownloader/pull/15).
 
 ## Objective
 
@@ -104,17 +104,18 @@ Validated implementation revision: `dac6e69c40efd7c2635a58bf768ec5131c19cabf`.
 
 ## Issue #15 — FFprobe-based local media stream inspection
 
-[Issue #15 — Inspect local media streams with FFprobe](https://github.com/amirali4602/ACDownloader/issues/15) is open.
+[Issue #15 — Inspect local media streams with FFprobe](https://github.com/amirali4602/ACDownloader/issues/15) is closed; [PR #15](https://github.com/amirali4602/ACDownloader/pull/15) merged into main.
 
 Branch: `feat/sprint-02-ffprobe-inspection`, based on merge commit `5383324b7f6db30db47b6ea6336d1348cd4b58e1`.
 
-### Implementation complete — PR #15 ready for review
+### Implementation and merge complete
 
 - Added `internal/recording/media_inspection.go`: `InspectMedia`, schema version 1, typed format/stream models, allowlisted FFprobe JSON fields, explicit units, stable stream ordering, local regular-file/symlink checks and URL rejection.
 - FFprobe runs with argument arrays (no shell), `-show_entries` allowlisting, `context.WithTimeout`, 30-second default / 5-minute hard timeout, 8 MiB default stdout/stderr limits / 64 MiB hard caps, and no retained stderr. Raw tags, filenames and process diagnostics are not retained.
 - Added `internal/recording/media_inspection_test.go` using the Go test executable as a cross-platform fake FFprobe child. It covers multi-stream audio/video, optional fields, deterministic JSON, malformed/trailing/empty JSON, process failure and stderr secrecy, missing executable, timeout/cancellation, output bounds, URL/directory/empty input and symlink rejection.
 - Local isolated harness (Go 1.23.2): `go test -race -cover ./...` passed. A generated two-stream MP4 also passed an additional smoke test against the installed FFprobe binary.
-- Final PR head: `f2d5d6366445945fc12b31a42a42f78b9b89edca`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50682810519): Go 1.25.0 race tests, module tidy/dependency/license checks, Windows cross-compilation, `go vet`, `go build`, and Windows downloader runtime. [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50682810575). `internal/recording` package coverage: 91.6%.
+- CI-validated implementation revision: `f2d5d6366445945fc12b31a42a42f78b9b89edca`.
+- Merge commit: `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d` (2026-12-21). Issue #15 is closed; this is the current `main` head. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50682810519): Go 1.25.0 race tests, module tidy/dependency/license checks, Windows cross-compilation, `go vet`, `go build`, and Windows downloader runtime. [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50682810575). `internal/recording` package coverage: 91.6%.
 
 ### Acceptance and next action
 
@@ -125,8 +126,9 @@ Branch: `feat/sprint-02-ffprobe-inspection`, based on merge commit `5383324b7f6d
 - [x] Fake-process tests for multi-stream JSON, optional values, malformed/trailing/empty JSON, process failure, missing executable, cancellation/timeouts, output bounds and path validation.
 - [x] Go 1.25 quality gates, Windows runtime tests, vet/build and lint pass.
 - [x] Architecture, testing, supported-recording, project-state, handoff and Sprint 2 report updated.
-- [x] [PR #15](https://github.com/amirali4602/ACDownloader/pull/15) is open and ready for review.
+- [x] [PR #15](https://github.com/amirali4602/ACDownloader/pull/15) merged; Issue #15 closed.
+- [x] Main branch merge commit verified: `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`.
 
-Wait for user review and explicit merge approval. Do not merge without approval. After merge, verify the main branch and Issue #15 closure before planning the next evidence-correlation task.
+Sprint 2 is complete. Sprint 3 begins with [Issue #16 — evidence-backed XML/media correlation](https://github.com/amirali4602/ACDownloader/issues/16). See `docs/sprint-reports/sprint-03.md` for the scoped next task.
 
-Do not correlate XML and media timelines, reconstruct, remux, transcode, download, extract archives, probe remote URLs, add CLI/UI or persist jobs in this issue. Those are later tasks.
+Issue #15 did not correlate XML and media timelines or reconstruct media. Those remain separate tasks.
