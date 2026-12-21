@@ -3,7 +3,6 @@ package recording
 import (
 	"encoding/json"
 	"errors"
-	"reflect"
 	"testing"
 )
 
@@ -152,7 +151,7 @@ func TestBuildEvidenceCorrelationSortsDocumentsAndMediaStreams(t *testing.T) {
 		report.Media[0].StreamIndex == nil || *report.Media[0].StreamIndex != 1 {
 		t.Fatalf("not deterministically ordered: %+v / %+v", report.XML, report.Media)
 	}
-	if reflect.DeepEqual(report.XML, []XMLTimeObservation{}) {
+	if len(report.XML) == 0 {
 		t.Fatal("expected XML observations")
 	}
 }
