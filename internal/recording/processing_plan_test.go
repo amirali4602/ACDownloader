@@ -22,22 +22,26 @@ func validInspection() MediaInspection {
 
 func TestBuildProcessingPlanStrategyTable(t *testing.T) {
 	tests := []struct {
-		name       string
-		assets     []Asset
-		inspected  []InspectedMediaAsset
-		wantStatus ProcessingPlanStatus
+		name         string
+		assets       []Asset
+		inspected    []InspectedMediaAsset
+		wantStatus   ProcessingPlanStatus
 		wantStrategy ProcessingStrategy
 		wantSelected []string
-		wantReason ProcessingReasonCode
+		wantReason   ProcessingReasonCode
 	}{
 		{
 			name: "single MP4",
-			assets: []Asset{{Path: "media/lecture.mp4", Kind: AssetCanonicalMedia, SizeBytes: 1200}},
-			inspected: []InspectedMediaAsset{{SourcePath: "media/lecture.mp4", Inspection: validInspection()}},
-			wantStatus: ProcessingPlanValidationRequired,
+			assets: []Asset{
+				{Path: "media/lecture.mp4", Kind: AssetCanonicalMedia, SizeBytes: 1200},
+			},
+			inspected: []InspectedMediaAsset{
+				{SourcePath: "media/lecture.mp4", Inspection: validInspection()},
+			},
+			wantStatus:   ProcessingPlanValidationRequired,
 			wantStrategy: ProcessingStrategyValidateMP4,
 			wantSelected: []string{"media/lecture.mp4"},
-			wantReason: ProcessingReasonSingleMP4Candidate,
+			wantReason:   ProcessingReasonSingleMP4Candidate,
 		},
 		{
 			name: "multiple MP4 candidates remain ambiguous",
@@ -75,10 +79,10 @@ func TestBuildProcessingPlanStrategyTable(t *testing.T) {
 				{SourcePath: "raw/camera.flv", Inspection: validInspection()},
 				{SourcePath: "lecture.mp4", Inspection: validInspection()},
 			},
-			wantStatus: ProcessingPlanValidationRequired,
+			wantStatus:   ProcessingPlanValidationRequired,
 			wantStrategy: ProcessingStrategyValidateMP4,
 			wantSelected: []string{"lecture.mp4"},
-			wantReason: ProcessingReasonSingleMP4Candidate,
+			wantReason:   ProcessingReasonSingleMP4Candidate,
 		},
 		{
 			name: "no media candidates",
@@ -92,20 +96,36 @@ func TestBuildProcessingPlanStrategyTable(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			manifest := Manifest{SchemaVersion: ManifestSchemaVersion, Assets: test.assets}
-			plan, err := BuildProcessingPlan(manifest, test.inspected, validProcessingCorrelation())
+			manifest := Manifest{
+				SchemaVersion: ManifestSchemaVersion,
+				Assets:        test.assets,
+			}
+			plan, err := BuildProcessingPlan(
+				manifest,
+				test.inspected,
+				validProcessingCorrelation(),
+			)
 			if err != nil {
 				t.Fatalf("BuildProcessingPlan() error = %v", err)
 			}
 			if plan.Status != test.wantStatus || plan.Strategy != test.wantStrategy {
-				t.Fatalf("status/strategy = %q/%q, want %q/%q", plan.Status, plan.Strategy, test.wantStatus, test.wantStrategy)
+				t.Fatalf(
+					"status/strategy = %q/%q, want %q/%q",
+					plan.Status, plan.Strategy, test.wantStatus, test.wantStrategy,
+				)
 			}
 			if len(plan.SelectedInputPaths) != len(test.wantSelected) {
-				t.Fatalf("selected paths = %v, want %v", plan.SelectedInputPaths, test.wantSelected)
+				t.Fatalf(
+					"selected paths = %v, want %v",
+					plan.SelectedInputPaths, test.wantSelected,
+				)
 			}
 			for i := range test.wantSelected {
 				if plan.SelectedInputPaths[i] != test.wantSelected[i] {
-					t.Fatalf("selected paths = %v, want %v", plan.SelectedInputPaths, test.wantSelected)
+					t.Fatalf(
+						"selected paths = %v, want %v",
+						plan.SelectedInputPaths, test.wantSelected,
+					)
 				}
 			}
 			foundReason := false
@@ -117,7 +137,8 @@ func TestBuildProcessingPlanStrategyTable(t *testing.T) {
 			if !foundReason {
 				t.Fatalf("missing reason %q in %+v", test.wantReason, plan.Reasons)
 			}
-			if test.wantStatus == ProcessingPlanValidationRequired && len(plan.RequiredValidations) != 4 {
+			if test.wantStatus == ProcessingPlanValidationRequired &&
+				len(plan.RequiredValidations) != 4 {
 				t.Fatalf("required validations = %v", plan.RequiredValidations)
 			}
 			if test.wantStatus == ProcessingPlanReconstructionBlocked {
@@ -150,9 +171,13 @@ func TestBuildProcessingPlanRequiresInspectionForEveryMediaCandidate(t *testing.
 			{Path: "b.flv", Kind: AssetMediaSegment, SizeBytes: 1},
 		},
 	}
-	_, err := BuildProcessingPlan(manifest,
-		[]InspectedMediaAsset{{SourcePath: "a.mp4", Inspection: validInspection()}},
-		validProcessingCorrelation())
+	_, err := BuildProcessingPlan(
+		manifest,
+		[]InspectedMediaAsset{
+			{SourcePath: "a.mp4", Inspection: validInspection()},
+		},
+		validProcessingCorrelation(),
+	)
 	if !errors.Is(err, ErrProcessingPlanMissingInspection) {
 		t.Fatalf("error = %v, want missing inspection", err)
 	}
@@ -161,24 +186,85 @@ func TestBuildProcessingPlanRequiresInspectionForEveryMediaCandidate(t *testing.
 func TestBuildProcessingPlanRejectsInvalidSchemasAndProvenance(t *testing.T) {
 	manifest := Manifest{
 		SchemaVersion: ManifestSchemaVersion,
-		Assets: []Asset{{Path: "lecture.mp4", Kind: AssetCanonicalMedia, SizeBytes: 1}},
+		Assets: []Asset{
+			{Path: "lecture.mp4", Kind: AssetCanonicalMedia, SizeBytes: 1},
+		},
 	}
-	inspection := []InspectedMediaAsset{{SourcePath: "lecture.mp4", Inspection: validInspection()}}
+	inspection := []InspectedMediaAsset{
+		{SourcePath: "lecture.mp4", Inspection: validInspection()},
+	}
 	correlation := validProcessingCorrelation()
 	tests := []struct {
-		name string
-		manifest Manifest
-		inspected []InspectedMediaAsset
+		name        string
+		manifest    Manifest
+		inspected   []InspectedMediaAsset
 		correlation EvidenceCorrelation
-		want error
+		want        error
 	}{
-		{name: "manifest schema", manifest: Manifest{SchemaVersion: 999}, correlation: correlation, want: ErrProcessingPlanManifestSchema},
-		{name: "correlation schema", manifest: manifest, inspected: inspection, correlation: EvidenceCorrelation{SchemaVersion: 999}, want: ErrProcessingPlanCorrelationSchema},
-		{name: "inspection schema", manifest: manifest, inspected: []InspectedMediaAsset{{SourcePath: "lecture.mp4", Inspection: MediaInspection{SchemaVersion: 999}}}, correlation: correlation, want: ErrProcessingPlanMediaSchema},
-		{name: "unsafe manifest path", manifest: Manifest{SchemaVersion: ManifestSchemaVersion, Assets: []Asset{{Path: "../lecture.mp4", Kind: AssetCanonicalMedia}}}, correlation: correlation, want: ErrProcessingPlanInvalidProvenance},
-		{name: "duplicate manifest path", manifest: Manifest{SchemaVersion: ManifestSchemaVersion, Assets: []Asset{{Path: "lecture.mp4", Kind: AssetCanonicalMedia}, {Path: "lecture.mp4", Kind: AssetCanonicalMedia}}}, correlation: correlation, want: ErrProcessingPlanInvalidProvenance},
-		{name: "inspection path mismatch", manifest: manifest, inspected: []InspectedMediaAsset{{SourcePath: "other.mp4", Inspection: validInspection()}}, correlation: correlation, want: ErrProcessingPlanInvalidProvenance},
-		{name: "duplicate inspection", manifest: manifest, inspected: []InspectedMediaAsset{{SourcePath: "lecture.mp4", Inspection: validInspection()}, {SourcePath: "lecture.mp4", Inspection: validInspection()}}, correlation: correlation, want: ErrProcessingPlanInvalidProvenance},
+		{
+			name:        "manifest schema",
+			manifest:    Manifest{SchemaVersion: 999},
+			correlation: correlation,
+			want:        ErrProcessingPlanManifestSchema,
+		},
+		{
+			name:        "correlation schema",
+			manifest:    manifest,
+			inspected:   inspection,
+			correlation: EvidenceCorrelation{SchemaVersion: 999},
+			want:        ErrProcessingPlanCorrelationSchema,
+		},
+		{
+			name:     "inspection schema",
+			manifest: manifest,
+			inspected: []InspectedMediaAsset{
+				{SourcePath: "lecture.mp4", Inspection: MediaInspection{SchemaVersion: 999}},
+			},
+			correlation: correlation,
+			want:        ErrProcessingPlanMediaSchema,
+		},
+		{
+			name: "unsafe manifest path",
+			manifest: Manifest{
+				SchemaVersion: ManifestSchemaVersion,
+				Assets: []Asset{
+					{Path: "../lecture.mp4", Kind: AssetCanonicalMedia},
+				},
+			},
+			correlation: correlation,
+			want:        ErrProcessingPlanInvalidProvenance,
+		},
+		{
+			name: "duplicate manifest path",
+			manifest: Manifest{
+				SchemaVersion: ManifestSchemaVersion,
+				Assets: []Asset{
+					{Path: "lecture.mp4", Kind: AssetCanonicalMedia},
+					{Path: "lecture.mp4", Kind: AssetCanonicalMedia},
+				},
+			},
+			correlation: correlation,
+			want:        ErrProcessingPlanInvalidProvenance,
+		},
+		{
+			name:     "inspection path mismatch",
+			manifest: manifest,
+			inspected: []InspectedMediaAsset{
+				{SourcePath: "other.mp4", Inspection: validInspection()},
+			},
+			correlation: correlation,
+			want:        ErrProcessingPlanInvalidProvenance,
+		},
+		{
+			name:     "duplicate inspection",
+			manifest: manifest,
+			inspected: []InspectedMediaAsset{
+				{SourcePath: "lecture.mp4", Inspection: validInspection()},
+				{SourcePath: "lecture.mp4", Inspection: validInspection()},
+			},
+			correlation: correlation,
+			want:        ErrProcessingPlanInvalidProvenance,
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -198,12 +284,20 @@ func TestBuildProcessingPlanRejectsCorrelationReferencesOutsideManifest(t *testi
 			{Path: "indexstream.xml", Kind: AssetAdobeConnectXML, SizeBytes: 1},
 		},
 	}
-	inspected := []InspectedMediaAsset{{SourcePath: "lecture.mp4", Inspection: validInspection()}}
+	inspected := []InspectedMediaAsset{
+		{SourcePath: "lecture.mp4", Inspection: validInspection()},
+	}
 	correlation := validProcessingCorrelation()
-	correlation.XML = []XMLTimeObservation{{
-		SourcePath: "missing.xml", Ordinal: 0, FieldPath: "Message@time",
-		RawValue: "1000", Unit: "unspecified", ClockDomain: "unknown",
-	}}
+	correlation.XML = []XMLTimeObservation{
+		{
+			SourcePath:  "missing.xml",
+			Ordinal:     0,
+			FieldPath:   "Message@time",
+			RawValue:    "1000",
+			Unit:        "unspecified",
+			ClockDomain: "unknown",
+		},
+	}
 	_, err := BuildProcessingPlan(manifest, inspected, correlation)
 	if !errors.Is(err, ErrProcessingPlanInvalidProvenance) {
 		t.Fatalf("error = %v, want invalid provenance", err)
@@ -218,20 +312,37 @@ func TestBuildProcessingPlanKeepsSegmentedMediaBlockedWithUnresolvedCorrelation(
 			{Path: "raw/camera.flv", Kind: AssetMediaSegment, SizeBytes: 100},
 		},
 	}
-	inspected := []InspectedMediaAsset{{SourcePath: "raw/camera.flv", Inspection: validInspection()}}
+	inspected := []InspectedMediaAsset{
+		{SourcePath: "raw/camera.flv", Inspection: validInspection()},
+	}
 	correlation := validProcessingCorrelation()
-	correlation.XML = []XMLTimeObservation{{
-		SourcePath: "indexstream.xml", Ordinal: 0, FieldPath: "Message@time",
-		RawValue: "0", Unit: "unspecified", ClockDomain: "unknown",
-	}}
-	correlation.Media = []MediaTimeObservation{{
-		SourcePath: "raw/camera.flv", FieldPath: "stream.start_time_seconds",
-		RawValue: "0.0", Unit: "seconds", ClockDomain: "unknown",
-	}}
-	correlation.Relationships = []EvidenceRelationship{{
-		XMLObservationIndex: 0, MediaObservationIndex: 0,
-		Status: CorrelationUnresolvedClockUnit, Reason: "shared clock is not established",
-	}}
+	correlation.XML = []XMLTimeObservation{
+		{
+			SourcePath:  "indexstream.xml",
+			Ordinal:     0,
+			FieldPath:   "Message@time",
+			RawValue:    "0",
+			Unit:        "unspecified",
+			ClockDomain: "unknown",
+		},
+	}
+	correlation.Media = []MediaTimeObservation{
+		{
+			SourcePath:  "raw/camera.flv",
+			FieldPath:   "stream.start_time_seconds",
+			RawValue:    "0.0",
+			Unit:        "seconds",
+			ClockDomain: "unknown",
+		},
+	}
+	correlation.Relationships = []EvidenceRelationship{
+		{
+			XMLObservationIndex:   0,
+			MediaObservationIndex: 0,
+			Status:                CorrelationUnresolvedClockUnit,
+			Reason:                "shared clock is not established",
+		},
+	}
 	plan, err := BuildProcessingPlan(manifest, inspected, correlation)
 	if err != nil {
 		t.Fatalf("BuildProcessingPlan() error = %v", err)
@@ -261,13 +372,17 @@ func TestBuildProcessingPlanDeterministicAcrossInputOrder(t *testing.T) {
 	}
 	first, err := BuildProcessingPlan(
 		Manifest{SchemaVersion: ManifestSchemaVersion, Assets: assets},
-		inspected, validProcessingCorrelation(),
+		inspected,
+		validProcessingCorrelation(),
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
 	second, err := BuildProcessingPlan(
-		Manifest{SchemaVersion: ManifestSchemaVersion, Assets: []Asset{assets[1], assets[0]}},
+		Manifest{
+			SchemaVersion: ManifestSchemaVersion,
+			Assets:        []Asset{assets[1], assets[0]},
+		},
 		[]InspectedMediaAsset{inspected[1], inspected[0]},
 		validProcessingCorrelation(),
 	)
