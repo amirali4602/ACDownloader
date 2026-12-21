@@ -32,11 +32,11 @@ const (
 // EvidenceCorrelation inventories timestamp-like source observations without
 // calculating offsets, normalizing clocks, or aligning media.
 type EvidenceCorrelation struct {
-	SchemaVersion int                        `json:"schema_version"`
-	XML            []XMLTimeObservation      `json:"xml_observations"`
-	Media          []MediaTimeObservation    `json:"media_observations"`
-	Relationships  []EvidenceRelationship    `json:"relationships"`
-	Unclassified   []UnclassifiedObservation `json:"unclassified_observations"`
+	SchemaVersion int	`json:"schema_version"`
+	XML []XMLTimeObservation	`json:"xml_observations"`
+	Media []MediaTimeObservation	`json:"media_observations"`
+	Relationships []EvidenceRelationship	`json:"relationships"`
+	Unclassified []UnclassifiedObservation	`json:"unclassified_observations"`
 }
 
 // XMLTimeObservation preserves one raw XML time field and its provenance.
