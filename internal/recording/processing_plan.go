@@ -280,7 +280,7 @@ func BuildProcessingPlan(
 			Kind: "unclassified_observation", Index: index, SourcePath: observation.SourcePath,
 		})
 	}
-	for index, relationship := range correlation.Relationships {
+	for index := range correlation.Relationships {
 		plan.EvidenceReferences = append(plan.EvidenceReferences, ProcessingEvidenceReference{
 			Kind: "relationship", Index: index,
 		})
