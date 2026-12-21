@@ -7,8 +7,8 @@ This roadmap describes intended work. A roadmap item is not implemented merely b
 | 0 | Research, licensing, architecture, repository baseline | Approved architecture, dependency/binary audit, project docs, milestones and issues |
 | 1 | Acquisition core hardening | Tested URL discovery, HTTP transfer, safe paths, clear errors and cancellation |
 | 2 | Recording inspection | Asset manifest, fixture-grounded XML evidence and local FFprobe stream inspection |
-| 3 | Evidence correlation and media strategy | Establish timestamp semantics, correlate only supported evidence, then select tested processing strategies |
-| 4 | MP4/MKV export and validation | Validated output with stream/duration checks and processing report |
+| 3 | Evidence correlation | Establish timestamp semantics and correlate only explicitly supported facts; completed in PR #16 |
+| 4 | Evidence-driven processing plans, MP4/MKV export and validation | Deterministic safe strategy selection followed by validated output with stream/duration checks and processing report |
 | 5 | Job management | Persistent states, batch continuation, retry and safe resume |
 | 6 | CLI workflows | Download, process, inspect, validate, retry, batch and configuration commands |
 | 7 | Desktop GUI | Wails + React/TypeScript UI using shared application services |
