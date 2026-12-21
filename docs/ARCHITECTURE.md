@@ -19,14 +19,14 @@ Desktop (Wails) ─┘             │
                                └── Reporting / metadata
 ```
 
-The repository has a Cobra CLI, the inherited `internal/downloader` package, and (Sprint 2, Issues #12 and #14) an `internal/recording` domain package for read-only local asset inventory and fixture-grounded parsing of selected Adobe Connect XML evidence. Media inspection and reconstruction remain future work; the remaining boxes are target architecture, not a statement that they all exist today.
+The repository has a Cobra CLI, the inherited `internal/downloader` package, and an `internal/recording` domain package for read-only asset inventory, fixture-grounded XML evidence parsing, and bounded local FFprobe inspection (Sprint 2, Issues #12, #14 and #15). Timeline correlation and reconstruction remain future work; the remaining boxes are target architecture, not a statement that they all exist today.
 
 ## Target package boundaries
 
 - `internal/connect`: Adobe Connect URL parsing, recording page discovery and supported response parsing.
 - `internal/acquire`: HTTP transfers, authentication context, retries, safe temporary files, resume and asset manifests.
 - `internal/archive`: safe archive inventory/extraction and raw asset indexing.
-- `internal/recording`: domain types, a versioned read-only local asset manifest, and a versioned parser for observed `indexstream.xml`, `transcriptstream.xml`, `fttitle*.xml`, `ftfileshare*.xml` and the synthetic-test-observed `ftresource*.xml` resource-pod shape. Resource URLs are deliberately omitted. Timestamp values remain raw with unspecified units; no cross-file timeline or media-stream interpretation is performed.
+- `internal/recording`: domain types, a versioned read-only local asset manifest, fixture-grounded XML evidence parsing, and a versioned local FFprobe stream/format inspection report. XML resource URLs are omitted and XML timestamps remain raw with unspecified units. FFprobe output is allowlisted, bounded, cancellable and local-only; no cross-file timeline correlation or reconstruction is performed.
 - `internal/media/ffmpeg`: FFmpeg/FFprobe process adapters.
 - `internal/media/reconstruct`: timeline-aware reconstruction strategies selected from inspected evidence.
 - `internal/jobs`: job state machine, batch orchestration, cancellation and persistence.
@@ -74,7 +74,7 @@ A downloaded job whose processing failed retains its source assets and can be re
 
 ## Media strategy
 
-The canonical MP4 is preferred when supplied by Adobe Connect. Raw FLV/XML archives are treated as evidence and source material. Any reconstruction strategy must establish stream identity, timing, ordering and synchronization from metadata. If evidence is insufficient, report the limitation and retain the original assets. FFmpeg is the general media inspection/processing tool; MP4Box is optional and its licensing/redistribution must be audited separately.
+The canonical MP4 is preferred when supplied by Adobe Connect. Raw FLV/XML archives are treated as evidence and source material. FFprobe is used for bounded, read-only local stream/format inspection; its normalized report is evidence, not a reconstruction decision. Any later reconstruction strategy must establish stream identity, timing, ordering and synchronization from multiple sources. If evidence is insufficient, report the limitation and retain the original assets. FFmpeg is reserved for later processing/remux/transcode tasks; MP4Box is optional and its licensing/redistribution must be audited separately.
 
 ## Delivery sequence
 

@@ -62,9 +62,21 @@ The checked-in recording fixtures do **not** contain a raw `ftresource*.xml` fil
 - The implementation classifies HTTP 500 as an authentication error for page requests. This is inherited behavior and may misclassify unrelated server failures.
 - MP4 validation is intentionally shallow: a non-HTML response and a minimum size do not prove that the file is a valid, complete MP4. Content length, checksums and FFprobe validation are not currently enforced by the acquisition path.
 - ZIP validation initially checks the ZIP signature; full archive parsing occurs later during extraction. Malformed or truncated archives may therefore fail after the ZIP has been downloaded.
-- The initial recording inventory classifies files from conservative path/extension patterns only. The XML evidence parser handles only the fixture-observed formats listed above; it does not validate MP4/ZIP contents, parse unobserved resource-pod schemas, infer timeline relationships, or run FFprobe.
+- The recording inventory classifies files from conservative path/extension patterns only. The XML evidence parser handles only the fixture-observed formats listed above and does not parse unobserved resource-pod schemas or infer timeline relationships. A separate local media inspector now invokes FFprobe for allowlisted container and stream facts; it does not validate reconstruction outputs or correlate media timestamps with XML evidence.
 - Archive extraction path-containment checks are covered by tests, but additional platform-specific path forms and symlink/hardlink behavior require further security review before treating extraction as fully hardened.
 - There is no exhaustive matrix for private recordings, expired CAS signatures, all caption endpoint variants, all document-pod schemas, very large recordings, or Windows/macOS filesystem semantics.
+
+## Local media stream inspection
+
+Sprint 2 Issue #15 adds `internal/recording.InspectMedia`, a read-only local-file adapter for an installed FFprobe executable.
+
+- Input must be an existing regular local file; URL-like inputs, directories and symlinks are rejected.
+- The process is started with argument arrays (no shell), a context deadline (30-second default, 5-minute hard cap), and 8 MiB default stdout/stderr limits (each hard-capped at 64 MiB); stderr is drained but never retained or logged.
+- FFprobe is asked for an explicit `show_entries` allowlist. The versioned report contains container name/count/start/duration/size/bitrate and per-stream codec, dimensions, pixel/sample format, sample rate, channels, frame-rate rational, time base, start/duration and bitrate fields when supplied.
+- Numeric timing/rate values remain source strings. Field names state units (seconds, bytes, bits/second, Hz, pixels); rational frame rates and time bases are not converted. Missing values remain absent.
+- Arbitrary format/stream tags, filenames, and raw FFprobe diagnostics are not copied into the report.
+- This is inspection evidence only. It does not infer synchronization, build a cross-file timeline, validate a reconstructed output, or invoke FFmpeg for processing.
+- CI tests use a fake child process and do not require a system FFprobe binary or real recording files.
 
 ## Verification scope
 
