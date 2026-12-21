@@ -3,6 +3,7 @@ package recording
 import (
 	"errors"
 	"fmt"
+	"path"
 	"sort"
 	"strings"
 )
@@ -73,14 +74,24 @@ type ProcessingPlanReason struct {
 	Detail     string               `json:"detail"`
 }
 
+type ProcessingEvidenceReference struct {
+	Kind                string `json:"kind"`
+	Index               int    `json:"index"`
+	SourcePath          string `json:"source_path,omitempty"`
+	XMLObservationIndex int    `json:"xml_observation_index,omitempty"`
+	MediaObservationIndex int  `json:"media_observation_index,omitempty"`
+}
+
 type ProcessingPlan struct {
-	SchemaVersion       int                    `json:"schema_version"`
-	Status              ProcessingPlanStatus   `json:"status"`
-	Strategy            ProcessingStrategy      `json:"strategy,omitempty"`
-	Candidates          []ProcessingCandidate  `json:"candidates"`
-	SelectedInputPaths  []string               `json:"selected_input_paths"`
-	RequiredValidations []ProcessingValidation `json:"required_validations"`
-	Reasons             []ProcessingPlanReason `json:"reasons"`
+	SchemaVersion                  int                         `json:"schema_version"`
+	EvidenceCorrelationSchemaVersion int                       `json:"evidence_correlation_schema_version"`
+	Status                         ProcessingPlanStatus        `json:"status"`
+	Strategy                       ProcessingStrategy           `json:"strategy,omitempty"`
+	Candidates                     []ProcessingCandidate        `json:"candidates"`
+	SelectedInputPaths             []string                     `json:"selected_input_paths"`
+	RequiredValidations            []ProcessingValidation       `json:"required_validations"`
+	EvidenceReferences             []ProcessingEvidenceReference `json:"evidence_references"`
+	Reasons                        []ProcessingPlanReason       `json:"reasons"`
 }
 
 // BuildProcessingPlan makes a deterministic, evidence-only processing decision.
@@ -115,9 +126,30 @@ func BuildProcessingPlan(
 		}
 		assets[asset.Path] = asset
 		switch asset.Kind {
-		case AssetCanonicalMedia, AssetMediaSegment:
+		case AssetCanonicalMedia:
+			if strings.ToLower(path.Ext(asset.Path)) != ".mp4" {
+				return ProcessingPlan{}, fmt.Errorf(
+					"%w: canonical media asset must have an MP4 extension",
+					ErrProcessingPlanInvalidProvenance,
+				)
+			}
+			candidates = append(candidates, asset)
+		case AssetMediaSegment:
+			extension := strings.ToLower(path.Ext(asset.Path))
+			if extension != ".flv" && extension != ".f4v" {
+				return ProcessingPlan{}, fmt.Errorf(
+					"%w: media segment must have an FLV or F4V extension",
+					ErrProcessingPlanInvalidProvenance,
+				)
+			}
 			candidates = append(candidates, asset)
 		case AssetAdobeConnectXML:
+			if strings.ToLower(path.Ext(asset.Path)) != ".xml" {
+				return ProcessingPlan{}, fmt.Errorf(
+					"%w: XML evidence asset must have an XML extension",
+					ErrProcessingPlanInvalidProvenance,
+				)
+			}
 			xmlAssets[asset.Path] = struct{}{}
 		}
 	}
@@ -165,7 +197,23 @@ func BuildProcessingPlan(
 				ErrProcessingPlanInvalidProvenance,
 			)
 		}
-		if observation.RawValue == "" || observation.Unit == "" || observation.ClockDomain == "" {
+		if observation.Ordinal < 0 || strings.TrimSpace(observation.FieldPath) == "" ||
+			strings.TrimSpace(observation.RawValue) == "" ||
+			strings.TrimSpace(observation.Unit) == "" ||
+			strings.TrimSpace(observation.ClockDomain) == "" {
+			return ProcessingPlan{}, ErrProcessingPlanInvalidEvidence
+		}
+	}
+	for _, observation := range correlation.Unclassified {
+		if _, exists := xmlAssets[observation.SourcePath]; !exists {
+			return ProcessingPlan{}, fmt.Errorf(
+				"%w: unclassified observation source is not an XML manifest asset",
+				ErrProcessingPlanInvalidProvenance,
+			)
+		}
+		if observation.Ordinal < 0 || strings.TrimSpace(observation.FieldPath) == "" ||
+			strings.TrimSpace(observation.RawValue) == "" ||
+			strings.TrimSpace(observation.Reason) == "" {
 			return ProcessingPlan{}, ErrProcessingPlanInvalidEvidence
 		}
 	}
@@ -177,7 +225,10 @@ func BuildProcessingPlan(
 				ErrProcessingPlanInvalidProvenance,
 			)
 		}
-		if observation.RawValue == "" || observation.Unit == "" || observation.ClockDomain == "" {
+		if strings.TrimSpace(observation.FieldPath) == "" ||
+			strings.TrimSpace(observation.RawValue) == "" ||
+			strings.TrimSpace(observation.Unit) == "" ||
+			strings.TrimSpace(observation.ClockDomain) == "" {
 			return ProcessingPlan{}, ErrProcessingPlanInvalidEvidence
 		}
 		if observation.StreamIndex != nil && *observation.StreamIndex < 0 {
@@ -208,11 +259,35 @@ func BuildProcessingPlan(
 	}
 
 	plan := ProcessingPlan{
-		SchemaVersion:       ProcessingPlanSchemaVersion,
-		Candidates:          make([]ProcessingCandidate, 0, len(candidates)),
-		SelectedInputPaths:  make([]string, 0),
-		RequiredValidations: make([]ProcessingValidation, 0),
-		Reasons:             make([]ProcessingPlanReason, 0),
+		SchemaVersion:                    ProcessingPlanSchemaVersion,
+		EvidenceCorrelationSchemaVersion: correlation.SchemaVersion,
+		Candidates:                       make([]ProcessingCandidate, 0, len(candidates)),
+		SelectedInputPaths:               make([]string, 0),
+		RequiredValidations:              make([]ProcessingValidation, 0),
+		EvidenceReferences:               make([]ProcessingEvidenceReference, 0),
+		Reasons:                          make([]ProcessingPlanReason, 0),
+	}
+	for index, observation := range correlation.XML {
+		plan.EvidenceReferences = append(plan.EvidenceReferences, ProcessingEvidenceReference{
+			Kind: "xml_observation", Index: index, SourcePath: observation.SourcePath,
+		})
+	}
+	for index, observation := range correlation.Media {
+		plan.EvidenceReferences = append(plan.EvidenceReferences, ProcessingEvidenceReference{
+			Kind: "media_observation", Index: index, SourcePath: observation.SourcePath,
+		})
+	}
+	for index, observation := range correlation.Unclassified {
+		plan.EvidenceReferences = append(plan.EvidenceReferences, ProcessingEvidenceReference{
+			Kind: "unclassified_observation", Index: index, SourcePath: observation.SourcePath,
+		})
+	}
+	for index, relationship := range correlation.Relationships {
+		plan.EvidenceReferences = append(plan.EvidenceReferences, ProcessingEvidenceReference{
+			Kind: "relationship", Index: index,
+			XMLObservationIndex: relationship.XMLObservationIndex,
+			MediaObservationIndex: relationship.MediaObservationIndex,
+		})
 	}
 	mp4Candidates := 0
 	segmentCandidates := 0
