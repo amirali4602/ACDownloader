@@ -159,7 +159,7 @@ CI now includes Linux full quality gates plus a Windows runtime downloader job. 
 
 0. Research, licensing, architecture and repository baseline — complete; PR #8 merged.
 1. Harden and modularize the existing acquisition/downloader core.
-2. Recording inspection — in progress (Issues #12 and #14 merged; Issue #15 FFprobe inspection active).
+2. Recording inspection — complete (Issues #12, #14 and #15 merged).
 3. Media processing and reconstruction pipeline.
 4. MP4/MKV export and validation.
 5. Persistent batch/job management, retries and resume.
