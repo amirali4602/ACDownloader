@@ -151,6 +151,11 @@ func TestBuildEvidenceCorrelationSortsDocumentsAndMediaStreams(t *testing.T) {
 		report.Media[0].StreamIndex == nil || *report.Media[0].StreamIndex != 1 {
 		t.Fatalf("not deterministically ordered: %+v / %+v", report.XML, report.Media)
 	}
+	for _, relationship := range report.Relationships {
+		if relationship.Status != CorrelationUnresolvedClockUnit {
+			t.Fatalf("multiple candidate streams must remain unresolved: %+v", relationship)
+		}
+	}
 	if len(report.XML) == 0 {
 		t.Fatal("expected XML observations")
 	}
