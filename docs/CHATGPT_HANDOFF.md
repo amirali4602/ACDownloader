@@ -79,7 +79,7 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 - [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7) — complete, closed.
 - Sprint 1 is complete through Issue #7. Sprint 2 Issues #12, #14 and #15 are complete and merged. Sprint 3 starts with Issue #16.
 
-## Sprint 2 — Recording inspection (in progress)
+## Sprint 2 — Recording inspection (complete)
 
 ### Completed Issue #12 — read-only recording asset inventory
 - [Issue #12](https://github.com/amirali4602/ACDownloader/issues/12) and [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) are complete; merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`.
