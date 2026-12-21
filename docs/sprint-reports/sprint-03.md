@@ -1,6 +1,6 @@
 # Sprint 3 — Evidence correlation
 
-**Status:** In progress. [Issue #16 — Establish evidence-backed XML/media correlation](https://github.com/amirali4602/ACDownloader/issues/16) is open.
+**Status:** Complete. [Issue #16](https://github.com/amirali4602/ACDownloader/issues/16) and [PR #16](https://github.com/amirali4602/ACDownloader/pull/16) are merged/closed.
 
 ## Objective
 
@@ -9,8 +9,8 @@ Investigate timestamp semantics in the existing Adobe Connect XML fixtures and l
 ## Baseline
 
 - Sprint 2 Issues #12, #14 and #15 are complete and merged.
-- Latest main baseline: PR #15 merge commit `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`.
-- Active branch: `feat/sprint-03-evidence-correlation`.
+- Latest main baseline: PR #16 merge commit `c3de48019be40bbfb81da298ce31911228308628`.
+- Completed branch: `feat/sprint-03-evidence-correlation`.
 - Issue #16: https://github.com/amirali4602/ACDownloader/issues/16.
 
 ## Fixture investigation (initial findings)
@@ -61,4 +61,11 @@ No timeline reconstruction or synchronization decisions, FLV parsing/concatenati
 
 ## Validation log
 
-Implemented `BuildEvidenceCorrelation` and table-driven tests covering all six checked-in XML fixtures, raw values/provenance, unknown XML clocks, unclassified `playEvent/Number`, deterministic JSON/order, absent media start times, schema mismatches and invalid/duplicate provenance. The synthetic multi-stream case deliberately retains unresolved relationships. PR head validated by final CI run `6d888d0c8ccbf57b02b2a4d9daecbc6abdd830b5`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50757006369) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50757006380). The Go workflow passed module download/tidy, dependency/license reporting, `go test -race`, Windows cross-compilation, `go vet`, build, and the Windows downloader runtime job. `internal/recording` coverage is 90.5%. All Issue #16 acceptance tasks are complete on the validated source revision. The CI run covered the branch's documentation state as well; only subsequent documentation synchronization commits remain. The PR is open and awaits review/user merge approval.
+Implemented `BuildEvidenceCorrelation` and table-driven tests covering all six checked-in XML fixtures, raw values/provenance, unknown XML clocks, unclassified `playEvent/Number`, deterministic JSON/order, absent media start times, schema mismatches and invalid/duplicate provenance. The synthetic multi-stream case deliberately retains unresolved relationships. PR head validated by final CI run `6d888d0c8ccbf57b02b2a4d9daecbc6abdd830b5`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50757006369) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50757006380). The Go workflow passed module download/tidy, dependency/license reporting, `go test -race`, Windows cross-compilation, `go vet`, build, and the Windows downloader runtime job. `internal/recording` coverage is 90.5%. All Issue #16 acceptance tasks are complete on the validated source revision. The CI run covered the branch's documentation state as well; only subsequent documentation synchronization commits remain. PR #16 merged on 2026-12-21 as `c3de48019be40bbfb81da298ce31911228308628`. Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040706) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040541); the Windows downloader runtime job passed.
+
+
+## Completion
+
+Sprint 3 is complete. PR #16 merged into `main` on 2026-12-21 as `c3de48019be40bbfb81da298ce31911228308628`. Post-merge Go quality gates and lint both passed; the Windows downloader runtime job passed. No media reconstruction or modification was introduced.
+
+Next: Sprint 4 Issue #17 — [Build evidence-driven media processing planner](https://github.com/amirali4602/ACDownloader/issues/17). The planner must select only safe, evidence-supported actions and keep FLV/F4V reconstruction blocked until authoritative ordering/timing/synchronization evidence exists.
