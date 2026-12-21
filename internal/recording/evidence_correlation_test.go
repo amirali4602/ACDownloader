@@ -32,7 +32,7 @@ func TestBuildEvidenceCorrelationInventoriesAllCheckedInFixtures(t *testing.T) {
 	start := "0.000000"
 	media := &MediaInspection{
 		SchemaVersion: MediaInspectionSchemaVersion,
-		Format: MediaFormat{StartTimeSeconds: &start},
+		Format:        MediaFormat{StartTimeSeconds: &start},
 		Streams: []MediaStream{{Index: 0, StartTimeSeconds: &start}},
 	}
 	report, err := BuildEvidenceCorrelation(documents, "raw/lecture.mp4", media)
@@ -120,7 +120,17 @@ func TestBuildEvidenceCorrelationRejectsUnsupportedSchemasAndProvenance(t *testi
 		{"XML schema", []XMLEvidence{{SchemaVersion: 999, SourcePath: "indexstream.xml"}}, "raw/media.mp4", validMedia, ErrCorrelationXMLSchemaVersion},
 		{"media schema", []XMLEvidence{document}, "raw/media.mp4", &MediaInspection{SchemaVersion: 999}, ErrCorrelationMediaSchemaVersion},
 		{"unsafe media path", []XMLEvidence{document}, "../media.mp4", validMedia, ErrCorrelationInvalidProvenance},
-		{"record path mismatch", []XMLEvidence{{SchemaVersion: XMLEvidenceSchemaVersion, SourcePath: "indexstream.xml", Records: []XMLRecord{{SourcePath: "other.xml", Ordinal: 0}}}}, "raw/media.mp4", validMedia, ErrCorrelationInvalidProvenance},
+		{
+			name: "record path mismatch",
+			docs: []XMLEvidence{{
+				SchemaVersion: XMLEvidenceSchemaVersion,
+				SourcePath:    "indexstream.xml",
+				Records:       []XMLRecord{{SourcePath: "other.xml", Ordinal: 0}},
+			}},
+			path:  "raw/media.mp4",
+			media: validMedia,
+			want:  ErrCorrelationInvalidProvenance,
+		},
 		{"negative ordinal", []XMLEvidence{{SchemaVersion: XMLEvidenceSchemaVersion, SourcePath: "indexstream.xml", Records: []XMLRecord{{SourcePath: "indexstream.xml", Ordinal: -1}}}}, "raw/media.mp4", validMedia, ErrCorrelationInvalidProvenance},
 		{"nil media", []XMLEvidence{document}, "raw/media.mp4", nil, ErrCorrelationInvalidInput},
 		{"no XML", nil, "raw/media.mp4", validMedia, ErrCorrelationInvalidInput},
