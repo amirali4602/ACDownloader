@@ -37,14 +37,14 @@ const (
 type ProcessingReasonCode string
 
 const (
-	ProcessingReasonSingleMP4Candidate         ProcessingReasonCode = "single_mp4_candidate"
-	ProcessingReasonMultipleMP4Candidates      ProcessingReasonCode = "multiple_mp4_candidates"
-	ProcessingReasonNoMediaCandidates          ProcessingReasonCode = "no_media_candidates"
-	ProcessingReasonSegmentOrderUnknown        ProcessingReasonCode = "segment_order_unknown"
-	ProcessingReasonSegmentClockMappingUnknown ProcessingReasonCode = "segment_clock_mapping_unknown"
+	ProcessingReasonSingleMP4Candidate          ProcessingReasonCode = "single_mp4_candidate"
+	ProcessingReasonMultipleMP4Candidates       ProcessingReasonCode = "multiple_mp4_candidates"
+	ProcessingReasonNoMediaCandidates           ProcessingReasonCode = "no_media_candidates"
+	ProcessingReasonSegmentOrderUnknown         ProcessingReasonCode = "segment_order_unknown"
+	ProcessingReasonSegmentClockMappingUnknown  ProcessingReasonCode = "segment_clock_mapping_unknown"
 	ProcessingReasonStreamSynchronizationUnknown ProcessingReasonCode = "stream_synchronization_unknown"
 	ProcessingReasonReconstructionNotImplemented ProcessingReasonCode = "reconstruction_strategy_not_implemented"
-	ProcessingReasonUnresolvedClockRelationship ProcessingReasonCode = "unresolved_clock_relationship"
+	ProcessingReasonUnresolvedClockRelationship  ProcessingReasonCode = "unresolved_clock_relationship"
 )
 
 type ProcessingValidation string
