@@ -75,11 +75,9 @@ type ProcessingPlanReason struct {
 }
 
 type ProcessingEvidenceReference struct {
-	Kind                string `json:"kind"`
-	Index               int    `json:"index"`
-	SourcePath          string `json:"source_path,omitempty"`
-	XMLObservationIndex int    `json:"xml_observation_index,omitempty"`
-	MediaObservationIndex int  `json:"media_observation_index,omitempty"`
+	Kind       string `json:"kind"`
+	Index      int    `json:"index"`
+	SourcePath string `json:"source_path,omitempty"`
 }
 
 type ProcessingPlan struct {
@@ -285,8 +283,6 @@ func BuildProcessingPlan(
 	for index, relationship := range correlation.Relationships {
 		plan.EvidenceReferences = append(plan.EvidenceReferences, ProcessingEvidenceReference{
 			Kind: "relationship", Index: index,
-			XMLObservationIndex: relationship.XMLObservationIndex,
-			MediaObservationIndex: relationship.MediaObservationIndex,
 		})
 	}
 	mp4Candidates := 0
