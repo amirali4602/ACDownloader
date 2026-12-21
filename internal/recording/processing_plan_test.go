@@ -235,6 +235,17 @@ func TestBuildProcessingPlanRejectsInvalidSchemasAndProvenance(t *testing.T) {
 			want:        ErrProcessingPlanInvalidProvenance,
 		},
 		{
+			name: "canonical media extension mismatch",
+			manifest: Manifest{
+				SchemaVersion: ManifestSchemaVersion,
+				Assets: []Asset{
+					{Path: "lecture.flv", Kind: AssetCanonicalMedia},
+				},
+			},
+			correlation: correlation,
+			want:        ErrProcessingPlanInvalidProvenance,
+		},
+		{
 			name: "duplicate manifest path",
 			manifest: Manifest{
 				SchemaVersion: ManifestSchemaVersion,
@@ -399,5 +410,74 @@ func TestBuildProcessingPlanDeterministicAcrossInputOrder(t *testing.T) {
 	}
 	if string(one) != string(two) {
 		t.Fatalf("plans differ:\n%s\n%s", one, two)
+	}
+}
+
+
+func TestBuildProcessingPlanPreservesEvidenceReferences(t *testing.T) {
+	manifest := Manifest{
+		SchemaVersion: ManifestSchemaVersion,
+		Assets: []Asset{
+			{Path: "lecture.mp4", Kind: AssetCanonicalMedia, SizeBytes: 1200},
+			{Path: "indexstream.xml", Kind: AssetAdobeConnectXML, SizeBytes: 80},
+		},
+	}
+	inspected := []InspectedMediaAsset{
+		{SourcePath: "lecture.mp4", Inspection: validInspection()},
+	}
+	correlation := validProcessingCorrelation()
+	correlation.XML = []XMLTimeObservation{
+		{
+			SourcePath: "indexstream.xml", Ordinal: 0,
+			FieldPath: "Message@time", RawValue: "0",
+			Unit: "unspecified", ClockDomain: "unknown",
+		},
+	}
+	correlation.Media = []MediaTimeObservation{
+		{
+			SourcePath: "lecture.mp4", FieldPath: "format.start_time_seconds",
+			RawValue: "0.0", Unit: "seconds", ClockDomain: "unknown",
+		},
+	}
+	correlation.Unclassified = []UnclassifiedObservation{
+		{
+			SourcePath: "indexstream.xml", Ordinal: 1,
+			FieldPath: "Message/Number", RawValue: "0.0",
+			Reason: "semantics are not established",
+		},
+	}
+	correlation.Relationships = []EvidenceRelationship{
+		{
+			XMLObservationIndex: 0, MediaObservationIndex: 0,
+			Status: CorrelationUnresolvedClockUnit,
+			Reason: "the clock relationship is unknown",
+		},
+	}
+
+	plan, err := BuildProcessingPlan(manifest, inspected, correlation)
+	if err != nil {
+		t.Fatalf("BuildProcessingPlan() error = %v", err)
+	}
+	if plan.EvidenceCorrelationSchemaVersion != EvidenceCorrelationSchemaVersion {
+		t.Fatalf("correlation schema version = %d", plan.EvidenceCorrelationSchemaVersion)
+	}
+	if len(plan.EvidenceReferences) != 4 {
+		t.Fatalf("evidence references = %+v", plan.EvidenceReferences)
+	}
+	wantKinds := []string{
+		"xml_observation",
+		"media_observation",
+		"unclassified_observation",
+		"relationship",
+	}
+	for i, want := range wantKinds {
+		if plan.EvidenceReferences[i].Kind != want || plan.EvidenceReferences[i].Index != 0 {
+			t.Errorf("evidence reference %d = %+v, want kind %q index 0", i, plan.EvidenceReferences[i], want)
+		}
+	}
+	if plan.EvidenceReferences[0].SourcePath != "indexstream.xml" ||
+		plan.EvidenceReferences[1].SourcePath != "lecture.mp4" ||
+		plan.EvidenceReferences[2].SourcePath != "indexstream.xml" {
+		t.Fatalf("source provenance not preserved: %+v", plan.EvidenceReferences)
 	}
 }
