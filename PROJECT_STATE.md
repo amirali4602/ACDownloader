@@ -64,10 +64,10 @@ The validated PR head was `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b`; PR #11 is 
 ### Active: Issue #16 — evidence-backed XML/media correlation
 
 - [Issue #16](https://github.com/amirali4602/ACDownloader/issues/16) and [PR #16](https://github.com/amirali4602/ACDownloader/pull/16) are open; PR #16 is ready for review and has not been merged.
-- Branch: `feat/sprint-03-evidence-correlation`; latest PR head: `7a0dcdef9f1da9884a802213bf3c01a85d3da6ac`, based on `main` merge commit `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`.
+- Branch: `feat/sprint-03-evidence-correlation`; latest PR head: `6d888d0c8ccbf57b02b2a4d9daecbc6abdd830b5`, based on `main` merge commit `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`.
 - Implemented `internal/recording.BuildEvidenceCorrelation`, a versioned report preserving XML time fields, media start-time observations and source provenance. XML units/clocks remain unknown; every XML/media relationship remains unresolved unless explicit evidence establishes a shared clock. `playEvent/Number` is retained as unclassified.
 - Tests cover all six checked-in XML fixtures, raw values/provenance, deterministic ordering/JSON, no media-start candidate, ambiguous multi-stream candidates, unsupported schemas and invalid provenance.
-- Final PR-head CI: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50756666713), including Go 1.25 race tests, module/license checks, Windows cross-compilation, vet/build and Windows downloader runtime; [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50756666822). `internal/recording` coverage: 90.5%.
+- Final PR-head CI: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50757006369), including Go 1.25 race tests, module/license checks, Windows cross-compilation, vet/build and Windows downloader runtime; [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50757006380). `internal/recording` coverage: 90.5%.
 - No timeline reconstruction, FLV parsing/concatenation, remuxing, transcoding, FFmpeg invocation, archive extraction, downloading, CLI/UI or persistence was added.
 - Next: review PR #16 and wait for explicit user approval before merging. Main remains at `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`.
 
