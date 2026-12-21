@@ -129,15 +129,33 @@ func TestBuildEvidenceCorrelationRejectsUnsupportedSchemasAndProvenance(t *testi
 	}
 	validMedia := &MediaInspection{SchemaVersion: MediaInspectionSchemaVersion}
 	tests := []struct {
-		name string
-		docs []XMLEvidence
-		path string
+		name  string
+		docs  []XMLEvidence
+		path  string
 		media *MediaInspection
-		want error
+		want  error
 	}{
-		{"XML schema", []XMLEvidence{{SchemaVersion: 999, SourcePath: "indexstream.xml"}}, "raw/media.mp4", validMedia, ErrCorrelationXMLSchemaVersion},
-		{"media schema", []XMLEvidence{document}, "raw/media.mp4", &MediaInspection{SchemaVersion: 999}, ErrCorrelationMediaSchemaVersion},
-		{"unsafe media path", []XMLEvidence{document}, "../media.mp4", validMedia, ErrCorrelationInvalidProvenance},
+		{
+			name:  "XML schema",
+			docs:  []XMLEvidence{{SchemaVersion: 999, SourcePath: "indexstream.xml"}},
+			path:  "raw/media.mp4",
+			media: validMedia,
+			want:  ErrCorrelationXMLSchemaVersion,
+		},
+		{
+			name:  "media schema",
+			docs:  []XMLEvidence{document},
+			path:  "raw/media.mp4",
+			media: &MediaInspection{SchemaVersion: 999},
+			want:  ErrCorrelationMediaSchemaVersion,
+		},
+		{
+			name:  "unsafe media path",
+			docs:  []XMLEvidence{document},
+			path:  "../media.mp4",
+			media: validMedia,
+			want:  ErrCorrelationInvalidProvenance,
+		},
 		{
 			name: "record path mismatch",
 			docs: []XMLEvidence{{
@@ -160,8 +178,18 @@ func TestBuildEvidenceCorrelationRejectsUnsupportedSchemasAndProvenance(t *testi
 			media: validMedia,
 			want:  ErrCorrelationInvalidProvenance,
 		},
-		{"nil media", []XMLEvidence{document}, "raw/media.mp4", nil, ErrCorrelationInvalidInput},
-		{"no XML", nil, "raw/media.mp4", validMedia, ErrCorrelationInvalidInput},
+		{
+			name: "nil media",
+			docs: []XMLEvidence{document},
+			path: "raw/media.mp4",
+			want: ErrCorrelationInvalidInput,
+		},
+		{
+			name:  "no XML",
+			path:  "raw/media.mp4",
+			media: validMedia,
+			want:  ErrCorrelationInvalidInput,
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
