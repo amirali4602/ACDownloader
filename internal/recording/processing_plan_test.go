@@ -3,7 +3,6 @@ package recording
 import (
 	"encoding/json"
 	"errors"
-	"reflect"
 	"testing"
 )
 
@@ -101,8 +100,13 @@ func TestBuildProcessingPlanStrategyTable(t *testing.T) {
 			if plan.Status != test.wantStatus || plan.Strategy != test.wantStrategy {
 				t.Fatalf("status/strategy = %q/%q, want %q/%q", plan.Status, plan.Strategy, test.wantStatus, test.wantStrategy)
 			}
-			if !reflect.DeepEqual(plan.SelectedInputPaths, test.wantSelected) {
+			if len(plan.SelectedInputPaths) != len(test.wantSelected) {
 				t.Fatalf("selected paths = %v, want %v", plan.SelectedInputPaths, test.wantSelected)
+			}
+			for i := range test.wantSelected {
+				if plan.SelectedInputPaths[i] != test.wantSelected[i] {
+					t.Fatalf("selected paths = %v, want %v", plan.SelectedInputPaths, test.wantSelected)
+				}
 			}
 			foundReason := false
 			for _, reason := range plan.Reasons {
