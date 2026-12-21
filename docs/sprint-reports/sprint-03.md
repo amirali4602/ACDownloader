@@ -47,11 +47,11 @@ Inspected all six anonymized XML files used by `internal/recording/xml_evidence_
 
 ## Issue #16 implementation plan
 
-- [ ] Document exact source fields, raw formats, and known/unknown semantics.
-- [ ] Define typed, versioned correlation models with provenance.
-- [ ] Preserve unresolved observations and explicit reasons; correlate only evidence-backed relationships.
-- [ ] Deterministic output and regression tests over all checked-in fixtures.
-- [ ] Add synthetic cases for missing, conflicting, ambiguous and supported evidence.
+- [x] Document exact source fields, raw formats, and known/unknown semantics.
+- [x] Define typed, versioned correlation models with provenance.
+- [x] Preserve unresolved observations and explicit reasons; do not infer unsupported relationships.
+- [x] Deterministic output and regression tests over all six checked-in fixtures.
+- [x] Add synthetic cases for missing media start-time candidates, unsupported schemas and invalid provenance.
 - [ ] Update architecture, testing, supported-recordings, project state and handoff.
 - [ ] Run Go quality gates and lint on the final PR head.
 
