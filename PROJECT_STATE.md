@@ -27,7 +27,7 @@ Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
 The validated PR head was `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b`; PR #11 is now merged. Final PR-head checks passed.
 
 
-## Sprint 2 — Recording inspection (in progress)
+## Sprint 2 — Recording inspection (complete)
 
 ### Completed: Issue #12 — read-only recording asset inventory
 
@@ -207,4 +207,8 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 
 ## Current next action
 
-Sprint 1 is complete. Sprint 2 Issues #12 and #14 are merged; PR #14 merge commit is `5383324b7f6db30db47b6ea6336d1348cd4b58e1`. Both final PR-head workflows and both merge-commit workflows passed. Issue #15 implementation and CI are complete on `f2d5d6366445945fc12b31a42a42f78b9b89edca`; [PR #15](https://github.com/amirali4602/ACDownloader/pull/15) is open and ready for review. Both Go quality gates and lint passed. Wait for user review and explicit merge approval; do not merge. After merge, verify main and issue closure, then plan the next evidence-correlation task. Do not begin timeline inference or reconstruction before its own scoped task. See [Sprint 2 report](docs/sprint-reports/sprint-02.md).
+Sprint 0, Sprint 1 and Sprint 2 are complete. Sprint 2 Issues #12, #14 and #15 are merged. PR #15 merged into `main` on 2026-12-21 as `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`; Issue #15 is closed. Its Go quality gates and lint passed at [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50682810519) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50682810575).
+
+Sprint 3 Issue #16 — [Establish evidence-backed XML/media correlation](https://github.com/amirali4602/ACDownloader/issues/16) — is open on branch `feat/sprint-03-evidence-correlation`, based on the PR #15 merge commit. Initial inspection of all six checked-in XML fixtures found raw message/chat time values but no authoritative unit, epoch or mapping to FFprobe's media start times. Treat all XML/media clock relationships as unresolved until evidence establishes them. A report-only implementation that preserves raw values/provenance and emits explicit unresolved status is acceptable if no stronger semantics can be justified. See `docs/sprint-reports/sprint-03.md`. No timeline reconstruction, remux, transcode or FFmpeg invocation in Issue #16.
+
+Always refresh live GitHub state before making changes. Never merge without explicit user approval. Always end each work session with a continuation prompt.
