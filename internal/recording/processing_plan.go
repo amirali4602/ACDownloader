@@ -81,15 +81,15 @@ type ProcessingEvidenceReference struct {
 }
 
 type ProcessingPlan struct {
-	SchemaVersion                  int                         `json:"schema_version"`
-	EvidenceCorrelationSchemaVersion int                       `json:"evidence_correlation_schema_version"`
-	Status                         ProcessingPlanStatus        `json:"status"`
-	Strategy                       ProcessingStrategy           `json:"strategy,omitempty"`
-	Candidates                     []ProcessingCandidate        `json:"candidates"`
-	SelectedInputPaths             []string                     `json:"selected_input_paths"`
-	RequiredValidations            []ProcessingValidation       `json:"required_validations"`
-	EvidenceReferences             []ProcessingEvidenceReference `json:"evidence_references"`
-	Reasons                        []ProcessingPlanReason       `json:"reasons"`
+	SchemaVersion                    int                           `json:"schema_version"`
+	EvidenceCorrelationSchemaVersion int                           `json:"evidence_correlation_schema_version"`
+	Status                           ProcessingPlanStatus          `json:"status"`
+	Strategy                         ProcessingStrategy            `json:"strategy,omitempty"`
+	Candidates                       []ProcessingCandidate         `json:"candidates"`
+	SelectedInputPaths               []string                      `json:"selected_input_paths"`
+	RequiredValidations              []ProcessingValidation        `json:"required_validations"`
+	EvidenceReferences               []ProcessingEvidenceReference `json:"evidence_references"`
+	Reasons                          []ProcessingPlanReason        `json:"reasons"`
 }
 
 // BuildProcessingPlan makes a deterministic, evidence-only processing decision.
