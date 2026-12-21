@@ -73,28 +73,44 @@ func TestBuildEvidenceCorrelationInventoriesAllCheckedInFixtures(t *testing.T) {
 func TestBuildEvidenceCorrelationIsDeterministic(t *testing.T) {
 	document, err := ParseXMLEvidence("lecture1/transcriptstream.xml",
 		readEvidenceFixture(t, "lecture1/transcriptstream.xml"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	start := "0.000000"
 	media := &MediaInspection{SchemaVersion: MediaInspectionSchemaVersion,
 		Format: MediaFormat{StartTimeSeconds: &start}}
 	first, err := BuildEvidenceCorrelation([]XMLEvidence{document}, "raw/media.mp4", media)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := BuildEvidenceCorrelation([]XMLEvidence{document}, "raw/media.mp4", media)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	one, err := json.Marshal(first)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	two, err := json.Marshal(second)
-	if err != nil { t.Fatal(err) }
-	if string(one) != string(two) { t.Fatalf("JSON differs:\n%s\n%s", one, two) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(one) != string(two) {
+		t.Fatalf("JSON differs:\n%s\n%s", one, two)
+	}
 }
 
 func TestBuildEvidenceCorrelationReportsNoMediaStartCandidate(t *testing.T) {
 	document, err := ParseXMLEvidence("lecture1/indexstream.xml",
 		readEvidenceFixture(t, "lecture1/indexstream.xml"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	report, err := BuildEvidenceCorrelation([]XMLEvidence{document}, "raw/media.mp4",
 		&MediaInspection{SchemaVersion: MediaInspectionSchemaVersion})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(report.Media) != 0 || len(report.Relationships) != len(report.XML) {
 		t.Fatalf("unexpected report: %+v", report)
 	}
@@ -108,7 +124,9 @@ func TestBuildEvidenceCorrelationReportsNoMediaStartCandidate(t *testing.T) {
 func TestBuildEvidenceCorrelationRejectsUnsupportedSchemasAndProvenance(t *testing.T) {
 	document, err := ParseXMLEvidence("lecture1/indexstream.xml",
 		readEvidenceFixture(t, "lecture1/indexstream.xml"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	validMedia := &MediaInspection{SchemaVersion: MediaInspectionSchemaVersion}
 	tests := []struct {
 		name string
@@ -158,15 +176,21 @@ func TestBuildEvidenceCorrelationRejectsUnsupportedSchemasAndProvenance(t *testi
 func TestBuildEvidenceCorrelationSortsDocumentsAndMediaStreams(t *testing.T) {
 	a, err := ParseXMLEvidence("z/transcriptstream.xml",
 		readEvidenceFixture(t, "lecture5/transcriptstream.xml"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	b, err := ParseXMLEvidence("a/indexstream.xml",
 		readEvidenceFixture(t, "lecture1/indexstream.xml"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	zero, one := "0", "1"
 	media := &MediaInspection{SchemaVersion: MediaInspectionSchemaVersion,
 		Streams: []MediaStream{{Index: 4, StartTimeSeconds: &one}, {Index: 1, StartTimeSeconds: &zero}}}
 	report, err := BuildEvidenceCorrelation([]XMLEvidence{a, b}, "raw/lecture.mp4", media)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if report.XML[0].SourcePath != "a/indexstream.xml" ||
 		report.Media[0].StreamIndex == nil || *report.Media[0].StreamIndex != 1 {
 		t.Fatalf("not deterministically ordered: %+v / %+v", report.XML, report.Media)
