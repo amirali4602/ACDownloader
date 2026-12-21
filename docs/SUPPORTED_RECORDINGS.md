@@ -81,3 +81,8 @@ Sprint 2 Issue #15 adds `internal/recording.InspectMedia`, a read-only local-fil
 ## Verification scope
 
 See `internal/downloader/characterization_test.go`, `internal/downloader/downloader_test.go` and `internal/recording/manifest_test.go` for deterministic fixtures. The tests cover URL parsing, page discovery patterns, redirects, selected HTTP status handling, missing media, output-name sanitization, existing-output collisions, archive traversal rejection and URL credential redaction. These tests characterize selected behavior; they do not imply that every limitation above has been resolved.
+
+
+## Sprint 2 completion and next work
+
+Issue #15 was merged on 2026-12-21 as `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`; [PR #15](https://github.com/amirali4602/ACDownloader/pull/15) is merged and [Issue #15](https://github.com/amirali4602/ACDownloader/issues/15) is closed. Sprint 2's read-only asset inventory, XML evidence parser and local FFprobe inspection are now complete. The next task is [Issue #16 — evidence-backed XML/media correlation](https://github.com/amirali4602/ACDownloader/issues/16). No timestamp conversion or timeline alignment should be assumed until its semantics are established from fixture or authoritative format evidence.
