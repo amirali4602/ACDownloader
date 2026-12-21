@@ -305,13 +305,13 @@ func BuildProcessingPlan(
 	case len(candidates) == 0:
 		plan.Status = ProcessingPlanNoMedia
 		plan.Reasons = append(plan.Reasons, ProcessingPlanReason{
-			Code: ProcessingReasonNoMediaCandidates,
+			Code:   ProcessingReasonNoMediaCandidates,
 			Detail: "The manifest contains no recognized MP4, FLV, or F4V media candidates.",
 		})
 	case mp4Candidates > 1:
 		plan.Status = ProcessingPlanAmbiguousCandidates
 		plan.Reasons = append(plan.Reasons, ProcessingPlanReason{
-			Code: ProcessingReasonMultipleMP4Candidates,
+			Code:   ProcessingReasonMultipleMP4Candidates,
 			Detail: "Multiple MP4 candidates exist. No candidate is preferred by filename, size, " +
 				"manifest order, duration, or stream metadata.",
 		})
@@ -331,7 +331,7 @@ func BuildProcessingPlan(
 			ProcessingValidationOutputIntegrity,
 		}
 		plan.Reasons = append(plan.Reasons, ProcessingPlanReason{
-			Code: ProcessingReasonSingleMP4Candidate,
+			Code:   ProcessingReasonSingleMP4Candidate,
 			Detail: "One MP4 candidate is available for non-destructive validation and preservation. " +
 				"Its extension and manifest classification do not prove that the file is valid or complete.",
 		})
@@ -340,21 +340,21 @@ func BuildProcessingPlan(
 		if segmentCandidates > 0 {
 			plan.Reasons = append(plan.Reasons,
 				ProcessingPlanReason{
-					Code: ProcessingReasonSegmentOrderUnknown,
+					Code:   ProcessingReasonSegmentOrderUnknown,
 					Detail: "The available evidence does not establish a safe ordering of FLV/F4V segments. " +
 						"Filenames and manifest order are not ordering evidence.",
 				},
 				ProcessingPlanReason{
-					Code: ProcessingReasonSegmentClockMappingUnknown,
+					Code:   ProcessingReasonSegmentClockMappingUnknown,
 					Detail: "The XML timestamp units and clock origins are unresolved; " +
 						"no segment-to-XML or segment-to-media mapping is established.",
 				},
 				ProcessingPlanReason{
-					Code: ProcessingReasonStreamSynchronizationUnknown,
+					Code:   ProcessingReasonStreamSynchronizationUnknown,
 					Detail: "Stream identity and audio/video synchronization across segments are not established.",
 				},
 				ProcessingPlanReason{
-					Code: ProcessingReasonReconstructionNotImplemented,
+					Code:   ProcessingReasonReconstructionNotImplemented,
 					Detail: "No reconstruction strategy is enabled by this planner; retain source assets unchanged.",
 				},
 			)
@@ -363,7 +363,7 @@ func BuildProcessingPlan(
 
 	if hasUnresolvedRelationship(correlation) && segmentCandidates > 0 {
 		plan.Reasons = append(plan.Reasons, ProcessingPlanReason{
-			Code: ProcessingReasonUnresolvedClockRelationship,
+			Code:   ProcessingReasonUnresolvedClockRelationship,
 			Detail: "Unresolved XML/media clock relationships cannot authorize " +
 				"segmented-media reconstruction.",
 		})
