@@ -22,10 +22,10 @@ var (
 type ProcessingPlanStatus string
 
 const (
-	ProcessingPlanValidationRequired ProcessingPlanStatus = "validation_required"
-	ProcessingPlanAmbiguousCandidates ProcessingPlanStatus = "ambiguous_media_candidates"
+	ProcessingPlanValidationRequired    ProcessingPlanStatus = "validation_required"
+	ProcessingPlanAmbiguousCandidates   ProcessingPlanStatus = "ambiguous_media_candidates"
 	ProcessingPlanReconstructionBlocked ProcessingPlanStatus = "reconstruction_blocked"
-	ProcessingPlanNoMedia ProcessingPlanStatus = "no_media_candidates"
+	ProcessingPlanNoMedia               ProcessingPlanStatus = "no_media_candidates"
 )
 
 type ProcessingStrategy string
@@ -37,10 +37,10 @@ const (
 type ProcessingReasonCode string
 
 const (
-	ProcessingReasonSingleMP4Candidate ProcessingReasonCode = "single_mp4_candidate"
-	ProcessingReasonMultipleMP4Candidates ProcessingReasonCode = "multiple_mp4_candidates"
-	ProcessingReasonNoMediaCandidates ProcessingReasonCode = "no_media_candidates"
-	ProcessingReasonSegmentOrderUnknown ProcessingReasonCode = "segment_order_unknown"
+	ProcessingReasonSingleMP4Candidate         ProcessingReasonCode = "single_mp4_candidate"
+	ProcessingReasonMultipleMP4Candidates      ProcessingReasonCode = "multiple_mp4_candidates"
+	ProcessingReasonNoMediaCandidates          ProcessingReasonCode = "no_media_candidates"
+	ProcessingReasonSegmentOrderUnknown        ProcessingReasonCode = "segment_order_unknown"
 	ProcessingReasonSegmentClockMappingUnknown ProcessingReasonCode = "segment_clock_mapping_unknown"
 	ProcessingReasonStreamSynchronizationUnknown ProcessingReasonCode = "stream_synchronization_unknown"
 	ProcessingReasonReconstructionNotImplemented ProcessingReasonCode = "reconstruction_strategy_not_implemented"
@@ -51,9 +51,9 @@ type ProcessingValidation string
 
 const (
 	ProcessingValidationContainerReadable ProcessingValidation = "container_readable"
-	ProcessingValidationNonZeroDuration ProcessingValidation = "non_zero_duration"
-	ProcessingValidationExpectedStreams ProcessingValidation = "expected_streams_present"
-	ProcessingValidationOutputIntegrity ProcessingValidation = "output_integrity"
+	ProcessingValidationNonZeroDuration   ProcessingValidation = "non_zero_duration"
+	ProcessingValidationExpectedStreams   ProcessingValidation = "expected_streams_present"
+	ProcessingValidationOutputIntegrity   ProcessingValidation = "output_integrity"
 )
 
 type InspectedMediaAsset struct {
@@ -74,13 +74,13 @@ type ProcessingPlanReason struct {
 }
 
 type ProcessingPlan struct {
-	SchemaVersion       int                     `json:"schema_version"`
-	Status              ProcessingPlanStatus    `json:"status"`
-	Strategy            ProcessingStrategy       `json:"strategy,omitempty"`
-	Candidates          []ProcessingCandidate   `json:"candidates"`
-	SelectedInputPaths  []string                `json:"selected_input_paths"`
-	RequiredValidations []ProcessingValidation  `json:"required_validations"`
-	Reasons             []ProcessingPlanReason  `json:"reasons"`
+	SchemaVersion       int                    `json:"schema_version"`
+	Status              ProcessingPlanStatus   `json:"status"`
+	Strategy            ProcessingStrategy      `json:"strategy,omitempty"`
+	Candidates          []ProcessingCandidate  `json:"candidates"`
+	SelectedInputPaths  []string               `json:"selected_input_paths"`
+	RequiredValidations []ProcessingValidation `json:"required_validations"`
+	Reasons             []ProcessingPlanReason `json:"reasons"`
 }
 
 // BuildProcessingPlan makes a deterministic, evidence-only processing decision.
@@ -104,10 +104,14 @@ func BuildProcessingPlan(
 	for _, asset := range manifest.Assets {
 		normalized, err := normalizeEvidencePath(asset.Path)
 		if err != nil || normalized != asset.Path || asset.SizeBytes < 0 {
-			return ProcessingPlan{}, fmt.Errorf("%w: manifest asset path or size", ErrProcessingPlanInvalidProvenance)
+			return ProcessingPlan{}, fmt.Errorf(
+				"%w: manifest asset path or size", ErrProcessingPlanInvalidProvenance,
+			)
 		}
 		if _, exists := assets[asset.Path]; exists {
-			return ProcessingPlan{}, fmt.Errorf("%w: duplicate manifest asset path", ErrProcessingPlanInvalidProvenance)
+			return ProcessingPlan{}, fmt.Errorf(
+				"%w: duplicate manifest asset path", ErrProcessingPlanInvalidProvenance,
+			)
 		}
 		assets[asset.Path] = asset
 		switch asset.Kind {
@@ -117,20 +121,29 @@ func BuildProcessingPlan(
 			xmlAssets[asset.Path] = struct{}{}
 		}
 	}
-	sort.Slice(candidates, func(i, j int) bool { return candidates[i].Path < candidates[j].Path })
+	sort.Slice(candidates, func(i, j int) bool {
+		return candidates[i].Path < candidates[j].Path
+	})
 
 	inspections := make(map[string]MediaInspection, len(inspected))
 	for _, item := range inspected {
 		normalized, err := normalizeEvidencePath(item.SourcePath)
 		if err != nil || normalized != item.SourcePath {
-			return ProcessingPlan{}, fmt.Errorf("%w: inspection source path", ErrProcessingPlanInvalidProvenance)
+			return ProcessingPlan{}, fmt.Errorf(
+				"%w: inspection source path", ErrProcessingPlanInvalidProvenance,
+			)
 		}
 		asset, exists := assets[item.SourcePath]
 		if !exists || (asset.Kind != AssetCanonicalMedia && asset.Kind != AssetMediaSegment) {
-			return ProcessingPlan{}, fmt.Errorf("%w: inspection does not match a media manifest asset", ErrProcessingPlanInvalidProvenance)
+			return ProcessingPlan{}, fmt.Errorf(
+				"%w: inspection does not match a media manifest asset",
+				ErrProcessingPlanInvalidProvenance,
+			)
 		}
 		if _, exists := inspections[item.SourcePath]; exists {
-			return ProcessingPlan{}, fmt.Errorf("%w: duplicate media inspection", ErrProcessingPlanInvalidProvenance)
+			return ProcessingPlan{}, fmt.Errorf(
+				"%w: duplicate media inspection", ErrProcessingPlanInvalidProvenance,
+			)
 		}
 		if item.Inspection.SchemaVersion != MediaInspectionSchemaVersion {
 			return ProcessingPlan{}, ErrProcessingPlanMediaSchema
@@ -139,13 +152,18 @@ func BuildProcessingPlan(
 	}
 	for _, asset := range candidates {
 		if _, exists := inspections[asset.Path]; !exists {
-			return ProcessingPlan{}, fmt.Errorf("%w: %s", ErrProcessingPlanMissingInspection, asset.Path)
+			return ProcessingPlan{}, fmt.Errorf(
+				"%w: %s", ErrProcessingPlanMissingInspection, asset.Path,
+			)
 		}
 	}
 
 	for _, observation := range correlation.XML {
 		if _, exists := xmlAssets[observation.SourcePath]; !exists {
-			return ProcessingPlan{}, fmt.Errorf("%w: XML observation source is not an XML manifest asset", ErrProcessingPlanInvalidProvenance)
+			return ProcessingPlan{}, fmt.Errorf(
+				"%w: XML observation source is not an XML manifest asset",
+				ErrProcessingPlanInvalidProvenance,
+			)
 		}
 		if observation.RawValue == "" || observation.Unit == "" || observation.ClockDomain == "" {
 			return ProcessingPlan{}, ErrProcessingPlanInvalidEvidence
@@ -154,7 +172,10 @@ func BuildProcessingPlan(
 	for _, observation := range correlation.Media {
 		asset, exists := assets[observation.SourcePath]
 		if !exists || (asset.Kind != AssetCanonicalMedia && asset.Kind != AssetMediaSegment) {
-			return ProcessingPlan{}, fmt.Errorf("%w: media observation source is not a media manifest asset", ErrProcessingPlanInvalidProvenance)
+			return ProcessingPlan{}, fmt.Errorf(
+				"%w: media observation source is not a media manifest asset",
+				ErrProcessingPlanInvalidProvenance,
+			)
 		}
 		if observation.RawValue == "" || observation.Unit == "" || observation.ClockDomain == "" {
 			return ProcessingPlan{}, ErrProcessingPlanInvalidEvidence
@@ -164,7 +185,8 @@ func BuildProcessingPlan(
 		}
 	}
 	for _, relationship := range correlation.Relationships {
-		if relationship.XMLObservationIndex < 0 || relationship.XMLObservationIndex >= len(correlation.XML) {
+		if relationship.XMLObservationIndex < 0 ||
+			relationship.XMLObservationIndex >= len(correlation.XML) {
 			return ProcessingPlan{}, ErrProcessingPlanInvalidEvidence
 		}
 		switch relationship.Status {
@@ -173,7 +195,8 @@ func BuildProcessingPlan(
 				return ProcessingPlan{}, ErrProcessingPlanInvalidEvidence
 			}
 		case CorrelationSupportedMatch, CorrelationUnresolvedClockUnit, CorrelationConflictingEvidence:
-			if relationship.MediaObservationIndex < 0 || relationship.MediaObservationIndex >= len(correlation.Media) {
+			if relationship.MediaObservationIndex < 0 ||
+				relationship.MediaObservationIndex >= len(correlation.Media) {
 				return ProcessingPlan{}, ErrProcessingPlanInvalidEvidence
 			}
 		default:
@@ -211,14 +234,15 @@ func BuildProcessingPlan(
 	case len(candidates) == 0:
 		plan.Status = ProcessingPlanNoMedia
 		plan.Reasons = append(plan.Reasons, ProcessingPlanReason{
-			Code: ProcessingReasonNoMediaCandidates,
+			Code:   ProcessingReasonNoMediaCandidates,
 			Detail: "The manifest contains no recognized MP4, FLV, or F4V media candidates.",
 		})
 	case mp4Candidates > 1:
 		plan.Status = ProcessingPlanAmbiguousCandidates
 		plan.Reasons = append(plan.Reasons, ProcessingPlanReason{
 			Code: ProcessingReasonMultipleMP4Candidates,
-			Detail: "Multiple MP4 candidates exist. No candidate is preferred by filename, size, manifest order, duration, or stream metadata.",
+			Detail: "Multiple MP4 candidates exist. No candidate is preferred by filename, size, " +
+				"manifest order, duration, or stream metadata.",
 		})
 	case mp4Candidates == 1:
 		plan.Status = ProcessingPlanValidationRequired
@@ -237,7 +261,8 @@ func BuildProcessingPlan(
 		}
 		plan.Reasons = append(plan.Reasons, ProcessingPlanReason{
 			Code: ProcessingReasonSingleMP4Candidate,
-			Detail: "One MP4 candidate is available for non-destructive validation and preservation. Its extension and manifest classification do not prove that the file is valid or complete.",
+			Detail: "One MP4 candidate is available for non-destructive validation and preservation. " +
+				"Its extension and manifest classification do not prove that the file is valid or complete.",
 		})
 	default:
 		plan.Status = ProcessingPlanReconstructionBlocked
@@ -245,11 +270,13 @@ func BuildProcessingPlan(
 			plan.Reasons = append(plan.Reasons,
 				ProcessingPlanReason{
 					Code: ProcessingReasonSegmentOrderUnknown,
-					Detail: "The available evidence does not establish a safe ordering of FLV/F4V segments. Filenames and manifest order are not ordering evidence.",
+					Detail: "The available evidence does not establish a safe ordering of FLV/F4V segments. " +
+						"Filenames and manifest order are not ordering evidence.",
 				},
 				ProcessingPlanReason{
 					Code: ProcessingReasonSegmentClockMappingUnknown,
-					Detail: "The XML timestamp units and clock origins are unresolved; no segment-to-XML or segment-to-media mapping is established.",
+					Detail: "The XML timestamp units and clock origins are unresolved; " +
+						"no segment-to-XML or segment-to-media mapping is established.",
 				},
 				ProcessingPlanReason{
 					Code: ProcessingReasonStreamSynchronizationUnknown,
@@ -266,7 +293,8 @@ func BuildProcessingPlan(
 	if hasUnresolvedRelationship(correlation) && segmentCandidates > 0 {
 		plan.Reasons = append(plan.Reasons, ProcessingPlanReason{
 			Code: ProcessingReasonUnresolvedClockRelationship,
-			Detail: "Unresolved XML/media clock relationships cannot authorize segmented-media reconstruction.",
+			Detail: "Unresolved XML/media clock relationships cannot authorize " +
+				"segmented-media reconstruction.",
 		})
 	}
 	sort.Slice(plan.Reasons, func(i, j int) bool {
