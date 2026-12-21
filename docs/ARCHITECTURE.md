@@ -43,7 +43,7 @@ Avoid premature package proliferation: extract boundaries when a tested use case
 3. After acquisition, inventory the local recording directory with `internal/recording`; pre-transfer asset discovery and download planning remain acquisition responsibilities.
 4. Download the canonical MP4 when available; separately preserve relevant raw ZIP and supporting assets.
 5. Verify transfer completion (HTTP status, expected length when known, checksum where available).
-6. Safely extract the archive, then inventory local assets. The manifest records file paths, conservative kinds, extensions and sizes. The XML evidence parser normalizes only fields observed in checked-in anonymized fixtures, records source-file provenance, and preserves timestamp strings without guessing units. It is not a timeline reconstruction or media-stream inspector.
+6. Safely extract the archive, then inventory local assets. The manifest records file paths, conservative kinds, extensions and sizes. The XML evidence parser normalizes only fields observed in checked-in anonymized fixtures, records source-file provenance, and preserves timestamp strings without guessing units. `BuildEvidenceCorrelation` inventories those raw XML time fields alongside FFprobe start-time facts, preserves file/record/field provenance and emits unresolved clock/unit relationships unless evidence proves a shared clock. It does not convert values, fit offsets, or reconstruct a timeline.
 7. Inspect media streams, timestamps, durations and source relationships with FFprobe.
 8. Choose a supported processing strategy based on evidence. Prefer remuxing over transcoding when possible.
 9. Reconstruct only when source structure and timing information are sufficient. Never concatenate arbitrary FLV chunks.
