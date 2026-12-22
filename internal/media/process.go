@@ -55,12 +55,12 @@ type ValidationReason string
 
 const (
 	ValidationReasonMissingOutput        ValidationReason = "missing_empty_or_non_regular_output"
-	ValidationReasonProbeFailed         ValidationReason = "ffprobe_inspection_failed"
-	ValidationReasonContainerMismatch   ValidationReason = "container_mismatch"
-	ValidationReasonDurationMissing     ValidationReason = "duration_missing"
-	ValidationReasonDurationInvalid     ValidationReason = "duration_invalid"
-	ValidationReasonDurationTooShort    ValidationReason = "duration_below_minimum"
-	ValidationReasonDurationTooLong     ValidationReason = "duration_above_maximum"
+	ValidationReasonProbeFailed          ValidationReason = "ffprobe_inspection_failed"
+	ValidationReasonContainerMismatch    ValidationReason = "container_mismatch"
+	ValidationReasonDurationMissing      ValidationReason = "duration_missing"
+	ValidationReasonDurationInvalid      ValidationReason = "duration_invalid"
+	ValidationReasonDurationTooShort     ValidationReason = "duration_below_minimum"
+	ValidationReasonDurationTooLong      ValidationReason = "duration_above_maximum"
 	ValidationReasonStreamCountsMismatch ValidationReason = "stream_counts_mismatch"
 	ValidationReasonUnexpectedStreamType ValidationReason = "unexpected_stream_type"
 )
