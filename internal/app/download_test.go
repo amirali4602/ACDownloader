@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"errors"
-	"reflect"
 	"sync"
 	"testing"
 	"time"
@@ -172,11 +171,12 @@ func TestDownloadBatchUsesPerItemProgressCallbacks(t *testing.T) {
 		t.Fatal(err)
 	}
 	callbacks := make([]downloader.ProgressCallback, 2)
+	callbackCalls := make(chan int, 2)
 	got, err := service.DownloadBatch(context.Background(), DownloadRequest{
 		URLs:        []string{"one", "two"},
 		Concurrency: 2,
 		ProgressFor: func(index int, _ string) downloader.ProgressCallback {
-			callback := func(int64, int64) {}
+			callback := func(int64, int64) { callbackCalls <- index }
 			callbacks[index] = callback
 			return callback
 		},
@@ -190,7 +190,9 @@ func TestDownloadBatchUsesPerItemProgressCallbacks(t *testing.T) {
 	if callbacks[0] == nil || callbacks[1] == nil {
 		t.Fatal("each item must receive a progress callback")
 	}
-	if reflect.ValueOf(callbacks[0]).Pointer() == reflect.ValueOf(callbacks[1]).Pointer() {
-		t.Fatal("recordings must not share progress callback state")
+	callbacks[0](0, 0)
+	callbacks[1](0, 0)
+	if first, second := <-callbackCalls, <-callbackCalls; first == second {
+		t.Fatalf("progress callbacks did not retain distinct recording identities: %d, %d", first, second)
 	}
 }
