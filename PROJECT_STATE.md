@@ -230,3 +230,14 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 ## Current next action
 
 Sprint 0 through Sprint 3 are complete. Sprint 4 Issue #17 is merged as described above. Refresh live GitHub state, then implement the next focused task for safe FFmpeg execution and validated MP4/MKV output. Keep the process runner separate from strategy selection; do not claim a valid output based on extension or process exit code alone. Never infer segment order or synchronization from filenames, archive order, file size or timestamp magnitude. Always update project state, handoff and sprint report at each milestone, and provide a continuation prompt at the end of each work session.
+
+## Sprint 4 — Issue #18 active implementation (2026-12-22)
+
+- [Issue #18](https://github.com/amirali4602/ACDownloader/issues/18) is being implemented in [PR #18](https://github.com/amirali4602/ACDownloader/pull/18), branch `feat/sprint-04-safe-media-output`.
+- Added `internal/media.Process`: shell-free FFmpeg execution, explicit executable resolution (default `ffmpeg` from PATH), bounded stdout/stderr, timeout and cancellation.
+- Added unique sibling temporary output, FFprobe validation through `recording.InspectMedia`, explicit expected container/stream-count/duration checks, stable typed validation reason codes, and platform-specific atomic promotion with explicit overwrite.
+- Added fake-process tests for argument boundaries, failure, missing executable, cancellation/timeout, stdout/stderr limits, malformed probe JSON, output validation, cleanup and overwrite/preservation.
+- Extended the Windows runtime workflow to run `go test -v ./internal/downloader ./internal/media`.
+- Synchronized `docs/CHATGPT_HANDOFF.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md` and `docs/sprint-reports/sprint-04.md`.
+- **CI status:** pending verification on the final PR head. Do not mark Issue #18 complete until Go quality gates, Windows runtime and lint pass. Do not merge without explicit user approval.
+- Safety boundary unchanged: no FLV/F4V ordering, timeline reconstruction or synchronization is inferred or enabled.
