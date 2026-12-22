@@ -332,7 +332,23 @@ func (d *Downloader) downloadFileResumable(
 		if retErr != nil && target != partPath { _ = os.Remove(target) }
 	}()
 
-	written, copyErr := io.Copy(out, resp.Body)
+	var bodyReader io.Reader = resp.Body
+	if opts.OnProgress != nil && resp.ContentLength > 0 {
+		downloaded := int64(0)
+		total := resp.ContentLength
+		if appendMode {
+			downloaded = partInfo.Size()
+			total = totalSize
+		}
+		bodyReader = &progressReader{
+			reader: bodyReader,
+			total: total,
+			downloaded: downloaded,
+			onProgress: opts.OnProgress,
+		}
+		opts.OnProgress(downloaded, total)
+	}
+	written, copyErr := io.Copy(out, bodyReader)
 	if copyErr != nil {
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return ctxErr
