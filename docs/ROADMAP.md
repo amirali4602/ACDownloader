@@ -70,3 +70,10 @@ Issue #26 is the next focused task: expose the existing local inspection pipelin
 PR #25 / Issue #24 and PR #27 / Issue #26 are merged. Current `main` is `e40ad3b052bea268265d48978c017bcddbc02cef`. PR #27's post-merge Go quality gates [51083376864](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864) and lint [51083376846](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846) passed on that exact SHA.
 
 The shared download application service and read-only `inspect` CLI are complete. Next is [Issue #28 — plan-gated validation for existing local media assets](https://github.com/amirali4602/ACDownloader/issues/28). Keep it non-destructive: validate only a plan-authorized, unambiguous MP4 with explicit expectations; do not invoke FFmpeg or publish outputs. Broader process-existing-assets work must be separately scoped after validation semantics are established. FLV/F4V reconstruction remains blocked without authoritative ordering, clock mapping, stream identity and synchronization evidence.
+
+
+## Sprint 6 — Issue #28 in progress (2026-12-22)
+
+[Issue #28](https://github.com/amirali4602/ACDownloader/issues/28) is being implemented in draft [PR #28](https://github.com/amirali4602/ACDownloader/pull/28), branch `feat/sprint-06-plan-gated-validation`. It adds a non-destructive validation boundary for one MP4 selected by the current processing plan. Explicit container and stream-count expectations are required; ambiguity and unsafe paths fail closed. The implementation uses FFprobe only and does not invoke FFmpeg or publish outputs.
+
+Code head `0685b161c473c6bbcdea04af34ea2cd1cce4d7f2` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51087091333) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51087091182) on that exact SHA before this documentation refresh. Verify CI again on the latest PR head. PR #28 remains draft/unmerged; never merge without explicit user approval.
