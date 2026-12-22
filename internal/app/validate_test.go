@@ -176,7 +176,7 @@ func TestValidatePreservesSafeFFprobeDiagnostics(t *testing.T) {
 	root := validationTestRoot(t, "lecture.mp4")
 	report, err := NewValidateService().Validate(context.Background(), ValidateRequest{
 		Directory: root, CandidatePath: "lecture.mp4",
-		FFprobe: recording.FFprobeOptions{Executable: filepath.Join(root, "missing-ffprobe")},
+		FFprobe:     recording.FFprobeOptions{Executable: filepath.Join(root, "missing-ffprobe")},
 		Expectation: validationTestExpectation(),
 	})
 	if err != nil {
@@ -195,7 +195,9 @@ func TestValidatePreservesSafeFFprobeDiagnostics(t *testing.T) {
 
 func TestValidateDoesNotEchoAbsoluteCandidatePath(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
-	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	payload := `{"format":{"format_name":"mp4","duration":"12.5"},` +
+		`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+	t.Setenv(inspectHelperOutput, payload)
 	root := validationTestRoot(t, "lecture.mp4")
 	absolute := filepath.Join(root, "lecture.mp4")
 	report, err := NewValidateService().Validate(context.Background(), ValidateRequest{
