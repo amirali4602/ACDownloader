@@ -222,11 +222,11 @@ Examples:
 				URLs:        urls,
 				Concurrency: 12,
 				Options: downloader.Options{
-					OutputDir:  outputDir,
-					Session:    sessionFlag,
-					Log:        Logger,
-					Overwrite:  true,
-					MP4Box:     mp4boxRunner,
+					OutputDir: outputDir,
+					Session:   sessionFlag,
+					Log:       Logger,
+					Overwrite: true,
+					MP4Box:    mp4boxRunner,
 				},
 				ProgressFor: func(index int, _ string) downloader.ProgressCallback {
 					return makeProgressCallback(fmt.Sprintf("%d/%d", index+1, len(urls)), Logger)
