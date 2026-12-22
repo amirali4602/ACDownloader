@@ -388,30 +388,44 @@ func (body *blockingResumeBody) Close() error {
 func TestDownloadFileCancellationRetainsDurablePartialForResume(t *testing.T) {
 	const modified = "Mon, 02 Jan 2006 15:04:05 GMT"
 	started := make(chan struct{})
+	var requests atomic.Int32
 	client := resumeHTTPClient(func(req *http.Request) (*http.Response, error) {
-		if req.Header.Get("Range") != "bytes=4-" {
-			t.Errorf("Range = %q", req.Header.Get("Range"))
-		}
 		header := make(http.Header)
 		header.Set("Last-Modified", modified)
-		header.Set("Content-Range", "bytes 4-6/9")
+		if requests.Add(1) == 1 {
+			if req.Header.Get("Range") != "bytes=4-" {
+				t.Errorf("Range = %q", req.Header.Get("Range"))
+			}
+			header.Set("Content-Range", "bytes 4-6/9")
+			return &http.Response{
+				StatusCode: http.StatusPartialContent,
+				Header: header,
+				Body: &blockingResumeBody{ctx: req.Context(), started: started},
+				ContentLength: 5,
+				Request: req,
+			}, nil
+		}
+		if req.Header.Get("Range") != "bytes=7-" {
+			t.Errorf("Range = %q", req.Header.Get("Range"))
+		}
+		header.Set("Content-Range", "bytes 7-8/9")
 		return &http.Response{
 			StatusCode: http.StatusPartialContent,
 			Header: header,
-			Body: &blockingResumeBody{ctx: req.Context(), started: started},
-			ContentLength: 5,
+			Body: io.NopCloser(strings.NewReader("hi")),
+			ContentLength: 2,
 			Request: req,
 		}, nil
 	})
 
 	dest := filepath.Join(t.TempDir(), "asset.bin")
-	seedResumeState(t, dest, "https://example.test/asset", "last-modified", modified, 9, "abcd")
+	rawURL := "https://example.test/asset"
+	seedResumeState(t, dest, rawURL, "last-modified", modified, 9, "abcd")
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() {
 		done <- New(client).downloadFile(
-			ctx, "https://example.test/asset", dest,
-			downloadOptions{Kind: fileKindBinary}, nil,
+			ctx, rawURL, dest, downloadOptions{Kind: fileKindBinary}, nil,
 		)
 	}()
 	<-started
@@ -424,25 +438,8 @@ func TestDownloadFileCancellationRetainsDurablePartialForResume(t *testing.T) {
 	if info, err := os.Stat(part); err != nil || info.Size() != 7 {
 		t.Fatalf("durable partial size/stat = %v, %v", info, err)
 	}
-
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Range") != "bytes=7-" {
-			t.Errorf("Range = %q", r.Header.Get("Range"))
-		}
-		w.Header().Set("Last-Modified", modified)
-		w.Header().Set("Content-Range", "bytes 7-8/9")
-		w.Header().Set("Content-Length", "2")
-		w.WriteHeader(http.StatusPartialContent)
-		_, _ = io.WriteString(w, "hi")
-	}))
-	defer server.Close()
-
-	// The resource fingerprint excludes query strings, not the host/path.
-	// Seed the same resource identity before the second request.
-	clearResumeFiles(part, resumePaths(dest).1)
-	seedResumeState(t, dest, server.URL, "last-modified", modified, 9, "abcdefg")
-	if err := New(server.Client()).downloadFile(
-		context.Background(), server.URL, dest,
+	if err := New(client).downloadFile(
+		context.Background(), rawURL, dest,
 		downloadOptions{Kind: fileKindBinary}, nil,
 	); err != nil {
 		t.Fatal(err)
