@@ -61,7 +61,7 @@ var validateCmd = &cobra.Command{
 				Container:    validateContainer,
 				StreamCounts: streamCounts,
 				MinDuration:  validateMinDuration,
-				MaxDuration: validateMaxDuration,
+				MaxDuration:  validateMaxDuration,
 			},
 		})
 		if err != nil {
