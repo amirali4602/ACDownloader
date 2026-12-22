@@ -30,14 +30,14 @@ func (p RetryPolicy) NextDelay(attempt int, err error, retryAfter string, now ti
 	exponent := math.Min(float64(attempt-1), 30)
 	delay := time.Duration(float64(p.BaseDelay) * math.Pow(2, exponent))
 	if delay > p.MaxDelay { delay = p.MaxDelay }
-	if parsed, ok := ParseRetryAfter(retryAfter, now); ok && parsed > delay { delay = parsed }
-	if delay > p.MaxDelay { delay = p.MaxDelay }
 	random := 0.5
 	if p.Random != nil { random = p.Random() }
 	if random < 0 { random = 0 }; if random > 1 { random = 1 }
 	factor := 1 + (random*2-1)*p.JitterFraction
 	delay = time.Duration(float64(delay)*factor)
 	if delay < 0 { delay = 0 }; if delay > p.MaxDelay { delay = p.MaxDelay }
+	// Retry-After is a server-requested minimum; never jitter below it.
+	if parsed, ok := ParseRetryAfter(retryAfter, now); ok && parsed > delay { delay = parsed }
 	return delay, true
 }
 
