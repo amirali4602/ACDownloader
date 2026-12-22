@@ -1,211 +1,28 @@
-# ChatGPT Handoff — ACDownloader
-
-Paste this entire prompt into a new ChatGPT chat. **Always refresh live GitHub state before acting.**
-
-You are my senior Go/software architect, media processing engineer and technical project manager for **ACDownloader**. Work directly in my connected GitHub repository when tools permit.
-
-## Repository and current state
-
-- Repository: https://github.com/amirali4602/ACDownloader
-- Upstream: https://github.com/keanucz/AdobeConnectDL (MIT; preserve Keanu Czirjak's original copyright and license).
-- Default branch: `main`.
-- Sprint 0 PR #8 merged as `7994f237f1e735fb2eae1a722de496da3afc39ae`.
-- Sprint 1 Issue #5 PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.
-- On PR #9 head `c68812e579668d09fd862ba6c435a7aac237bcbf`, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50647126227) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50647126233) both passed.
-- Current `main` after Sprint 3 Issue #16: `c3de48019be40bbfb81da298ce31911228308628` (PR #16 merge commit).
-- PR #11's feature branch `feat/sprint-01-safe-acquisition-lifecycle` has been merged; continue from `main`.
-- Issue #6 is complete and closed; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`.
-- PR #10 and PR #11 are merged; do not resume their feature branches.
-- On that head, [Test / quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50649167251) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50649167179) both passed. The test job passed module checks, license report, race tests, vet and build.
-- Issues #5, #6 and #7 are merged and closed. Sprint 1 is complete.
-- Issue #7 is complete; [PR #11](https://github.com/amirali4602/ACDownloader/pull/11) merged into `main` as `8d2c5ed9f320540115241b9ed0ff9449d623c4b4`; Issue #7 is closed.
-- Latest validated code revision: `139b80db11ae4de884a26e5a69fa11148b843057`.
-- Read `PROJECT_STATE.md`, `docs/sprint-reports/sprint-00.md`, `docs/sprint-reports/sprint-01.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/LICENSING.md`, `DEPENDENCIES.md`, `THIRD_PARTY_NOTICES.md`, `BINARIES.md` and `docs/RETRY_AND_JOB_LIFECYCLE.md`.
-
-## Product objective
-
-Build a reliable Windows-first but cross-platform Adobe Connect downloader with Go core, Cobra CLI, later Wails + React + TypeScript GUI, SQLite job history, FFmpeg/FFprobe, GitHub Actions and GoReleaser. Prefer authorized canonical MP4 retrieval; inspect raw archives and timestamps before reconstructing. Never assume FLV concatenation is valid. Preserve source assets; never silently drop streams or claim success without validation.
-
-Current code is inherited upstream CLI behavior. The Go module is `github.com/amirali4602/ACDownloader`; the inherited user-facing command and executable remain `adobeconnectdl`. Do not rename them without a separate approved scope.
-
-## Sprint 0 — complete
-
-PR #8 is merged. Sprint 0 established CI quality gates, dependency/license inventory, MP4Box/GPAC distribution safety, project documentation and handoff. Embedded MP4Box/GPAC archives and extraction code were removed from the current source tree; historical commits retain old blobs, which must not be restored to releases. Preserve upstream MIT attribution.
-
-## Sprint 1 — complete
-
-### Issue #5 — Go module path migration — complete
-
-PR #9 merged as `aa577351b4376d879b2aace2dff0a5dc6803d1be`. The new module path, self-imports, linker paths, Docker and GoReleaser metadata were updated. Test/quality gates and lint passed on PR head `c68812e`.
-
-### Issue #6 — downloader characterization — complete
-
-Branch: `test/sprint-01-downloader-characterization`.
-
-Implemented in current branch:
-- `internal/downloader/characterization_test.go`: table-driven URL parsing; HTML video/track, JavaScript VTT and CAS URL discovery; malformed HTML; HTTP status classification; redirect handling; missing media; output-name sanitization; existing-output collision preservation; ZIP path traversal rejection; URL credential redaction and log redaction.
-- `internal/downloader/http.go`, `downloader.go`, `pool.go`: redact URL userinfo, fragments and common session/cookie/token/signature/credential query values before logging.
-- `docs/SUPPORTED_RECORDINGS.md`: observed discovery/authentication patterns, assets and known limitations.
-- README and `docs/TESTING.md` link the behavior document.
-- `docs/sprint-reports/sprint-01.md` and `PROJECT_STATE.md` track current progress.
-
-**Acceptance evidence on the latest validated branch revision:** [Test / quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50649023246); [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50649023178). Test coverage: `cmd` 25.7%, `internal/downloader` 85.4%, `internal/mp4box` 92.2%, `internal/version` 100.0%. The PR's test workflow passed module tidy, dependency/license checks, `go test -race`, vet and build. Verified Linux only.
-
-**Completion:** User approved merge. PR #10 merged as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 is closed. CI passed on the final PR head.
-
-Issue #7 subsequently implemented safe temporary-file transfer, cleanup and promotion semantics. See the Issue #7 section below.
-
-### Issue #7 — safe acquisition lifecycle — complete and merged
-
-Branch: `feat/sprint-01-safe-acquisition-lifecycle`.
-
-PR #11 implements:
-- Unique sibling temporary-file downloads; response/body validation before promotion; sync and close before publication.
-- Cleanup on HTTP, read, write, validation and cancellation errors; preservation of prior outputs unless explicit overwrite is requested.
-- Atomic no-overwrite publication on non-Windows systems and Windows `MoveFileExW` with `MOVEFILE_WRITE_THROUGH`; `MOVEFILE_REPLACE_EXISTING` is used only for explicit overwrite.
-- Explicit overwrite propagation through MP4, ZIP, VTT and document paths, including pool job submission.
-- Non-blocking pool submission; explicit rejection when not started, stopped or full; convenience methods complete their result channels; concurrent Stop calls wait for shutdown.
-- Context cancellation through active HTTP requests and queued-job processing.
-- Typed HTTP status errors, transient classification for network failures, incomplete bodies, 408, 429 and 5xx, permanent 4xx handling, and raw `Retry-After` retention.
-- Regression tests for pool rejection, full queue, concurrent shutdown, cancellation, existing-output preservation, explicit overwrite and HTTP status classification.
-- CI includes Linux race/quality gates, Windows cross-compilation, and a Windows runtime downloader test job.
-
-The transfer layer does not implement automatic retry scheduling or byte-range resume. Those remain higher-level/future work; `Retry-After` is retained as metadata for that layer.
-
-Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test / Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50673832984), including Linux race tests, module/license checks, Windows cross-compilation, vet/build and the Windows downloader runtime job; [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50673833014). Coverage: `cmd` 25.7%, `internal/downloader` 86.1%, `internal/mp4box` 92.2%, `internal/version` 100.0%. The final documentation-only commits should be followed by a fresh check; always refresh live GitHub state.
-
-**Completion:** User confirmed PR #11 was merged. The live `main` branch is at `8d2c5ed9f320540115241b9ed0ff9449d623c4b`; PR #11 is closed/merged and Issue #7 has been closed. Final PR-head test/quality gates, Windows runtime downloader job and lint passed.
-
-- [#7 — Define acquisition interfaces and safe transfer lifecycle](https://github.com/amirali4602/ACDownloader/issues/7) — complete, closed.
-- Sprint 1 is complete through Issue #7. Sprint 2 Issues #12, #14 and #15 are complete and merged. Sprint 3 starts with Issue #16.
-
-## Sprint 2 — Recording inspection (complete)
-
-### Completed Issue #12 — read-only recording asset inventory
-- [Issue #12](https://github.com/amirali4602/ACDownloader/issues/12) and [PR #13](https://github.com/amirali4602/ACDownloader/pull/13) are complete; merge commit `38bb614e03b02f761f00acee913b7a840796a6dc`.
-
-### Completed Issue #14 — structured XML evidence parsing
-- [Issue #14](https://github.com/amirali4602/ACDownloader/issues/14) and [PR #14](https://github.com/amirali4602/ACDownloader/pull/14) are merged; Issue #14 is closed.
-- Merge commit / current Sprint 2 base: `5383324b7f6db30db47b6ea6336d1348cd4b58e1`.
-- Final PR head: `1cae54916d1dad362691a8f5579243e8590e25a2`.
-- [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50680811969) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50680811887) passed on the final PR head. Both workflows also passed on the merge commit.
-- `internal/recording` now includes the deterministic read-only asset manifest and fixture-grounded `ParseXMLEvidence`. XML timestamps remain raw with unspecified units; resource URLs are omitted; this is not timeline reconstruction.
-
-### Completed Issue #15 — FFprobe-based local media stream inspection
-- [Issue #15](https://github.com/amirali4602/ACDownloader/issues/15) and [PR #15](https://github.com/amirali4602/ACDownloader/pull/15) are merged; Issue #15 is closed.
-- Merge commit / current main baseline: `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`.
-- The merged `InspectMedia` API provides a typed, versioned, deterministic report of allowlisted local FFprobe stream/format facts. Execution is local-only, bounded and cancellable; arbitrary tags and raw stderr are not retained.
-- Fake-process tests cover streams, malformed output, process errors, cancellation, limits and path validation. A generated two-stream MP4 passed an additional FFprobe smoke test.
-- [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50682810519) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50682810575) passed on implementation revision `f2d5d6366445945fc12b31a42a42f78b9b89edca`; `internal/recording` coverage was 91.6%.
-
-## Sprint 3 — Evidence correlation (complete)
-
-### Completed Issue #16 — evidence-backed XML/media correlation
-- [Issue #16](https://github.com/amirali4602/ACDownloader/issues/16) and [PR #16](https://github.com/amirali4602/ACDownloader/pull/16) are merged/closed.
-- Merge commit: `c3de48019be40bbfb81da298ce31911228308628`.
-- `internal/recording.BuildEvidenceCorrelation` produces a deterministic versioned inventory of XML raw time observations and FFprobe start-time facts with provenance. XML clock domains remain unknown; no timestamp conversion, offset fitting or synchronization is claimed; `playEvent/Number` remains unclassified.
-- Final implementation CI passed: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50757006369) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50757006380). Post-merge CI also passed on merge commit: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50759040706), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50759040541). Windows downloader runtime passed.
-- No timeline reconstruction, FLV parsing/concatenation, remux/transcode or FFmpeg invocation was added.
-
-## Sprint 4 — Media processing plan and output validation (in progress)
-
-### Completed Issue #17 — evidence-driven media processing planner
-- [Issue #17](https://github.com/amirali4602/ACDownloader/issues/17) and [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) merged on 2026-12-22.
-- Merge commit / current `main` baseline at merge: `34f25746027b927d913f09e141c94a1d3d16c798`.
-- PR head: `b689e79930aea67430abfea4f38cd22e643ea51a`; CI-validated implementation revision: `369c257ef465eb8c0b720557637ef606c2714003`.
-- Post-merge Go quality gates passed: https://github.com/amirali4602/ACDownloader/actions/runs/50998342324. Post-merge lint passed: https://github.com/amirali4602/ACDownloader/actions/runs/50998342294.
-- `internal/recording.BuildProcessingPlan` emits a deterministic versioned plan with provenance/evidence references. One MP4 is selected only for validation/preservation; multiple MP4 candidates remain ambiguous; FLV/F4V-only reconstruction is blocked when authoritative ordering, clock mapping and synchronization evidence are absent.
-- No FFmpeg execution, media reconstruction, source mutation or output promotion was introduced.
-
-### Next implementation task
-Build the safe media execution and output-validation foundation in a focused issue/PR:
-- Add a shell-free, bounded, cancellable FFmpeg process adapter with explicit executable resolution, argument construction, timeout and output limits, and safe diagnostics (no raw secrets or unbounded stderr).
-- Add output validation using FFprobe: parseable container, expected stream types/counts, non-zero/plausible duration, and integrity checks appropriate to the chosen operation.
-- Write to a unique temporary sibling path; validate before atomic promotion; preserve an existing output on every failure; support explicit overwrite only.
-- Keep execution separate from the pure processing planner and do not enable FLV/F4V reconstruction. Never infer ordering or synchronization from filenames, archive order, file size or timestamp magnitude.
-- Test with fake child processes and small generated media fixtures; document platform-specific atomicity and external FFmpeg installation/licensing assumptions.
-
-## Product behavior requirements to preserve
-
-- Modes: download-only; download-and-process; process existing assets without downloading; validate existing output.
-- Batch manifest supports URL plus custom lecture name. Bounded workers, progress, cancellation, continue after per-job failure, per-job results and non-zero batch exit if any required job fails.
-- Future retry scheduling must use bounded attempts for transient errors only (timeouts/network resets, 408, 429, selected 5xx), exponential backoff+jitter and the retained Retry-After value. Do not blindly retry invalid URLs/auth failures. Automatic retries are not implemented yet.
-- Safe resume is future work and requires range support, matching ETag/Last-Modified and valid Content-Range.
-- Failed processing must be retryable without downloading again. Separate acquisition and processing state.
-- Temp-file download, validate then atomic promote; preserve prior valid outputs; explicit overwrite.
-- Preserve captions, transcripts, chat, metadata, docs and raw archives where available.
-- FFprobe validation; never silently discard audio/video/subtitle streams.
-- Authorized access only; no auth/access-control/DRM bypass; redact tokens; secure archive extraction against path traversal.
-
-## Sprint roadmap
-
-0. Research, licensing, architecture and repository baseline — complete.
-1. Downloader core hardening and tests — complete (#5, #6 and #7 merged).
-2. Recording inspection/asset inventory.
-3. Timeline-aware media processing/reconstruction.
-4. MP4/MKV export and validation.
-5. Persistent batch/job management, retries and safe resume.
-6. Complete CLI and configuration.
-7. Wails desktop GUI.
-8. End-to-end fixtures and cross-platform integration tests.
-9. Packaging, release automation and user documentation.
-10. Optional AI transcription/summaries/categorization/search.
-
-## Working rules
-
-- Refresh live repository, branch, issue, PR and CI state before editing.
-- Work on feature branches; focused commits and PRs; keep main stable.
-- Inspect before modifying; avoid rewriting working upstream code without a reason.
-- Every sprint has objective, tasks, files, tests, acceptance criteria, commits, documentation and report.
-- Provide complete paths and relevant patches; explain non-obvious decisions.
-- Run tests; report only tests actually executed and their results. Never fabricate results.
-- Keep docs aligned with implemented features. Distinguish current behavior from roadmap items.
-- Preserve upstream copyright and independently audit third-party dependencies and executables.
-- Ask for an authorized recording/archive only when real-recording verification is necessary.
-- At each sprint end, update `PROJECT_STATE.md`, this handoff prompt and the sprint report; provide the next-chat prompt.
-- Do not merge PRs, publish releases or redistribute bundled binaries without satisfying the relevant acceptance gate and getting explicit user approval.
-
-## First response in a new chat
-
-Refresh live GitHub state before acting. Sprint 0, 1, 2 and 3 are complete. PR #16 / Issue #16 merged into `main` as `c3de48019be40bbfb81da298ce31911228308628`. Post-merge Go quality gates passed at https://github.com/amirali4602/ACDownloader/actions/runs/50759040706 and lint passed at https://github.com/amirali4602/ACDownloader/actions/runs/50759040541; the Windows downloader runtime job passed.
-
-Sprint 4 Issue #17 / PR #17 is merged into `main` as `34f25746027b927d913f09e141c94a1d3d16c798`. Post-merge Go quality gates passed (run 50998342324) and lint passed (run 50998342294). Read `PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md` and `docs/sprint-reports/sprint-04.md`. Issue #18 is now implemented in progress in PR #18; check GitHub Actions on the latest branch head, fix failures and request review after all checks pass. Use GitHub Actions CI/CD for Go tests and Windows runtime verification when local tooling is unavailable. Do not infer FLV/F4V segment ordering or synchronization from filenames, archive order, file size or timestamp magnitude. Keep docs synchronized and provide a continuation prompt at the end of each session.
-
-## Current continuation — Sprint 4 Issue #18 (2026-12-22)
-
-- Current base `main`: `b096f1059a51f6bfae3dbcb7be8a3460755c67c3`.
-- Implementation branch: `feat/sprint-04-safe-media-output`.
-- [Issue #18](https://github.com/amirali4602/ACDownloader/issues/18) is implemented in [PR #18](https://github.com/amirali4602/ACDownloader/pull/18). PR is open and ready for review; it is not merged. Never merge without the user's explicit approval.
-- Implementation is in `internal/media/process.go`, `internal/media/process_test.go`, `internal/media/promote_unix.go` and `internal/media/promote_windows.go`.
-- The adapter runs FFmpeg shell-free with argument arrays, explicit executable lookup (default `ffmpeg` from PATH), bounded stdout/stderr, timeout/cancellation, unique sibling temporary output, FFprobe validation, explicit stream/container/duration expectations, typed validation reason codes and atomic promotion.
-- The Windows runtime job was expanded to test `internal/media` in addition to `internal/downloader`.
-- Six project docs were synchronized, including this handoff and the Sprint 4 report.
-- **Always use GitHub Actions CI/CD for Go tests and cross-platform verification when local tooling is unavailable.** A local Go 1.25 installation or local clone is not a prerequisite when GitHub Actions can run the checks. Verify actual workflow results and exact final PR head SHA before claiming success.
-- CI passed on implementation head `1c847901bc70da0fd1576531a01d1e0ae7029dd8`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51013605810), including Windows runtime tests for downloader and media, Windows cross-compilation, `go vet` and package builds; [lint](https://github.com/amirali4602/ACDownloader/actions/runs/51013605786). A documentation-only sync is being applied after these results; verify the rerun on its final head, review the full PR diff, then mark ready for user review. Do not merge without explicit approval.
-- Never infer FLV/F4V ordering or synchronization from filenames, archive order, file size or timestamp magnitude. Keep reconstruction disabled without authoritative ordering, clock mapping, stream identity and synchronization evidence.
 
 
-## Current continuation — Sprint 5 (authoritative update, 2026-12-22)
+## Authoritative continuation — Sprint 6 / Issue #24 (2026-12-22)
 
-This section supersedes the older Sprint 4 / Issue #18 continuation notes above.
+Sprint 5 is complete. PR #23 / Issue #22 merged into `main` as `890a3c1ef1cf73cab89ac028ecbbc413dec20214`.
 
-- Sprint 4 completed. [PR #18](https://github.com/amirali4602/ACDownloader/pull/18) merged as `6730f8fb0eb193fd09b1361578943ee68d2c8457`.
-- Post-merge CI passed: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51018619783), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51018619733).
-- Sprint 5 Issue #20 job management merged in PR #21 at `e9259de10dd012790656ebedaedd21ed0e7fa47f`.
-- Issue #22 is in progress in [PR #23 (ready for review)](https://github.com/amirali4602/ACDownloader/pull/23), branch `feat/sprint-05-validator-safe-resume`.
-- Current implementation: validator-gated HTTP Range/If-Range, SHA-256 resource fingerprint without raw URL/query credentials, strict Content-Range and validator checks, safe full restart for 200/416/incompatible responses, durable partial staging and atomic promotion.
-- GitHub Actions is the authoritative test environment. Verify Linux race tests, Windows runtime, cross-compilation, vet/build and lint against the exact final PR head SHA before requesting review.
-- Always use GitHub Actions CI/CD for tests when local tooling is unavailable. Do not report tests as passing without checking their actual run and tested SHA.
-- Preserve safety boundaries: no inferred FLV/F4V ordering or synchronization; no auth/access-control/DRM bypass; do not store signed URLs or raw credentials.
+Post-merge CI on that exact SHA:
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397963), including the Windows downloader/media/jobs runtime job.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397899).
 
-- Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22); do not append uncertain bytes or treat file size as proof of range continuity.
+Sprint 6 first task: [Issue #24 — introduce shared application services and make download CLI a thin adapter](https://github.com/amirali4602/ACDownloader/issues/24).
+- Branch: `feat/sprint-06-app-download-service`, based on `890a3c1ef1cf73cab89ac028ecbbc413dec20214`.
+- Current implementation is still the inherited monolithic `cmd/download.go`; there is no `internal/app` package yet.
+- Extract the download workflow into an injectable application service. Cobra owns argument parsing, interactive overwrite prompts and presentation only. The service must not import Cobra or perform terminal I/O.
+- Preserve the existing `download` CLI flags and behavior, propagate context cancellation, retain bounded batch execution and per-recording outcomes, and aggregate failures.
+- Use deterministic fakes in service tests; do not require private Adobe Connect recordings or credentials.
+- Do not add new processing/inspect/retry commands, configuration format or GUI in Issue #24.
+- Update architecture, testing, roadmap, project state, handoff and Sprint 6 report as the implementation evolves.
+- Run GitHub Actions Go quality gates, Windows runtime, cross-compilation, vet/build, dependency/license checks and lint on the exact final PR head. Do not claim success without checking run SHA and job conclusions.
+- Never merge a PR without the user's explicit approval.
 
+### Required safety constraints
 
-## Current continuation — Issue #22
+No auth/access-control/DRM bypass; never log session tokens or signed query strings; no inferred FLV/F4V ordering, stream identity, clock mapping or synchronization. Preserve upstream MIT copyright/license and keep source assets safe.
 
-PR #21 was merged at `e9259de10dd012790656ebedaedd21ed0e7fa47f`; Sprint 5 job management is now merged. Continue with [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22) in [PR #23 (ready for review)](https://github.com/amirali4602/ACDownloader/pull/23), branch `feat/sprint-05-validator-safe-resume`.
+### Next-chat prompt
 
-The current implementation uses validator-gated HTTP Range/If-Range requests, a credential-free SHA-256 resource fingerprint, strict Content-Range validation, restart-from-zero fallbacks, durable partial staging and atomic final promotion. Run and verify all tests through GitHub Actions CI/CD; local Go is not required. Always record final test and lint results against the exact PR head SHA. Do not merge without explicit approval.
-
-
-- Final PR head `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388), [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335). Race tests, Windows runtime, Windows cross-compilation, dependency/license checks, vet and build passed. PR #23 is ready for review; do not merge without explicit approval.
+Continue development of ACDownloader at https://github.com/amirali4602/ACDownloader. First refresh live GitHub state (main SHA, Issue #24, branch, PRs and Actions). Read `PROJECT_STATE.md`, `docs/CHATGPT_HANDOFF.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/RETRY_AND_JOB_LIFECYCLE.md` and the Sprint 5 report. Sprint 5 is complete: PR #23 merged at `890a3c1ef1cf73cab89ac028ecbbc413dec20214`; post-merge Go quality gates run 51038397963 and lint run 51038397899 passed on that exact SHA. Continue Sprint 6 Issue #24 on branch `feat/sprint-06-app-download-service`. Inspect current `cmd/download.go`, downloader APIs and jobs APIs before editing. Extract an injectable reusable download application service under `internal/app`; make Cobra a thin adapter, preserve CLI compatibility, cancellation, bounded batch processing and per-item results. Add deterministic tests and synchronize docs. Use GitHub Actions for tests and verify exact SHAs. Never merge without my explicit approval. Never infer FLV/F4V ordering or synchronization; never bypass Adobe Connect access controls or persist/log credentials. At the end of every session, update the handoff and provide the next continuation prompt.
