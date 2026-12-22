@@ -45,6 +45,8 @@ func ParseRetryAfter(value string, now time.Time) (time.Duration, bool) {
 	if value == "" { return 0, false }
 	if seconds, err := strconv.Atoi(value); err == nil {
 		if seconds < 0 { return 0, false }
+		const maxSeconds = int64((1<<63 - 1) / int64(time.Second))
+		if int64(seconds) > maxSeconds { return time.Duration(1<<63 - 1), true }
 		return time.Duration(seconds)*time.Second, true
 	}
 	when, err := http.ParseTime(value)
