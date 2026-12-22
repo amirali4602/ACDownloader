@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 )
@@ -878,4 +879,50 @@ func TestDownloadDocumentsHonorsExplicitOverwrite(t *testing.T) {
 		t.Fatalf("downloadDocuments() = %d, want 1", got)
 	}
 	assertFileContent(t, dest, []byte("new-document"))
+}
+
+type errorEchoHTTPClient struct{}
+
+func (errorEchoHTTPClient) Do(req *http.Request) (*http.Response, error) {
+	return nil, fmt.Errorf("request failed for %s", req.URL.String())
+}
+
+type capturedLogEntry struct {
+	message string
+	values  []any
+}
+
+type captureDownloaderLogger struct {
+	mu      sync.Mutex
+	entries []capturedLogEntry
+}
+
+func (l *captureDownloaderLogger) add(message any, values ...any) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.entries = append(l.entries, capturedLogEntry{message: fmt.Sprint(message), values: values})
+}
+
+func (l *captureDownloaderLogger) Debug(message any, values ...any) { l.add(message, values...) }
+func (l *captureDownloaderLogger) Info(message any, values ...any)  { l.add(message, values...) }
+func (l *captureDownloaderLogger) Warn(message any, values ...any)  { l.add(message, values...) }
+func (l *captureDownloaderLogger) Error(message any, values ...any) { l.add(message, values...) }
+
+func TestDownloadDoesNotLogSignedQueryFromHTTPError(t *testing.T) {
+	const secret = "sensitive-session-value"
+	logger := &captureDownloaderLogger{}
+	dl := New(errorEchoHTTPClient{})
+	_, _ = dl.Download(
+		context.Background(),
+		"https://example.com/rec/?session="+secret,
+		Options{OutputDir: t.TempDir(), Log: logger},
+	)
+
+	logger.mu.Lock()
+	defer logger.mu.Unlock()
+	for _, entry := range logger.entries {
+		if strings.Contains(entry.message, secret) || strings.Contains(fmt.Sprint(entry.values), secret) {
+			t.Fatalf("logger exposed signed URL query value: %#v", entry)
+		}
+	}
 }
