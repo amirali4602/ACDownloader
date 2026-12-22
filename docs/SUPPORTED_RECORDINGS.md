@@ -107,3 +107,6 @@ The persistent job-management layer does not change recording-page discovery or 
 Asset downloads may resume only when the server explicitly advertises `Accept-Ranges: bytes` and supplies a strong ETag or valid Last-Modified validator. The downloader persists a partial sibling file and metadata containing only a SHA-256 resource-location fingerprint, validator and expected total size. Userinfo, query strings, fragments, cookies and signed URL values are not persisted.
 
 A resumed request uses `Range` and `If-Range`. A 206 response is appended only when Content-Range begins exactly at the current partial length, its total matches saved metadata, the validator matches and the body length is consistent. A 200 response, 416, changed validator or malformed range causes a full restart; file size alone never authorizes appending. Completed files are validated and atomically promoted. This does not add new recording-structure compatibility or infer FLV/F4V timeline semantics.
+
+
+Issue #22 implementation and cross-platform tests passed in GitHub Actions on PR head `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388) and [lint](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335).
