@@ -22,13 +22,12 @@ type ValidationDiagnostic struct {
 }
 
 type ValidationReport struct {
-	SchemaVersion int `json:"schema_version"`
-	CandidatePath string `json:"candidate_path,omitempty"`
+	SchemaVersion int                      `json:"schema_version"`
+	CandidatePath string                   `json:"candidate_path,omitempty"`
 	Plan          recording.ProcessingPlan `json:"processing_plan"`
-	Validation    *media.OutputValidation `json:"validation,omitempty"`
-	Diagnostics   []ValidationDiagnostic `json:"diagnostics"`
+	Validation    *media.OutputValidation  `json:"validation,omitempty"`
+	Diagnostics   []ValidationDiagnostic   `json:"diagnostics"`
 }
-
 type ValidateRequest struct {
 	Directory     string
 	CandidatePath string
