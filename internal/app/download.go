@@ -60,7 +60,10 @@ type DownloadBatchResult struct {
 // DownloadBatch runs a bounded batch and returns an aggregate error if any
 // recording fails. Cancellation is passed unchanged to each active download;
 // items not started after cancellation still receive a result.
-func (s *DownloadService) DownloadBatch(ctx context.Context, request DownloadRequest) (DownloadBatchResult, error) {
+func (s *DownloadService) DownloadBatch(
+	ctx context.Context,
+	request DownloadRequest,
+) (DownloadBatchResult, error) {
 	if s == nil || s.downloader == nil {
 		return DownloadBatchResult{}, errors.New("download service is not initialized")
 	}
