@@ -100,3 +100,8 @@ The download command now routes both sequential and concurrent acquisition throu
 ### Signed URL diagnostics
 
 The CLI strips URL userinfo, query strings and fragments from URL diagnostics. Since HTTP client error strings can themselves contain the full signed request URL, downloader and pool error logs record the error type rather than the raw message. The downloader still returns the original error to its caller for programmatic classification; the CLI reports safe error types and sanitized URL summaries.
+
+
+## Read-only inspection application service — Sprint 6, Issue #26
+
+The next CLI workflow is implemented in draft PR #27 as `internal/app.InspectService`. It composes existing `recording.InspectDirectory`, `ParseXMLEvidence`, `InspectMedia`, `BuildEvidenceCorrelation` and `BuildProcessingPlan` primitives for a local recording directory. The application layer owns orchestration; Cobra owns arguments and JSON output. The report uses relative source paths and stable diagnostics, and does not copy arbitrary metadata contents or raw FFprobe stderr. Inspection is local-only and read-only: it does not download, extract, invoke FFmpeg, modify source assets or publish outputs. Per-file inspection failures prevent the processing plan from being represented as complete; unresolved evidence remains unresolved.
