@@ -17,7 +17,11 @@ type fakeRecordingDownloader struct {
 	block   <-chan struct{}
 }
 
-func (f *fakeRecordingDownloader) Download(ctx context.Context, rawURL string, _ downloader.Options) (downloader.Result, error) {
+func (f *fakeRecordingDownloader) Download(
+	ctx context.Context,
+	rawURL string,
+	_ downloader.Options,
+) (downloader.Result, error) {
 	f.mu.Lock()
 	f.calls = append(f.calls, rawURL)
 	f.mu.Unlock()
