@@ -110,7 +110,7 @@ func (j *Job) Transition(stage Stage, next Status, errorCode string, now time.Ti
 	current := state.Status
 	allowed := (current == StatusPending && next == StatusRunning) ||
 		(current == StatusRunning && (next == StatusSucceeded || next == StatusFailed || next == StatusCancelled)) ||
-		(current == StatusFailed && next == StatusPending) ||
+		(current == StatusFailed && (next == StatusPending || next == StatusCancelled)) ||
 		(current == StatusCancelled && next == StatusPending)
 	if !allowed { return ErrInvalidTransition }
 	if next == StatusRunning { state.Attempts++ }
