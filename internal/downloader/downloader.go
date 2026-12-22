@@ -674,6 +674,10 @@ func (d *Downloader) downloadFileLegacy(
 		return statusErr
 	}
 
+	if resp.StatusCode == http.StatusPartialContent {
+		return fmt.Errorf("%w: unsolicited partial response", ErrTransient)
+	}
+
 	if opts.Kind == fileKindVideo && strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "text/html") {
 		return errors.New("returned HTML instead of video")
 	}
