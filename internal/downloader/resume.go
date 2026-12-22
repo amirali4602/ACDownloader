@@ -314,9 +314,14 @@ func (d *Downloader) downloadFileResumable(
 	target := partPath
 	if !appendMode && (meta.ValidatorType == "" || meta.TotalSize <= 0) {
 		tmp, createErr := os.CreateTemp(filepath.Dir(dest), "."+filepath.Base(dest)+".*.download")
-		if createErr != nil { return fmt.Errorf("create temporary download: %w", createErr) }
+		if createErr != nil {
+			return fmt.Errorf("create temporary download: %w", createErr)
+		}
 		target = tmp.Name()
-		if closeErr := tmp.Close(); closeErr != nil { _ = os.Remove(target); return closeErr }
+		if closeErr := tmp.Close(); closeErr != nil {
+			_ = os.Remove(target)
+			return closeErr
+		}
 	}
 	out, err := os.OpenFile(target, openFlags, 0o600)
 	if err != nil {
@@ -329,7 +334,9 @@ func (d *Downloader) downloadFileResumable(
 				retErr = fmt.Errorf("close staged download: %w", closeErr)
 			}
 		}
-		if retErr != nil && target != partPath { _ = os.Remove(target) }
+		if retErr != nil && target != partPath {
+			_ = os.Remove(target)
+		}
 	}()
 
 	var bodyReader io.Reader = resp.Body
