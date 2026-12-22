@@ -267,7 +267,8 @@ func TestInspectCorrelationPreservesNoCandidateIndexesAcrossMedia(t *testing.T) 
 		"streams": [{"index": 0, "codec_type": "video", "codec_name": "h264"}]
 	}`)
 	root := t.TempDir()
-	if err := os.WriteFile(filepath.Join(root, "indexstream.xml"), []byte(`<root><Message time="100"><Number>42</Number></Message></root>`), 0o600); err != nil {
+	xml := []byte(`<root><Message time="100"><Number>42</Number></Message></root>`)
+	if err := os.WriteFile(filepath.Join(root, "indexstream.xml"), xml, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"a.mp4", "z-no-start.mp4"} {
