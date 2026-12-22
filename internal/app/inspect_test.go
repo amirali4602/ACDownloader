@@ -162,4 +162,3 @@ func TestInspectReportsMalformedXMLAsSafeDiagnostic(t *testing.T) {
 		t.Fatalf("missing incomplete-plan diagnostic: %#v", report.Diagnostics)
 	}
 }
-
