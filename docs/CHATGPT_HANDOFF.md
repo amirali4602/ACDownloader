@@ -201,3 +201,5 @@ This section supersedes the older Sprint 4 / Issue #18 continuation notes above.
 - Byte-range resume remains out of scope for Issue #20 and requires a separate evidence-driven implementation.
 - Always use GitHub Actions CI/CD for tests when local tooling is unavailable. Do not report tests as passing without checking their actual run and tested SHA.
 - Preserve safety boundaries: no inferred FLV/F4V ordering or synchronization; no auth/access-control/DRM bypass; do not store signed URLs or raw credentials.
+
+- Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22); do not append uncertain bytes or treat file size as proof of range continuity.
