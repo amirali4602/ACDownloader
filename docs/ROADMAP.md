@@ -36,3 +36,5 @@ Issue #17 provides the pure evidence-driven planner. Issue #18 adds the independ
 - Sprint 5 is active: [Issue #20](https://github.com/amirali4602/ACDownloader/issues/20), implemented in progress in [draft PR #21](https://github.com/amirali4602/ACDownloader/pull/21).
 - Sprint 5 begins with a persistent, versioned job model/store, independent acquisition and processing stages, restart continuation, bounded transient retry policy and cancellable bounded batch coordination.
 - Safe byte-range resume remains a separate follow-up; it must validate range support, validators and Content-Range before appending.
+
+- Byte-range resume follow-up: [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22), requiring validator and Content-Range correctness.
