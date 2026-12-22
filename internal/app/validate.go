@@ -80,6 +80,16 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 		return report, nil
 	}
 	report.CandidatePath = relativeCandidate
+	if inspection.Plan != nil {
+		report.Plan = *inspection.Plan
+	}
+	for _, diagnostic := range inspection.Diagnostics {
+		report.Diagnostics = append(report.Diagnostics, ValidationDiagnostic{
+			SourcePath: diagnostic.SourcePath,
+			Code:       diagnostic.Code,
+			Message:    diagnostic.Message,
+		})
+	}
 	if len(inspection.Diagnostics) != 0 || inspection.Plan == nil {
 		report.Diagnostics = append(report.Diagnostics, ValidationDiagnostic{
 			SourcePath: report.CandidatePath,
@@ -88,7 +98,6 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 		})
 		return report, nil
 	}
-	report.Plan = *inspection.Plan
 	if report.Plan.Status != recording.ProcessingPlanValidationRequired ||
 		report.Plan.Strategy != recording.ProcessingStrategyValidateMP4 ||
 		len(report.Plan.SelectedInputPaths) != 1 {
