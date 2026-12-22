@@ -1,12 +1,12 @@
 # Sprint 6 — Shared application services and CLI workflows
 
-**Status:** In progress — Issue #24.
+**Status:** In progress — Issue #28.
 
 ## Sprint objective
 
 Expose the downloader through reusable application services shared by CLI and the future desktop GUI. Complete the CLI workflows on top of that service boundary without putting business logic in Cobra commands.
 
-## First task — Issue #24
+## First task — Issue #24 (completed)
 
 [Introduce shared application services and make download CLI a thin adapter](https://github.com/amirali4602/ACDownloader/issues/24).
 
@@ -96,3 +96,14 @@ PR #25 merged into `main` as `a507b975e559f62941d615b9a1c390510b9da1a4`; Issue #
 ## Next task — Issue #26 / draft PR #27
 
 [Issue #26](https://github.com/amirali4602/ACDownloader/issues/26) adds a read-only local inspection workflow. Draft [PR #27](https://github.com/amirali4602/ACDownloader/pull/27) on `feat/sprint-06-read-only-inspect` adds `internal/app.InspectService` and `adobeconnectdl inspect <recording-directory>`. It composes existing manifest, XML, FFprobe, correlation and processing-plan primitives and emits versioned JSON with safe diagnostics. Validated implementation head before this documentation refresh: `c9a03d3dd06c6f6f36985682ecdb183c09c50e02`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51065535859) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51065535611) on that exact SHA. Linux race/unit tests, Windows downloader runtime, Windows cross-compilation, module/license checks, vet and build passed. Service tests cover missing FFprobe, process failure without stderr leakage, parent cancellation, malformed XML, ambiguous MP4 candidates, blocked FLV/F4V-only inputs and no-candidate correlation indexes; the Cobra command has JSON output coverage. Full review remains pending; no FFmpeg processing, reconstruction, archive extraction or output promotion is included.
+
+
+## Issue #26 completed — PR #27 merged (2026-12-22)
+
+PR #27 merged into `main` as `e40ad3b052bea268265d48978c017bcddbc02cef`; Issue #26 is closed. Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846) on that exact SHA.
+
+The merged read-only `inspect` CLI is backed by `internal/app.InspectService`. It composes the existing manifest, recognized XML parser, local FFprobe inspection, correlation and processing-plan services. It emits deterministic versioned JSON with safe per-file diagnostics and does not download, extract, invoke FFmpeg or modify source assets.
+
+## Next task — Issue #28
+
+[Issue #28 — plan-gated validation for existing local media assets](https://github.com/amirali4602/ACDownloader/issues/28) is scoped. It will add a non-destructive validation command/service for an existing, plan-authorized MP4 using FFprobe and explicit expectations. Ambiguous candidates and unsafe paths must be rejected. No FFmpeg execution, remuxing, transcoding, output publication or FLV/F4V reconstruction is in scope. Broader processing workflows require a separate evidence-backed design.
