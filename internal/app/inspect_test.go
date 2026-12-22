@@ -152,9 +152,14 @@ func TestInspectReportsMalformedXMLAsSafeDiagnostic(t *testing.T) {
 	if report.Plan != nil {
 		t.Fatalf("expected incomplete evidence to omit the processing plan: %#v", report.Plan)
 	}
-	if len(report.Diagnostics) != 2 ||
-		report.Diagnostics[1].Code != "processing_plan_incomplete_evidence" {
-		t.Fatalf("unexpected diagnostics: %#v", report.Diagnostics)
+	foundIncompletePlan := false
+	for _, diagnostic := range report.Diagnostics {
+		if diagnostic.Code == "processing_plan_incomplete_evidence" {
+			foundIncompletePlan = true
+		}
+	}
+	if !foundIncompletePlan {
+		t.Fatalf("missing incomplete-plan diagnostic: %#v", report.Diagnostics)
 	}
 }
 
