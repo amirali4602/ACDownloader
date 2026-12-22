@@ -96,3 +96,7 @@ The initial `internal/app.DownloadService` boundary accepts the existing downloa
 ### CLI boundary update — Issue #24
 
 The download command now routes both sequential and concurrent acquisition through `internal/app.DownloadService`. Cobra owns progress presentation, output, URL/flag parsing and interactive overwrite decisions. The overwrite prompt/retry is isolated in a CLI helper that invokes the service for both attempts. CLI URL diagnostics strip userinfo, query strings and fragments; errors are logged by type to avoid echoing signed request URLs. The application service returns stable per-input outcomes and aggregate errors, and supplies independent progress callbacks per recording.
+
+### Signed URL diagnostics
+
+The CLI strips URL userinfo, query strings and fragments from URL diagnostics. Since HTTP client error strings can themselves contain the full signed request URL, downloader and pool error logs record the error type rather than the raw message. The downloader still returns the original error to its caller for programmatic classification; the CLI reports safe error types and sanitized URL summaries.
