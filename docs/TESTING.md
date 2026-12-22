@@ -52,3 +52,8 @@ Acceptance additionally requires Last-Modified validator coverage, changed-valid
 
 
 Final Issue #22 validation passed on PR head `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335). The quality-gate workflow includes Linux race tests, Windows runtime tests, Windows cross-compilation, dependency/license checks, vet and all-package build.
+
+
+## Sprint 6 — shared download application service (Issue #24, in progress)
+
+The `internal/app` service tests use a deterministic fake downloader. They cover empty request validation, stable per-input result ordering, mixed success/failure outcomes, aggregate errors, cancellation accounting and bounded worker concurrency. These tests require no Adobe Connect account or private recording. Command-level regression tests must additionally preserve existing Cobra flags, URL-file parsing, sequential overwrite prompting and batch exit status. Run the full Linux race/quality gate, Windows runtime, Windows cross-compilation, vet/build, dependency/license checks and lint against the exact final PR head SHA.
