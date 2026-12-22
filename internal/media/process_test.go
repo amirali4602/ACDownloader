@@ -221,6 +221,12 @@ func TestValidateOutputChecksContainerStreamsAndDuration(t *testing.T) {
 	if _, err := ValidateOutput(context.Background(), path, options, testExpectation()); err != nil {
 		t.Fatalf("valid output rejected: %v", err)
 	}
+	mkvExpectation := testExpectation()
+	mkvExpectation.Container = "mkv"
+	t.Setenv(mediaProbeEnv, `{"format":{"format_name":"matroska","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	if _, err := ValidateOutput(context.Background(), path, options, mkvExpectation); err != nil {
+		t.Fatalf("valid MKV output rejected: %v", err)
+	}
 	tests := []struct {
 		name string
 		payload string
