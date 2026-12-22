@@ -8,3 +8,8 @@
 - Branch: `feat/sprint-06-app-download-service`, based on the verified main SHA above.
 - Sprint 6 sequence: (1) shared app service + thin download CLI adapter; (2) process-existing-assets and inspect/validate commands; (3) retry/resume and batch manifest workflows; (4) configuration and command help; then desktop GUI work in Sprint 7.
 - Each task must be independently scoped and tested. No GUI or unsupported FLV/F4V reconstruction is part of Issue #24.
+
+
+## Sprint 6 implementation progress — PR #25
+
+[Draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25) currently implements the reusable download service and routes both sequential and concurrent CLI download paths through it. The service returns stable per-input outcomes, aggregates failures, and enforces a bounded worker count. Cobra retains prompts and presentation. Command regression tests and exact final-head CI validation remain before the PR can be marked ready.
