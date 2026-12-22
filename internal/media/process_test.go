@@ -26,9 +26,9 @@ func init() {
 		switch mode {
 		case "success":
 			path := argumentValue("--output")
-			_, _ = os.WriteFile(path, []byte("synthetic media bytes"), 0o600)
+			_ = os.WriteFile(path, []byte("synthetic media bytes"), 0o600)
 		case "empty":
-			_, _ = os.WriteFile(argumentValue("--output"), nil, 0o600)
+			_ = os.WriteFile(argumentValue("--output"), nil, 0o600)
 		case "large_stderr":
 			_, _ = os.Stderr.WriteString(strings.Repeat("x", 4096))
 		case "failure":
