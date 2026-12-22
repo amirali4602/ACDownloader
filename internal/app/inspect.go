@@ -85,6 +85,14 @@ func (s *InspectService) Inspect(ctx context.Context, request InspectRequest) (I
 				})
 				continue
 			}
+			fileInfo, statErr := os.Lstat(fullPath)
+			if statErr != nil || !fileInfo.Mode().IsRegular() {
+				report.Diagnostics = append(report.Diagnostics, InspectionDiagnostic{
+					SourcePath: asset.Path, Code: "xml_read_failed",
+					Message: "XML evidence file is unavailable or is not a regular file.",
+				})
+				continue
+			}
 			data, readErr := os.ReadFile(fullPath)
 			if readErr != nil {
 				report.Diagnostics = append(report.Diagnostics, InspectionDiagnostic{
