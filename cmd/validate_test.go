@@ -11,7 +11,6 @@ import (
 	"github.com/amirali4602/ACDownloader/internal/app"
 )
 
-
 const validateCommandHelperMode = "ACDOWNLOADER_CMD_TEST_FFPROBE_MODE"
 const validateCommandHelperOutput = "ACDOWNLOADER_CMD_TEST_FFPROBE_OUTPUT"
 
