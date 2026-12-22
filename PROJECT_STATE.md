@@ -255,3 +255,5 @@ This section supersedes older continuation notes above.
 - Use GitHub Actions CI/CD for Go 1.25 tests, race checks, Windows cross-compilation/runtime and lint. Local checkout/Go installation is not a prerequisite.
 - Byte-range resume is not implemented and is tracked separately. Never retry permanent/authentication/validation failures. Never persist raw session tokens or signed query strings.
 - No FLV/F4V ordering, clock mapping, stream identity or synchronization is inferred. Reconstruction remains disabled without authoritative evidence.
+
+- Separate byte-range resume follow-up: [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22). It requires matching validators and valid Content-Range; no resume by file size alone.
