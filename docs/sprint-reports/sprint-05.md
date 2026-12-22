@@ -1,6 +1,6 @@
 # Sprint 5 — Persistent job management
 
-**Status:** In progress — Issue #20 / draft PR #21.
+**Status:** Issue #20 merged in PR #21; Issue #22 is in progress in PR #23 (ready for review).
 
 ## Objective
 
@@ -21,11 +21,27 @@ Validated implementation head: `efba86d108415fdec71b59085c42979e29685fe0`. [Go q
 ## Remaining acceptance work
 
 - Final CI passed on implementation head `efba86d108415fdec71b59085c42979e29685fe0`.
-- Remaining work is review and explicit user approval to merge PR #21; then verify post-merge CI and proceed to [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22) for validator-safe byte-range resume.
-- Keep Issue #20 open until PR #21 is merged.
+- Issue #20 merged at `e9259de10dd012790656ebedaedd21ed0e7fa47f`.
+- Complete Issue #22 in PR #23 and verify final CI against its exact head SHA before requesting review.
 
 ## Safety constraints
 
 No media reconstruction, FLV/F4V ordering, clock mapping or synchronization inference is introduced. Do not retry permanent/authentication/validation failures. Do not persist raw credentials, cookies, session tokens or signed query strings.
 
 Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22), with strict ETag/Last-Modified and Content-Range preconditions.
+
+
+## Issue #22 — validator-safe HTTP byte-range resume
+
+PR #23 implements a separate downloader transfer-resume path. It requires explicit Accept-Ranges support and a strong ETag or valid Last-Modified validator, persists only a credential-free URL fingerprint plus validator and total size, sends Range/If-Range on continuation, and validates Content-Range offset/total, validator and body length before appending. 200, 416, changed validators and malformed/inconsistent range responses restart from zero. Successful outputs are validated and atomically promoted; partial data is synced before retention.
+
+Validation is being run through GitHub Actions on the PR head. Do not mark this issue complete until Linux race tests, Windows runtime tests, Windows cross-compilation, vet/build and lint all pass on the final exact SHA.
+
+
+## Final CI evidence for Issue #22
+
+Validated PR head: `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`.
+
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388): Linux race tests, Windows runtime tests, Windows cross-compilation, dependency/license checks, `go vet` and all-package build.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335).
+- PR #23 is ready for review. Do not merge until the user explicitly approves.

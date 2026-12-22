@@ -3,7 +3,7 @@
 This roadmap describes intended work. A roadmap item is not implemented merely because it appears here.
 
 | Sprint | Focus | Exit outcome |
-|---|---|---|
+| --|---|---|
 | 0 | Research, licensing, architecture, repository baseline | Approved architecture, dependency/binary audit, project docs, milestones and issues |
 | 1 | Acquisition core hardening | Tested URL discovery, HTTP transfer, safe paths, clear errors and cancellation |
 | 2 | Recording inspection | Asset manifest, fixture-grounded XML evidence and local FFprobe stream inspection |
@@ -33,8 +33,18 @@ Issue #17 provides the pure evidence-driven planner. Issue #18 adds the independ
 ## Current sprint status — 2026-12-22
 
 - Sprint 4 is complete: Issue #17 planner and Issue #18 safe FFmpeg execution/output validation are merged.
-- Sprint 5 is active: [Issue #20](https://github.com/amirali4602/ACDownloader/issues/20), implemented in progress in [draft PR #21](https://github.com/amirali4602/ACDownloader/pull/21).
-- Sprint 5 begins with a persistent, versioned job model/store, independent acquisition and processing stages, restart continuation, bounded transient retry policy and cancellable bounded batch coordination.
-- Safe byte-range resume remains a separate follow-up; it must validate range support, validators and Content-Range before appending.
+undefined
 
 - Byte-range resume follow-up: [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22), requiring validator and Content-Range correctness.
+
+
+## Sprint 5 progress — 2026-12-22
+
+- Issue #20 persistent job management merged in PR #21 (`e9259de10dd012790656ebedaedd21ed0e7fa47f`).
+- Issue #22 validator-safe byte-range resume is in progress in [PR #23](https://github.com/amirali4602/ACDownloader/pull/23).
+- Resume is allowed only with explicit byte-range support and a matching strong ETag or Last-Modified validator. Content-Range must match the exact local partial offset and original total.
+- Server range rejection, ignored Range, validator changes and malformed partial responses trigger a safe full restart; never append based on file size alone.
+- GitHub Actions is used for Go tests, race, Windows runtime/cross-build, vet, build and lint.
+
+
+- PR #23 validation passed on `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335), including race tests and Windows runtime.

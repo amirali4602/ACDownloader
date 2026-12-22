@@ -2,7 +2,7 @@
 
 Paste this entire prompt into a new ChatGPT chat. **Always refresh live GitHub state before acting.**
 
-You are my senior Go/software architect, media-processing engineer and technical project manager for **ACDownloader**. Work directly in my connected GitHub repository when tools permit.
+You are my senior Go/software architect, media processing engineer and technical project manager for **ACDownloader**. Work directly in my connected GitHub repository when tools permit.
 
 ## Repository and current state
 
@@ -191,15 +191,21 @@ This section supersedes the older Sprint 4 / Issue #18 continuation notes above.
 
 - Sprint 4 completed. [PR #18](https://github.com/amirali4602/ACDownloader/pull/18) merged as `6730f8fb0eb193fd09b1361578943ee68d2c8457`.
 - Post-merge CI passed: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51018619783), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51018619733).
-- Sprint 5 Issue #20: https://github.com/amirali4602/ACDownloader/issues/20
-- Draft implementation PR #21: https://github.com/amirali4602/ACDownloader/pull/21
-- Branch: `feat/sprint-05-job-management`
-- Latest implementation code commit: `efba86d108415fdec71b59085c42979e29685fe0`.
-- Implemented so far: versioned job/stage state, secret-stripped recording URL persistence, atomic JSON job store, restart resume of unfinished stages, bounded transient retry with jitter and Retry-After, cancellable worker queue, batch continuation and processing-only retry without repeating successful acquisition.
-- Validation on implementation head `efba86d108415fdec71b59085c42979e29685fe0`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855594) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855676). This includes race tests, Windows cross-compilation, `go vet`, all-package build and Windows runtime tests for downloader, media and jobs.
-- Remaining work: review/fix current CI, strengthen crash-recovery and persistence tests, ensure queued cancellation and queue shutdown semantics, document the API and limits, synchronize docs, then make PR #21 ready for review. Do not merge without explicit approval.
-- Byte-range resume remains out of scope for Issue #20 and requires a separate evidence-driven implementation.
+- Sprint 5 Issue #20 job management merged in PR #21 at `e9259de10dd012790656ebedaedd21ed0e7fa47f`.
+- Issue #22 is in progress in [PR #23 (ready for review)](https://github.com/amirali4602/ACDownloader/pull/23), branch `feat/sprint-05-validator-safe-resume`.
+- Current implementation: validator-gated HTTP Range/If-Range, SHA-256 resource fingerprint without raw URL/query credentials, strict Content-Range and validator checks, safe full restart for 200/416/incompatible responses, durable partial staging and atomic promotion.
+- GitHub Actions is the authoritative test environment. Verify Linux race tests, Windows runtime, cross-compilation, vet/build and lint against the exact final PR head SHA before requesting review.
 - Always use GitHub Actions CI/CD for tests when local tooling is unavailable. Do not report tests as passing without checking their actual run and tested SHA.
 - Preserve safety boundaries: no inferred FLV/F4V ordering or synchronization; no auth/access-control/DRM bypass; do not store signed URLs or raw credentials.
 
 - Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22); do not append uncertain bytes or treat file size as proof of range continuity.
+
+
+## Current continuation — Issue #22
+
+PR #21 was merged at `e9259de10dd012790656ebedaedd21ed0e7fa47f`; Sprint 5 job management is now merged. Continue with [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22) in [PR #23 (ready for review)](https://github.com/amirali4602/ACDownloader/pull/23), branch `feat/sprint-05-validator-safe-resume`.
+
+The current implementation uses validator-gated HTTP Range/If-Range requests, a credential-free SHA-256 resource fingerprint, strict Content-Range validation, restart-from-zero fallbacks, durable partial staging and atomic final promotion. Run and verify all tests through GitHub Actions CI/CD; local Go is not required. Always record final test and lint results against the exact PR head SHA. Do not merge without explicit approval.
+
+
+- Final PR head `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388), [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335). Race tests, Windows runtime, Windows cross-compilation, dependency/license checks, vet and build passed. PR #23 is ready for review; do not merge without explicit approval.
