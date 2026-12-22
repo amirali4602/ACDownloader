@@ -16,7 +16,6 @@ func TestInspectCommandEmitsVersionedJSON(t *testing.T) {
 	inspectCmd.SetContext(context.Background())
 	t.Cleanup(func() {
 		inspectCmd.SetOut(nil)
-		inspectCmd.SetContext(nil)
 	})
 
 	if err := inspectCmd.RunE(inspectCmd, []string{root}); err != nil {
