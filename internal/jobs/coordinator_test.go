@@ -82,6 +82,23 @@ func TestCoordinatorContinuesAfterPermanentFailure(t *testing.T) {
 	if result := <-goodResult; result.Err != nil || !result.Job.Complete() { t.Fatalf("good job failed: %+v", result) }
 }
 
+func TestCoordinatorResumeSkipsCompletedAcquisition(t *testing.T) {
+	executor := &fakeExecutor{}
+	coordinator, store := testCoordinator(t, executor, 1, 2)
+	job := newTestJob(t)
+	now := time.Now().UTC()
+	if err := job.Transition(StageAcquisition, StatusRunning, "", now); err != nil { t.Fatal(err) }
+	if err := job.Transition(StageAcquisition, StatusSucceeded, "", now); err != nil { t.Fatal(err) }
+	if err := job.Transition(StageProcessing, StatusRunning, "", now); err != nil { t.Fatal(err) }
+	if err := job.Transition(StageProcessing, StatusFailed, "interrupted", now); err != nil { t.Fatal(err) }
+	if err := store.Save(context.Background(), job); err != nil { t.Fatal(err) }
+	result := <-coordinator.Resume(context.Background(), job.ID)
+	if result.Err != nil || !result.Job.Complete() { t.Fatalf("resume failed: %+v", result) }
+	if executor.acquired(job.ID) != 0 || executor.processCalls[job.ID] != 1 {
+		t.Fatalf("resume repeated acquisition or skipped processing: acquire=%d process=%d", executor.acquired(job.ID), executor.processCalls[job.ID])
+	}
+}
+
 func TestCoordinatorCancelActiveJob(t *testing.T) {
 	executor := &fakeExecutor{blockAcquire: make(chan struct{})}
 	coordinator, _ := testCoordinator(t, executor, 1, 1)
