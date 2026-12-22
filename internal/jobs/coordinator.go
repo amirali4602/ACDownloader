@@ -211,6 +211,13 @@ func (c *Coordinator) worker() {
 }
 
 func (c *Coordinator) run(ctx context.Context, job Job) (Job, error) {
+	if ctx.Err() != nil {
+		stage := StageAcquisition
+		if job.Acquisition.Status == StatusSucceeded {
+			stage = StageProcessing
+		}
+		return c.cancelStage(job, stage, ctx.Err())
+	}
 	if err := c.store.Save(ctx, job); err != nil {
 		return job, err
 	}
@@ -297,7 +304,7 @@ func (c *Coordinator) runStage(ctx context.Context, job Job, stage Stage) (Job, 
 
 func (c *Coordinator) cancelStage(job Job, stage Stage, cause error) (Job, error) {
 	state := job.stage(stage)
-	if state.Status == StatusRunning || state.Status == StatusFailed {
+	if state.Status == StatusRunning || state.Status == StatusFailed || state.Status == StatusPending {
 		_ = job.Transition(stage, StatusCancelled, "", c.config.Now())
 		_ = c.store.Save(context.Background(), job)
 	}
