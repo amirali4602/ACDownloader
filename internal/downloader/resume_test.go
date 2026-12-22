@@ -275,8 +275,11 @@ func seedResumeState(t *testing.T, dest, rawURL, validatorType, validatorValue s
 		t.Fatal(err)
 	}
 	if err := writeResumeMetadata(metadata, resumeMetadata{
-		Version: resumeMetadataVersion, URLKey: key, ValidatorType: validatorType,
-		ValidatorValue: validatorValue, TotalSize: total,
+		Version:        resumeMetadataVersion,
+		URLKey:         key,
+		ValidatorType:  validatorType,
+		ValidatorValue: validatorValue,
+		TotalSize:      total,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -398,11 +401,11 @@ func TestDownloadFileCancellationRetainsDurablePartialForResume(t *testing.T) {
 			}
 			header.Set("Content-Range", "bytes 4-6/9")
 			return &http.Response{
-				StatusCode: http.StatusPartialContent,
-				Header: header,
-				Body: &blockingResumeBody{ctx: req.Context(), started: started},
+				StatusCode:    http.StatusPartialContent,
+				Header:        header,
+				Body:          &blockingResumeBody{ctx: req.Context(), started: started},
 				ContentLength: 5,
-				Request: req,
+				Request:       req,
 			}, nil
 		}
 		if req.Header.Get("Range") != "bytes=7-" {
@@ -410,11 +413,11 @@ func TestDownloadFileCancellationRetainsDurablePartialForResume(t *testing.T) {
 		}
 		header.Set("Content-Range", "bytes 7-8/9")
 		return &http.Response{
-			StatusCode: http.StatusPartialContent,
-			Header: header,
-			Body: io.NopCloser(strings.NewReader("hi")),
+			StatusCode:    http.StatusPartialContent,
+			Header:        header,
+			Body:          io.NopCloser(strings.NewReader("hi")),
 			ContentLength: 2,
-			Request: req,
+			Request:       req,
 		}, nil
 	})
 
