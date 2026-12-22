@@ -91,3 +91,8 @@ The output lifecycle uses a unique sibling temporary file so promotion stays on 
 ## Application services — Sprint 6, Issue #24 (in progress)
 
 The initial `internal/app.DownloadService` boundary accepts the existing downloader capability through an interface, exposes typed batch request/result values, preserves per-input result order, applies a bounded worker count and returns an aggregate error when any item fails. It performs no terminal I/O and has no Cobra dependency. The current `download` command delegates both concurrent batches and sequential/interactive downloads through this service. Cobra retains URL/flag parsing, progress presentation and overwrite prompting. The service does not coordinate persisted `internal/jobs` records yet. The application service does not yet coordinate persisted `internal/jobs` records.
+ 
+
+### CLI boundary update — Issue #24
+
+The download command now routes both sequential and concurrent acquisition through `internal/app.DownloadService`. Cobra owns progress presentation, output, URL/flag parsing and interactive overwrite decisions. The overwrite prompt/retry is isolated in a CLI helper that invokes the service for both attempts. CLI URL diagnostics strip userinfo, query strings and fragments; errors are logged by type to avoid echoing signed request URLs. The application service returns stable per-input outcomes and aggregate errors, and supplies independent progress callbacks per recording.
