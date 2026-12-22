@@ -29,3 +29,10 @@ Validated implementation head: `efba86d108415fdec71b59085c42979e29685fe0`. [Go q
 No media reconstruction, FLV/F4V ordering, clock mapping or synchronization inference is introduced. Do not retry permanent/authentication/validation failures. Do not persist raw credentials, cookies, session tokens or signed query strings.
 
 Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22), with strict ETag/Last-Modified and Content-Range preconditions.
+
+
+## Issue #22 — validator-safe HTTP byte-range resume
+
+PR #23 implements a separate downloader transfer-resume path. It requires explicit Accept-Ranges support and a strong ETag or valid Last-Modified validator, persists only a credential-free URL fingerprint plus validator and total size, sends Range/If-Range on continuation, and validates Content-Range offset/total, validator and body length before appending. 200, 416, changed validators and malformed/inconsistent range responses restart from zero. Successful outputs are validated and atomically promoted; partial data is synced before retention.
+
+Validation is being run through GitHub Actions on the PR head. Do not mark this issue complete until Linux race tests, Windows runtime tests, Windows cross-compilation, vet/build and lint all pass on the final exact SHA.
