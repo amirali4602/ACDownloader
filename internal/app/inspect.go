@@ -138,15 +138,31 @@ func (s *InspectService) Inspect(ctx context.Context, request InspectRequest) (I
 	})
 	report.Correlation = buildCorrelation(report.XMLEvidence, report.Media)
 
-	plan, planErr := recording.BuildProcessingPlan(manifest, report.Media, report.Correlation)
-	if planErr != nil {
+	planIncomplete := false
+	for _, diagnostic := range report.Diagnostics {
+		if diagnostic.Code == "xml_size_limit" ||
+			diagnostic.Code == "xml_read_failed" ||
+			diagnostic.Code == "xml_parse_failed" {
+			planIncomplete = true
+			break
+		}
+	}
+	if planIncomplete {
 		report.Diagnostics = append(report.Diagnostics, InspectionDiagnostic{
-			Code: "processing_plan_unavailable",
-			Message: "A processing plan could not be built because one or more required " +
-				"inspections or evidence records are unavailable.",
+			Code:    "processing_plan_incomplete_evidence",
+			Message: "The processing plan is omitted because one or more recognized XML evidence files could not be parsed.",
 		})
 	} else {
-		report.Plan = &plan
+		plan, planErr := recording.BuildProcessingPlan(manifest, report.Media, report.Correlation)
+		if planErr != nil {
+			report.Diagnostics = append(report.Diagnostics, InspectionDiagnostic{
+				Code:    "processing_plan_unavailable",
+				Message: "A processing plan could not be built because one or more required " +
+					"inspections or evidence records are unavailable.",
+			})
+		} else {
+			report.Plan = &plan
+		}
 	}
 	sort.Slice(report.Diagnostics, func(i, j int) bool {
 		if report.Diagnostics[i].SourcePath != report.Diagnostics[j].SourcePath {
