@@ -165,3 +165,30 @@ func TestRetryPolicyBoundedAndTransientOnly(t *testing.T) {
 		t.Fatal("FFmpeg timeout was not classified as transient")
 	}
 }
+
+func TestStoreCancelledSavePreservesPreviousRecord(t *testing.T) {
+	store, err := NewStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	job := newTestJob(t)
+	if err := store.Save(context.Background(), job); err != nil {
+		t.Fatal(err)
+	}
+	updated := job
+	if err := updated.Transition(StageAcquisition, StatusRunning, "", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := store.Save(ctx, updated); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled Save() error = %v", err)
+	}
+	stored, err := store.Load(context.Background(), job.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stored.Acquisition.Status != StatusPending {
+		t.Fatalf("previous record was replaced: %+v", stored.Acquisition)
+	}
+}
