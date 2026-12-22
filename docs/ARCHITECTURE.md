@@ -105,3 +105,14 @@ The CLI strips URL userinfo, query strings and fragments from URL diagnostics. S
 ## Read-only inspection application service — Sprint 6, Issue #26
 
 The next CLI workflow is implemented in draft PR #27 as `internal/app.InspectService`. It composes existing `recording.InspectDirectory`, `ParseXMLEvidence`, `InspectMedia`, `BuildEvidenceCorrelation` and `BuildProcessingPlan` primitives for a local recording directory. The application layer owns orchestration; Cobra owns arguments and JSON output. The report uses relative source paths and stable diagnostics, and does not copy arbitrary metadata contents or raw FFprobe stderr. Inspection is local-only and read-only: it does not download, extract, invoke FFmpeg, modify source assets or publish outputs. Per-file inspection failures prevent the processing plan from being represented as complete; unresolved evidence remains unresolved.
+
+
+## Read-only inspection workflow — Sprint 6, Issue #26 (merged)
+
+The `internal/app.InspectService` and `adobeconnectdl inspect <recording-directory>` command are merged. The application service composes the existing manifest, recognized XML evidence parser, bounded local FFprobe inspector, evidence-correlation builder and processing planner. The CLI owns arguments and JSON presentation. Reports use relative paths and stable diagnostics; arbitrary metadata values and raw FFprobe stderr are not copied into the report. Inspection is local-only and read-only.
+
+Post-merge verification on `e40ad3b052bea268265d48978c017bcddbc02cef`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846) passed.
+
+## Next boundary — plan-gated local media validation (Issue #28)
+
+The next application service/CLI task is validation-only. It may inspect an existing MP4 with FFprobe only when the processing plan authorizes that single candidate and all required expectations are explicit and defensible. It must not infer stream counts, duration, segment ordering, clocks or synchronization. It must not invoke FFmpeg, modify source files or publish outputs. Ambiguous candidates, stale evidence, symlinks and paths outside the recording root must fail closed.
