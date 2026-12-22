@@ -112,12 +112,13 @@ func (s *InspectService) Inspect(ctx context.Context, request InspectRequest) (I
 		case recording.AssetCanonicalMedia, recording.AssetMediaSegment:
 			inspection, probeErr := recording.InspectMedia(ctx, fullPath, request.FFprobe)
 			if probeErr != nil {
+				if ctxErr := ctx.Err(); ctxErr != nil {
+					return InspectionReport{}, ctxErr
+				}
 				code := "ffprobe_failed"
 				message := "Media file could not be inspected by FFprobe."
 				if errors.Is(probeErr, recording.ErrFFprobeNotFound) {
 					code, message = "ffprobe_not_found", "FFprobe executable was not found; install FFmpeg or configure its path."
-				} else if errors.Is(probeErr, context.Canceled) || errors.Is(probeErr, context.DeadlineExceeded) {
-					return InspectionReport{}, probeErr
 				}
 				report.Diagnostics = append(report.Diagnostics, InspectionDiagnostic{
 					SourcePath: asset.Path, Code: code, Message: message,
