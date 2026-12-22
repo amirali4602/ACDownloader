@@ -42,3 +42,10 @@ Fake-process tests cover argument boundaries, process failure, missing executabl
 The `internal/jobs` package adds tests for versioned job validation, state transitions, secret-stripped recording URLs, persistent store round-trips, corrupt/unsupported state, Retry-After seconds/date parsing, transient-only retry decisions, batch continuation, bounded queue rejection, cancellation, processing retry without repeated acquisition, and resuming a persisted job while skipping a completed acquisition stage.
 
 Cross-platform validation must include `go test -race ./...`, Windows cross-compilation, Windows runtime tests for `internal/jobs` and the existing downloader/media packages, `go vet ./...`, `go build ./...` and lint. Record exact commit SHA and GitHub Actions run links. Do not mark Sprint 5 complete until all checks pass on the final PR head.
+
+
+## Sprint 5 — validator-safe byte-range resume
+
+Resume tests use deterministic HTTP test servers and cover interrupted initial transfers, valid 206 continuation with matching ETag, If-Range and Content-Range, servers that ignore Range with a 200 full response, 416 fallback to a full restart, unsupported range servers, malformed Content-Range and metadata rejection. Tests also verify that credentials/query values are absent from persisted metadata and that temporary artifacts are cleaned after successful publication.
+
+Acceptance additionally requires Last-Modified validator coverage, changed-validator and malformed-206 fallback, cancellation and partial-file durability, existing-output preservation, Windows runtime, Linux race tests, Windows cross-compilation, vet/build and lint. Run all validation through GitHub Actions and record exact final PR head SHA and workflow URLs.
