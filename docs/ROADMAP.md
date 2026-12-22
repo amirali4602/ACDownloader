@@ -3,7 +3,7 @@
 This roadmap describes intended work. A roadmap item is not implemented merely because it appears here.
 
 | Sprint | Focus | Exit outcome |
-|---|---|---|
+| --|---|---|
 | 0 | Research, licensing, architecture, repository baseline | Approved architecture, dependency/binary audit, project docs, milestones and issues |
 | 1 | Acquisition core hardening | Tested URL discovery, HTTP transfer, safe paths, clear errors and cancellation |
 | 2 | Recording inspection | Asset manifest, fixture-grounded XML evidence and local FFprobe stream inspection |
@@ -33,9 +33,7 @@ Issue #17 provides the pure evidence-driven planner. Issue #18 adds the independ
 ## Current sprint status — 2026-12-22
 
 - Sprint 4 is complete: Issue #17 planner and Issue #18 safe FFmpeg execution/output validation are merged.
-- Sprint 5 is active: [Issue #20](https://github.com/amirali4602/ACDownloader/issues/20), implemented in progress in [draft PR #21](https://github.com/amirali4602/ACDownloader/pull/21).
-- Sprint 5 begins with a persistent, versioned job model/store, independent acquisition and processing stages, restart continuation, bounded transient retry policy and cancellable bounded batch coordination.
-- Safe byte-range resume remains a separate follow-up; it must validate range support, validators and Content-Range before appending.
+undefined
 
 - Byte-range resume follow-up: [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22), requiring validator and Content-Range correctness.
 
