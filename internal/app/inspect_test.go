@@ -15,11 +15,18 @@ import (
 
 const inspectHelperMode = "ACDOWNLOADER_APP_TEST_FFPROBE_MODE"
 const inspectHelperOutput = "ACDOWNLOADER_APP_TEST_FFPROBE_OUTPUT"
+const inspectHelperNoStartOutput = "ACDOWNLOADER_APP_TEST_FFPROBE_NO_START_OUTPUT"
 
 func init() {
 	switch os.Getenv(inspectHelperMode) {
 	case "json":
-		_, _ = os.Stdout.WriteString(os.Getenv(inspectHelperOutput))
+		output := os.Getenv(inspectHelperOutput)
+		for _, argument := range os.Args {
+			if strings.Contains(argument, "z-no-start.mp4") {
+				output = os.Getenv(inspectHelperNoStartOutput)
+			}
+		}
+		_, _ = os.Stdout.WriteString(output)
 		os.Exit(0)
 	case "failure":
 		_, _ = os.Stderr.WriteString("sensitive ffprobe stderr must not appear in reports")
@@ -246,5 +253,42 @@ func TestInspectPropagatesFFprobeCancellation(t *testing.T) {
 	})
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("Inspect() error = %v, want context.DeadlineExceeded", err)
+	}
+}
+
+func TestInspectCorrelationPreservesNoCandidateIndexesAcrossMedia(t *testing.T) {
+	t.Setenv(inspectHelperMode, "json")
+	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mov,mp4,m4a","start_time":"0.0"},"streams":[{"index":0,"codec_type":"video","codec_name":"h264"}]}`)
+	t.Setenv(inspectHelperNoStartOutput, `{"format":{"format_name":"mov,mp4,m4a"},"streams":[{"index":0,"codec_type":"video","codec_name":"h264"}]}`)
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "indexstream.xml"), []byte(`<root><Message time="100"><Number>42</Number></Message></root>`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"a.mp4", "z-no-start.mp4"} {
+		if err := os.WriteFile(filepath.Join(root, name), []byte("fake media"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	report, err := NewInspectService().Inspect(context.Background(), InspectRequest{
+		Directory: root,
+		FFprobe:   recording.FFprobeOptions{Executable: os.Args[0]},
+	})
+	if err != nil {
+		t.Fatalf("Inspect() error = %v", err)
+	}
+	if report.Plan == nil || string(report.Plan.Status) != "ambiguous_media_candidates" {
+		t.Fatalf("unexpected plan after no-candidate relationship: %#v", report.Plan)
+	}
+	foundNoCandidate := false
+	for _, relationship := range report.Correlation.Relationships {
+		if relationship.Status == recording.CorrelationNoCandidate {
+			foundNoCandidate = true
+			if relationship.MediaObservationIndex != -1 {
+				t.Fatalf("no-candidate relationship index = %d, want -1", relationship.MediaObservationIndex)
+			}
+		}
+	}
+	if !foundNoCandidate {
+		t.Fatalf("expected a no-candidate relationship: %#v", report.Correlation.Relationships)
 	}
 }
