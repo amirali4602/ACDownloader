@@ -41,12 +41,8 @@ func (p RetryPolicy) NextDelay(attempt int, err error, retryAfter string, now ti
 	if p.Random != nil {
 		random = p.Random()
 	}
-	if random < 0 {
-		random = 0
-	}
-	if random > 1 {
-		random = 1
-	}
+	random = max(random, 0)
+	random = min(random, 1)
 	factor := 1 + (random*2-1)*p.JitterFraction
 	delay = time.Duration(float64(delay) * factor)
 	delay = max(delay, 0)
@@ -77,8 +73,6 @@ func ParseRetryAfter(value string, now time.Time) (time.Duration, bool) {
 		return 0, false
 	}
 	delay := when.Sub(now)
-	if delay < 0 {
-		delay = 0
-	}
+	delay = max(delay, 0)
 	return delay, true
 }
