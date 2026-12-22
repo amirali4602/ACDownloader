@@ -180,7 +180,7 @@ func (c *Coordinator) runStage(ctx context.Context, job Job, stage Stage) (Job, 
 		err := execute(ctx, job)
 		if err == nil {
 			if transitionErr := job.Transition(stage, StatusSucceeded, "", c.config.Now()); transitionErr != nil { return job, transitionErr }
-			if saveErr := c.store.Save(ctx, job); saveErr != nil { return job, saveErr }
+			if saveErr := c.store.Save(ctx, job); saveErr != nil { if ctx.Err() != nil { return c.cancelStage(job, stage, ctx.Err()) }; return job, saveErr }
 			return job, nil
 		}
 		if ctx.Err() != nil { return c.cancelStage(job, stage, ctx.Err()) }
@@ -206,7 +206,7 @@ func (j *Job) stage(stage Stage) *StageState {
 
 func (c *Coordinator) cancelStage(job Job, stage Stage, cause error) (Job, error) {
 	state := job.stage(stage)
-	if state.Status == StatusRunning {
+	if state.Status == StatusRunning || state.Status == StatusFailed {
 		_ = job.Transition(stage, StatusCancelled, "", c.config.Now())
 		_ = c.store.Save(context.Background(), job)
 	}
