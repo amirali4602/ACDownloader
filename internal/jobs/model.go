@@ -127,7 +127,7 @@ func validStageState(s StageState) bool {
 	default:
 		return false
 	}
-	if s.Attempts < 0 || len(s.LastErrorCode) > 64 {
+	if s.Attempts < 0 || len(s.LastErrorCode) > 64 || s.UpdatedAt.IsZero() {
 		return false
 	}
 	for _, r := range s.LastErrorCode {
