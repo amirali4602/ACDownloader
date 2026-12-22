@@ -27,6 +27,7 @@ func TestDownloadFileResumesWithMatchingETag(t *testing.T) {
 			w.Header().Set("Content-Length", "10")
 			w.WriteHeader(http.StatusOK)
 			_, _ = io.WriteString(w, payload[:5])
+			w.(http.Flusher).Flush()
 			if h, ok := w.(http.Hijacker); ok {
 				conn, _, err := h.Hijack()
 				if err == nil {
@@ -107,6 +108,7 @@ func TestDownloadFileRangeIgnoredRestartsFromZero(t *testing.T) {
 			w.Header().Set("Content-Length", "8")
 			w.WriteHeader(http.StatusOK)
 			_, _ = io.WriteString(w, "part")
+			w.(http.Flusher).Flush()
 			if h, ok := w.(http.Hijacker); ok {
 				conn, _, err := h.Hijack()
 				if err == nil {
@@ -147,6 +149,7 @@ func TestDownloadFileNoRangeSupportDoesNotPersistPartial(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Length", "10")
 		_, _ = io.WriteString(w, "short")
+		w.(http.Flusher).Flush()
 		if h, ok := w.(http.Hijacker); ok {
 			conn, _, err := h.Hijack()
 			if err == nil {
