@@ -124,7 +124,15 @@ func validStageState(s StageState) bool {
 	default:
 		return false
 	}
-	return s.Attempts >= 0 && !strings.ContainsAny(s.LastErrorCode, "\r\n?&")
+	if s.Attempts < 0 || len(s.LastErrorCode) > 64 {
+		return false
+	}
+	for _, r := range s.LastErrorCode {
+		if !((r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '_' || r == '-') {
+			return false
+		}
+	}
+	return true
 }
 
 func (j *Job) Transition(stage Stage, next Status, errorCode string, now time.Time) error {
@@ -141,7 +149,7 @@ func (j *Job) Transition(stage Stage, next Status, errorCode string, now time.Ti
 		return ErrInvalidJob
 	}
 	current := state.Status
-	allowed := (current == StatusPending && next == StatusRunning) ||
+	allowed := (current == StatusPending && (next == StatusRunning || next == StatusCancelled)) ||
 		(current == StatusRunning && (next == StatusSucceeded || next == StatusFailed || next == StatusCancelled)) ||
 		(current == StatusFailed && (next == StatusPending || next == StatusCancelled)) ||
 		(current == StatusCancelled && next == StatusPending)
