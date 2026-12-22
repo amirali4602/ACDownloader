@@ -304,3 +304,10 @@ Latest validated implementation head: `410ee833980821753c95a8e364e35378b906f117`
 - [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044090645) on the same exact SHA.
 - Security review found that underlying HTTP client errors can embed signed request URLs. Downloader and pool error logs now emit error types rather than raw error strings; URL fields remain redacted. Tests cover both direct downloader and pool log paths with synthetic signed query values.
 - PR #25 remains draft and unmerged pending final review against every Issue #24 acceptance criterion. Refresh live state before acting.
+
+## Latest exact-head verification — 2026-12-22
+
+Current PR #25 head: `c2b36a591945a3f3a3f48de27730165a373171f6`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597961) on the exact head, including Linux tests/race, module tidy, dependency/license report, Windows cross-compilation, vet/build and Windows downloader runtime.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597875) on the exact same head.
+- PR #25 remains draft and unmerged; final review against Issue #24 remains before marking ready.
