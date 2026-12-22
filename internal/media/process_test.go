@@ -84,7 +84,7 @@ func testOptions(t *testing.T, mode string) FFmpegOptions {
 		Executable:     os.Args[0],
 		Timeout:        5 * time.Second,
 		MaxOutputBytes: 1024,
-		FFprobe:        recording.FFprobeOptions{
+		FFprobe: recording.FFprobeOptions{
 			Executable:     os.Args[0],
 			Timeout:        5 * time.Second,
 			MaxOutputBytes: 4096,
