@@ -368,7 +368,11 @@ func downloadOneWithOverwrite(
 		return result, false, err
 	}
 
-	if _, writeErr := fmt.Fprint(output, "\033[1;33m⚠  Directory already exists.\033[0m Overwrite? [y/N]: "); writeErr != nil {
+	_, writeErr := fmt.Fprint(
+		output,
+		"\033[1;33m⚠  Directory already exists.\033[0m Overwrite? [y/N]: ",
+	)
+	if writeErr != nil {
 		return downloader.Result{}, false, writeErr
 	}
 	response, readErr := reader.ReadString('\n')
