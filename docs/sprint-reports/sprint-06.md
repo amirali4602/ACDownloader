@@ -15,7 +15,7 @@ Branch: `feat/sprint-06-app-download-service`.
 ### Planned scope
 
 - Add an injectable `internal/app` download service and typed request/result boundary.
-- Move download orchestration out of `cmd/download.go` while preserving current command compatibility.
+- Move download orchestration out of `cmd/download.go` while preserving current command compatibility. (The first extraction now routes sequential and concurrent download execution through the service.)
 - Keep terminal output, progress presentation and interactive overwrite prompts in `cmd`.
 - Propagate cancellation and retain bounded concurrency, per-recording outcomes and aggregate failure reporting.
 - Test with deterministic fake downloaders; no private recording or Adobe Connect credentials in CI.
@@ -43,3 +43,12 @@ Sprint 5 merge SHA: `890a3c1ef1cf73cab89ac028ecbbc413dec20214`.
 
 - [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397963).
 - [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397899).
+
+
+## Implementation progress — PR #25 (draft)
+
+- Added `internal/app.DownloadService` with an injectable `RecordingDownloader` interface, bounded worker count, stable input-order results, per-item errors and aggregate failure reporting.
+- Context cancellation is propagated to active downloads; inputs not started after cancellation receive explicit cancelled outcomes.
+- Updated `cmd/download.go` so both concurrent and sequential download execution delegate to the application service. Cobra retains terminal output and interactive overwrite prompting.
+- Deterministic tests cover empty input, mixed outcomes, cancellation and worker concurrency limits.
+- [Draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25) is intentionally not ready for review yet. Command-level regression coverage and exact-head CI validation remain.
