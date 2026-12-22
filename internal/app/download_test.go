@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"reflect"
 	"sync"
 	"testing"
 	"time"
@@ -170,9 +171,9 @@ func TestDownloadBatchUsesPerItemProgressCallbacks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	callbacks := make(map[int]downloader.ProgressCallback)
+	callbacks := make([]downloader.ProgressCallback, 2)
 	got, err := service.DownloadBatch(context.Background(), DownloadRequest{
-		URLs: []string{"one", "two"},
+		URLs:        []string{"one", "two"},
 		Concurrency: 2,
 		ProgressFor: func(index int, _ string) downloader.ProgressCallback {
 			callback := func(int64, int64) {}
@@ -183,10 +184,13 @@ func TestDownloadBatchUsesPerItemProgressCallbacks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got.Items) != 2 || len(callbacks) != 2 {
-		t.Fatalf("got %d items and %d progress callbacks, want 2 each", len(got.Items), len(callbacks))
+	if len(got.Items) != 2 {
+		t.Fatalf("got %d items, want 2", len(got.Items))
 	}
 	if callbacks[0] == nil || callbacks[1] == nil {
 		t.Fatal("each item must receive a progress callback")
+	}
+	if reflect.ValueOf(callbacks[0]).Pointer() == reflect.ValueOf(callbacks[1]).Pointer() {
+		t.Fatal("recordings must not share progress callback state")
 	}
 }
