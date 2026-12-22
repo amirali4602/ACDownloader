@@ -317,8 +317,12 @@ func (c *Coordinator) runStage(ctx context.Context, job Job, stage Stage) (Job, 
 func (c *Coordinator) cancelStage(job Job, stage Stage, cause error) (Job, error) {
 	state := job.stage(stage)
 	if state.Status == StatusRunning || state.Status == StatusFailed || state.Status == StatusPending {
-		_ = job.Transition(stage, StatusCancelled, "", c.config.Now())
-		_ = c.store.Save(context.Background(), job)
+		if err := job.Transition(stage, StatusCancelled, "", c.config.Now()); err != nil {
+			return job, errors.Join(cause, err)
+		}
+		if err := c.store.Save(context.Background(), job); err != nil {
+			return job, errors.Join(cause, err)
+		}
 	}
 	return job, cause
 }
