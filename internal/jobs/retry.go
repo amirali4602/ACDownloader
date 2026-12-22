@@ -34,12 +34,13 @@ func (p RetryPolicy) NextDelay(attempt int, err error, retryAfter string, now ti
 	}
 	exponent := math.Min(float64(attempt-1), 30)
 	delay := time.Duration(float64(p.BaseDelay) * math.Pow(2, exponent))
-	if delay > p.MaxDelay {
-		delay = p.MaxDelay
-	}
+	delay = min(delay, p.MaxDelay)
 	random := 0.5
 	if p.Random != nil {
 		random = p.Random()
+	}
+	if math.IsNaN(random) {
+		random = 0.5
 	}
 	random = max(random, 0)
 	random = min(random, 1)
