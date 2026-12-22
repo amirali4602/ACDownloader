@@ -147,9 +147,6 @@ func Process(
 		_ = os.Remove(temporaryPath)
 		return OutputValidation{}, ErrInvalidRequest
 	}
-	if err := os.Remove(temporaryPath); err != nil {
-		return OutputValidation{}, ErrInvalidRequest
-	}
 	defer func() { _ = os.Remove(temporaryPath) }()
 
 	executable, err := resolveExecutable(options.Executable)
@@ -176,6 +173,7 @@ func Process(
 	}
 	commandContext, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
+	args = append([]string{"-nostdin", "-y"}, args...)
 	command := exec.CommandContext(commandContext, executable, args...)
 	stdout := &boundedOutput{limit: limit}
 	stderr := &boundedOutput{limit: limit}
@@ -235,6 +233,9 @@ func ValidateOutput(
 	}
 	inspection, err := recording.InspectMedia(ctx, path, options)
 	if err != nil {
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			return OutputValidation{}, err
+		}
 		return OutputValidation{}, &ValidationError{Reason: ValidationReasonProbeFailed}
 	}
 	formatName := strings.ToLower(inspection.Format.Name)
