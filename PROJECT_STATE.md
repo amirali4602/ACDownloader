@@ -12,3 +12,12 @@
 - Implementation branch: `feat/sprint-06-app-download-service`, created from the verified main merge SHA above. No implementation PR has been opened yet.
 - Sprint 6 initial scope excludes new inspect/process/retry commands, config-file design and GUI; those follow-up tasks must build on the shared service boundary.
 - Keep all future PRs unmerged until the user explicitly approves.
+
+
+## Sprint 6 implementation update — PR #25 (2026-12-22)
+
+- [Draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25) is open for Issue #24 on `feat/sprint-06-app-download-service`.
+- `internal/app.DownloadService` provides an injectable downloader boundary, bounded batch concurrency, stable input-order results, per-item errors and aggregate batch errors.
+- Both sequential and concurrent download execution in `cmd/download.go` now delegate through the application service. CLI prompting and presentation remain in Cobra.
+- Deterministic service tests cover empty input, mixed outcomes, cancellation and concurrency bounds.
+- PR remains draft. Command-level regression tests and exact final-head CI validation are still required. Do not mark Issue #24 complete yet.
