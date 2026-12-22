@@ -39,6 +39,7 @@ type DownloadRequest struct {
 	URLs        []string
 	Options     downloader.Options
 	Concurrency int
+	ProgressFor func(index int, url string) downloader.ProgressCallback
 }
 
 // DownloadItemResult preserves the input index and URL alongside its outcome.
@@ -85,7 +86,11 @@ func (s *DownloadService) DownloadBatch(ctx context.Context, request DownloadReq
 				if err := ctx.Err(); err != nil {
 					item.Err = err
 				} else {
-					item.Result, item.Err = s.downloader.Download(ctx, item.URL, request.Options)
+					options := request.Options
+					if request.ProgressFor != nil {
+						options.OnProgress = request.ProgressFor(index, item.URL)
+					}
+					item.Result, item.Err = s.downloader.Download(ctx, item.URL, options)
 				}
 				result.Items[index] = item
 			}
