@@ -115,3 +115,12 @@ Issue #22 implementation and cross-platform tests passed in GitHub Actions on PR
 ## Read-only inspection CLI (Sprint 6, Issue #26)
 
 A local inspection command is being added in draft PR #27. It composes the existing manifest, fixture-observed XML parser, local FFprobe adapter, evidence-correlation report and processing planner into a deterministic JSON report. It does not fetch remote resources, read credential-bearing metadata contents, extract archives, run FFmpeg or modify files. Unsupported or malformed XML and media inspection failures are reported as safe diagnostics; an incomplete evidence set must not be represented as a complete processing plan. The planner continues to block FLV/F4V reconstruction where ordering, clock mapping, stream identity or synchronization evidence is unresolved.
+
+
+## Read-only inspection CLI — available (Sprint 6, Issue #26)
+
+The merged `adobeconnectdl inspect <recording-directory>` command emits a versioned JSON report containing the local manifest, recognized XML evidence, FFprobe media facts, evidence correlation and the current processing plan. It is local-only and read-only. Missing FFprobe and per-file parse/inspection failures are represented as safe diagnostics; an incomplete evidence set must not be reported as a complete processing plan.
+
+Post-merge Go quality gates and lint passed on merge SHA `e40ad3b052bea268265d48978c017bcddbc02cef`: [quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864), [lint](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846).
+
+Issue #28 will add plan-gated validation of an existing local MP4. It does not enable FFmpeg processing or FLV/F4V reconstruction.
