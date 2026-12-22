@@ -263,3 +263,181 @@ func TestResumeMetadataRejectsMalformedContent(t *testing.T) {
 		t.Fatal("expected malformed metadata error")
 	}
 }
+
+func seedResumeState(t *testing.T, dest, rawURL, validatorType, validatorValue string, total int64, partial string) {
+	t.Helper()
+	part, metadata := resumePaths(dest)
+	if err := os.WriteFile(part, []byte(partial), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	key, err := resumeURLKey(rawURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := writeResumeMetadata(metadata, resumeMetadata{
+		Version: resumeMetadataVersion, URLKey: key, ValidatorType: validatorType,
+		ValidatorValue: validatorValue, TotalSize: total,
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDownloadFileResumesWithLastModified(t *testing.T) {
+	const modified = "Mon, 02 Jan 2006 15:04:05 GMT"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Range") != "bytes=4-" || r.Header.Get("If-Range") != modified {
+			t.Errorf("unexpected resume headers: Range=%q If-Range=%q", r.Header.Get("Range"), r.Header.Get("If-Range"))
+		}
+		w.Header().Set("Last-Modified", modified)
+		w.Header().Set("Content-Range", "bytes 4-7/8")
+		w.Header().Set("Content-Length", "4")
+		w.WriteHeader(http.StatusPartialContent)
+		_, _ = io.WriteString(w, "efgh")
+	}))
+	defer server.Close()
+
+	dest := filepath.Join(t.TempDir(), "asset.bin")
+	seedResumeState(t, dest, server.URL, "last-modified", modified, 8, "abcd")
+	if err := New(server.Client()).downloadFile(
+		context.Background(), server.URL, dest,
+		downloadOptions{Kind: fileKindBinary}, nil,
+	); err != nil {
+		t.Fatal(err)
+	}
+	assertFileContent(t, dest, []byte("abcdefgh"))
+}
+
+func TestDownloadFileChangedValidatorAndMalformedRangeRestart(t *testing.T) {
+	tests := []struct {
+		name          string
+		contentRange  string
+		responseETag  string
+	}{
+		{name: "changed validator", contentRange: "bytes 4-7/8", responseETag: "\"v2\""},
+		{name: "malformed range", contentRange: "bytes 4-7/*", responseETag: "\"v1\""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var requests atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch requests.Add(1) {
+				case 1:
+					if r.Header.Get("Range") != "bytes=4-" {
+						t.Errorf("Range = %q", r.Header.Get("Range"))
+					}
+					w.Header().Set("ETag", tt.responseETag)
+					w.Header().Set("Content-Range", tt.contentRange)
+					w.Header().Set("Content-Length", "4")
+					w.WriteHeader(http.StatusPartialContent)
+					_, _ = io.WriteString(w, "junk")
+				case 2:
+					if r.Header.Get("Range") != "" {
+						t.Errorf("restart request retained Range: %q", r.Header.Get("Range"))
+					}
+					w.Header().Set("Content-Length", "8")
+					_, _ = io.WriteString(w, "fullfile")
+				default:
+					t.Errorf("unexpected request %d", requests.Load())
+				}
+			}))
+			defer server.Close()
+
+			dest := filepath.Join(t.TempDir(), "asset.bin")
+			seedResumeState(t, dest, server.URL, "etag", "\"v1\"", 8, "part")
+			if err := New(server.Client()).downloadFile(
+				context.Background(), server.URL, dest,
+				downloadOptions{Kind: fileKindBinary}, nil,
+			); err != nil {
+				t.Fatal(err)
+			}
+			assertFileContent(t, dest, []byte("fullfile"))
+			if requests.Load() != 2 {
+				t.Fatalf("requests = %d, want 2", requests.Load())
+			}
+		})
+	}
+}
+
+func TestDownloadFileCancellationRetainsDurablePartialForResume(t *testing.T) {
+	const modified = "Mon, 02 Jan 2006 15:04:05 GMT"
+	started := make(chan struct{})
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch requests.Add(1) {
+		case 1:
+			if r.Header.Get("Range") != "bytes=4-" {
+				t.Errorf("Range = %q", r.Header.Get("Range"))
+			}
+			w.Header().Set("Last-Modified", modified)
+			w.Header().Set("Content-Range", "bytes 4-6/9")
+			w.Header().Set("Content-Length", "5")
+			w.WriteHeader(http.StatusPartialContent)
+			_, _ = io.WriteString(w, "efg")
+			w.(http.Flusher).Flush()
+			close(started)
+			<-r.Context().Done()
+		case 2:
+			if r.Header.Get("Range") != "bytes=7-" {
+				t.Errorf("Range = %q", r.Header.Get("Range"))
+			}
+			w.Header().Set("Last-Modified", modified)
+			w.Header().Set("Content-Range", "bytes 7-8/9")
+			w.Header().Set("Content-Length", "2")
+			w.WriteHeader(http.StatusPartialContent)
+			_, _ = io.WriteString(w, "hi")
+		default:
+			t.Errorf("unexpected request %d", requests.Load())
+		}
+	}))
+	defer server.Close()
+
+	dest := filepath.Join(t.TempDir(), "asset.bin")
+	seedResumeState(t, dest, server.URL, "last-modified", modified, 9, "abcd")
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() {
+		done <- New(server.Client()).downloadFile(
+			ctx, server.URL, dest, downloadOptions{Kind: fileKindBinary}, nil,
+		)
+	}()
+	<-started
+	cancel()
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled transfer error = %v", err)
+	}
+
+	part, _ := resumePaths(dest)
+	if info, err := os.Stat(part); err != nil || info.Size() != 7 {
+		t.Fatalf("durable partial size/stat = %v, %v", info, err)
+	}
+	if err := New(server.Client()).downloadFile(
+		context.Background(), server.URL, dest,
+		downloadOptions{Kind: fileKindBinary}, nil,
+	); err != nil {
+		t.Fatal(err)
+	}
+	assertFileContent(t, dest, []byte("abcdefghi"))
+}
+
+func TestDownloadFileResumeFailurePreservesExistingDestination(t *testing.T) {
+	const modified = "Mon, 02 Jan 2006 15:04:05 GMT"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer server.Close()
+
+	dest := filepath.Join(t.TempDir(), "asset.bin")
+	original := []byte("previous-complete-file")
+	if err := os.WriteFile(dest, original, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	seedResumeState(t, dest, server.URL, "last-modified", modified, 8, "part")
+	err := New(server.Client()).downloadFile(
+		context.Background(), server.URL, dest,
+		downloadOptions{Kind: fileKindBinary}, nil,
+	)
+	if err == nil || !errors.Is(err, ErrTransient) {
+		t.Fatalf("resume error = %v, want transient", err)
+	}
+	assertFileContent(t, dest, original)
+}
