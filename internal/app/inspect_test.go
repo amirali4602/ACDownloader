@@ -10,6 +10,17 @@ import (
 	"testing"
 )
 
+const inspectHelperMode = "ACDOWNLOADER_APP_TEST_FFPROBE_MODE"
+const inspectHelperOutput = "ACDOWNLOADER_APP_TEST_FFPROBE_OUTPUT"
+
+func init() {
+	if os.Getenv(inspectHelperMode) != "json" {
+		return
+	}
+	_, _ = os.Stdout.WriteString(os.Getenv(inspectHelperOutput))
+	os.Exit(0)
+}
+
 func TestInspectEmptyDirectoryProducesDeterministicNoMediaReport(t *testing.T) {
 	root := t.TempDir()
 	service := NewInspectService()
@@ -79,6 +90,64 @@ func TestInspectHonorsCancellation(t *testing.T) {
 	_, err := NewInspectService().Inspect(ctx, InspectRequest{Directory: root})
 	if err == nil || !errors.Is(err, context.Canceled) {
 		t.Fatalf("Inspect() error = %v, want context.Canceled", err)
+	}
+}
+func TestInspectBuildsEvidenceBackedPlansForMediaCandidates(t *testing.T) {
+	payload := `{"format":{"format_name":"mov,mp4,m4a","start_time":"0.0","duration":"12.0"},"streams":[{"index":0,"codec_type":"video","codec_name":"h264"}]}`
+	t.Setenv(inspectHelperMode, "json")
+	t.Setenv(inspectHelperOutput, payload)
+
+	for _, test := range []struct {
+		name       string
+		mediaFiles []string
+		wantStatus string
+	}{
+		{name: "single mp4", mediaFiles: []string{"lecture.mp4"}, wantStatus: "validation_required"},
+		{name: "multiple mp4", mediaFiles: []string{"a.mp4", "b.mp4"}, wantStatus: "ambiguous_media_candidates"},
+		{name: "segments remain blocked", mediaFiles: []string{"camera.flv", "screen.f4v"}, wantStatus: "reconstruction_blocked"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root := t.TempDir()
+			xml := []byte(`<root><Message time="100"><Number>42</Number></Message></root>`)
+			if err := os.WriteFile(filepath.Join(root, "indexstream.xml"), xml, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			for _, name := range test.mediaFiles {
+				if err := os.WriteFile(filepath.Join(root, name), []byte("fake media"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			report, err := NewInspectService().Inspect(context.Background(), InspectRequest{
+				Directory: root,
+				FFprobe: recording.FFprobeOptions{Executable: os.Args[0]},
+			})
+			if err != nil {
+				t.Fatalf("Inspect() error = %v", err)
+			}
+			if report.Plan == nil || string(report.Plan.Status) != test.wantStatus {
+				t.Fatalf("processing plan = %#v, want status %q", report.Plan, test.wantStatus)
+			}
+			if len(report.Diagnostics) != 0 {
+				t.Fatalf("unexpected diagnostics: %#v", report.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestInspectReportsMalformedXMLAsSafeDiagnostic(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "indexstream.xml"), []byte("<root><Message>"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	report, err := NewInspectService().Inspect(context.Background(), InspectRequest{Directory: root})
+	if err != nil {
+		t.Fatalf("Inspect() error = %v", err)
+	}
+	if len(report.Diagnostics) != 1 || report.Diagnostics[0].Code != "xml_parse_failed" {
+		t.Fatalf("unexpected diagnostics: %#v", report.Diagnostics)
+	}
+	if report.Plan == nil || string(report.Plan.Status) != "no_media_candidates" {
+		t.Fatalf("unexpected processing plan: %#v", report.Plan)
 	}
 }
 
