@@ -15,6 +15,7 @@ type fakeRecordingDownloader struct {
 	calls   []string
 	failURL string
 	block   <-chan struct{}
+	started chan struct{}
 }
 
 func (f *fakeRecordingDownloader) Download(
@@ -25,6 +26,9 @@ func (f *fakeRecordingDownloader) Download(
 	f.mu.Lock()
 	f.calls = append(f.calls, rawURL)
 	f.mu.Unlock()
+	if f.started != nil {
+		f.started <- struct{}{}
+	}
 	if f.block != nil {
 		select {
 		case <-ctx.Done():
@@ -212,5 +216,45 @@ func TestDownloadBatchRejectsBlankRecordingURL(t *testing.T) {
 	}
 	if len(got.Items) != 2 || !errors.Is(got.Items[1].Err, ErrEmptyRecordingURL) {
 		t.Fatalf("blank URL outcome = %#v", got.Items)
+	}
+}
+
+func TestDownloadBatchCancelsActiveDownload(t *testing.T) {
+	fake := &fakeRecordingDownloader{
+		block:   make(chan struct{}),
+		started: make(chan struct{}, 1),
+	}
+	service, err := NewDownloadService(fake)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	type outcome struct {
+		result DownloadBatchResult
+		err    error
+	}
+	done := make(chan outcome, 1)
+	go func() {
+		result, err := service.DownloadBatch(ctx, DownloadRequest{
+			URLs: []string{"https://example.com/recording"},
+			Concurrency: 1,
+		})
+		done <- outcome{result: result, err: err}
+	}()
+	select {
+	case <-fake.started:
+	case <-time.After(time.Second):
+		t.Fatal("download did not start")
+	}
+	cancel()
+	select {
+	case got := <-done:
+		if !errors.Is(got.err, ErrBatchFailed) ||
+			!errors.Is(got.result.Items[0].Err, context.Canceled) {
+			t.Fatalf("unexpected cancellation outcome: %#v", got)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("active download did not stop after cancellation")
 	}
 }
