@@ -242,7 +242,12 @@ Examples:
 				for _, warning := range item.Result.Warnings {
 					Logger.Warn(warning)
 				}
-				fmt.Fprintf(cmd.OutOrStdout(), "\n\033[32m✓\033[0m Saved recording %q to %s\n", item.Result.Title, item.Result.RootDir)
+				fmt.Fprintf(
+					cmd.OutOrStdout(),
+					"\n\033[32m✓\033[0m Saved recording %q to %s\n",
+					item.Result.Title,
+					item.Result.RootDir,
+				)
 				successful++
 			}
 			if batchErr != nil {
