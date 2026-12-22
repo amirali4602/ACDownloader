@@ -2,8 +2,10 @@ package app
 
 import (
 	"context"
+	"errors"
 	"encoding/json"
 	"os"
+	"strings"
 	"path/filepath"
 	"testing"
 )
@@ -55,8 +57,7 @@ func TestInspectReportsUnknownAssetWithoutReadingItsContents(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if contains := string(encoded); contains == "" || 
-		containsSecret(contains, "do-not-copy") {
+	if contains := string(encoded); contains == "" || strings.Contains(contains, "do-not-copy") {
 		t.Fatal("inspection report exposed arbitrary asset contents")
 	}
 }
@@ -76,21 +77,8 @@ func TestInspectHonorsCancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	_, err := NewInspectService().Inspect(ctx, InspectRequest{Directory: root})
-	if err == nil || err != context.Canceled {
+	if err == nil || !errors.Is(err, context.Canceled) {
 		t.Fatalf("Inspect() error = %v, want context.Canceled", err)
 	}
 }
 
-func containsSecret(value, secret string) bool {
-	return len(secret) > 0 && len(value) >= len(secret) && 
-		stringContains(value, secret)
-}
-
-func stringContains(value, target string) bool {
-	for i := 0; i+len(target) <= len(value); i++ {
-		if value[i:i+len(target)] == target {
-			return true
-		}
-	}
-	return false
-}
