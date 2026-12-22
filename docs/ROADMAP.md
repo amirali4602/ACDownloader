@@ -56,3 +56,10 @@ Sprint 5 is complete: PR #23 / Issue #22 merged at `890a3c1ef1cf73cab89ac028ecbb
 Sprint 6 is active. Issue #24 is implemented in progress through [draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25), branch `feat/sprint-06-app-download-service`. The shared download service is used by both sequential and concurrent CLI acquisition. Cobra retains prompts and presentation; overwrite retry, public flags, URL-file parsing and URL redaction have regression tests. PR #25 remains draft pending final exact-head CI and review.
 
 Next Sprint 6 tasks after Issue #24: process-existing-assets and inspect/validate commands; retry/resume and batch-manifest workflows; configuration and command help. Each must be separately scoped. GUI remains Sprint 7. Do not infer or implement unsupported FLV/F4V reconstruction.
+
+
+## Sprint 6 authoritative update — 2026-12-22
+
+Issue #24 / PR #25 is complete and merged at `a507b975e559f62941d615b9a1c390510b9da1a4`; post-merge Go quality gates (run 51060496361) and lint (run 51060496340) passed. The shared download application service is now the acquisition boundary used by the CLI.
+
+Issue #26 is the next focused task: expose the existing local inspection pipeline through a read-only CLI command. It is in draft PR #27 on `feat/sprint-06-read-only-inspect`. Subsequent tasks should separately cover process-existing-assets / safe MP4 validation, retry/resume and batch manifests, then configuration. No FLV/F4V reconstruction should be enabled without authoritative ordering, clock mapping, stream identity and synchronization evidence.

@@ -58,8 +58,8 @@ const (
 )
 
 type InspectedMediaAsset struct {
-	SourcePath string
-	Inspection MediaInspection
+	SourcePath string          `json:"source_path"`
+	Inspection MediaInspection `json:"inspection"`
 }
 
 type ProcessingCandidate struct {

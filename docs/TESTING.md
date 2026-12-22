@@ -66,3 +66,18 @@ In addition to service tests for empty requests, mixed outcomes, cancellation, b
 ### Signed URL logging safety
 
 Synthetic failing HTTP clients return errors containing request URLs with secret query values. Tests assert that neither the direct downloader logger nor the worker-pool logger exposes those values. CLI tests separately cover userinfo, query and fragment redaction in URL summaries.
+
+
+## Sprint 6 — local inspect workflow (Issue #26)
+
+The read-only inspection service must be tested without Adobe Connect credentials or private recordings. Cover deterministic JSON for unchanged directories, empty/no-media roots, mixed asset kinds, recognized and unsupported/malformed XML, FFprobe missing/failure/timeout/cancellation, one and multiple MP4 candidates, FLV/F4V-only sets, incomplete inspection diagnostics, relative-path provenance and exclusion of arbitrary metadata contents. Use fake FFprobe child processes and existing anonymized XML fixtures. Verify inspection never writes to or modifies source files and that no absolute paths, signed URLs, cookies, tokens or raw process diagnostics enter the report. Run Linux race tests, Windows runtime tests, Windows cross-compilation, vet/build, dependency/license checks and lint on the exact PR head.
+
+
+### Issue #26 implementation validation
+
+The initial inspection implementation adds deterministic app-service tests for empty directories, unknown-file content exclusion, invalid roots, cancellation, single/multiple MP4 planning, FLV/F4V reconstruction blocking and malformed XML diagnostics. The exact implementation head `a1262950d3e559d150e384e81017f5d4568beb50` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51063206310) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51063206233).
+
+The inspection test suite also verifies that a missing FFprobe executable and a failing FFprobe process produce safe diagnostics, that raw FFprobe stderr is not serialized, that parent-context cancellation is propagated, and that the Cobra `inspect` command emits the versioned JSON report.
+
+
+The multi-media correlation regression test verifies that the `-1` media-observation index for a `no_candidate` relationship remains unchanged when per-media correlation reports are combined. This prevents a later report from converting a valid no-candidate marker into an invalid positive index.

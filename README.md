@@ -80,3 +80,8 @@ Use ACDownloader only for recordings and materials you are authorized to access.
 ## License
 
 The inherited upstream code is distributed under the MIT License. Preserve the original copyright and permission notice in [LICENSE](LICENSE). Third-party dependencies and bundled tools have separate license terms; see [DEPENDENCIES.md](DEPENDENCIES.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The MIT license does not override those separate obligations.
+
+
+## Local inspection workflow
+
+The Sprint 6 inspection workflow is being developed in [PR #27](https://github.com/amirali4602/ACDownloader/pull/27). Once merged, `adobeconnectdl inspect <recording-directory>` will produce a read-only, versioned JSON report of the existing local asset inventory, recognized XML evidence, FFprobe media facts, evidence correlation and processing plan. It will not download, extract, modify or reconstruct media. FLV/F4V-only recordings remain blocked from reconstruction unless authoritative ordering and synchronization evidence becomes available.
