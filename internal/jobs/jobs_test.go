@@ -201,3 +201,13 @@ func TestJobRejectsProcessingBeforeAcquisition(t *testing.T) {
 		t.Fatalf("invalid stage ordering error = %v", err)
 	}
 }
+
+func TestNewNormalizesRecordingURLWithoutScheme(t *testing.T) {
+	job, err := New("example.test/recording", "Lecture", "", "", time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if job.RecordingURL != "https://example.test/recording" {
+		t.Fatalf("normalized URL = %q", job.RecordingURL)
+	}
+}
