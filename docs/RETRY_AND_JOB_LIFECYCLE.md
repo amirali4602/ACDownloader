@@ -76,3 +76,6 @@ Byte-range resume is tracked separately in [Issue #22](https://github.com/amiral
 The downloader's resumable transfer path is separate from job retry scheduling. A transfer may retain a partial file only when the server advertised byte ranges and returned a strong ETag or valid Last-Modified validator. On continuation it sends Range and If-Range and appends only after strict Content-Range, validator, total-size and body-length checks.
 
 If the server ignores Range (200), rejects the range (416), changes the validator or returns malformed/inconsistent 206 metadata, the downloader discards the partial state and starts a fresh full transfer. Partial metadata contains a SHA-256 URL resource fingerprint but no raw URL, query string, credentials, cookies or signed values. The job coordinator remains responsible for bounded retry scheduling; resume does not add its own retry loop.
+
+
+Issue #22 CI validation passed on PR head `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335). The job coordinator remains the owner of bounded retries; the transfer layer only retains and validates eligible partial bytes.
