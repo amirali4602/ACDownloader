@@ -13,3 +13,8 @@
 ## Sprint 6 implementation progress — PR #25
 
 [Draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25) currently implements the reusable download service and routes both sequential and concurrent CLI download paths through it. The service returns stable per-input outcomes, aggregates failures, and enforces a bounded worker count. Cobra retains prompts and presentation. Command regression tests and exact final-head CI validation remain before the PR can be marked ready.
+
+
+### Sprint 6 progress update
+
+The shared download service is now used by sequential and concurrent CLI acquisition. The CLI retains prompts/presentation, and signed URL values are redacted from diagnostics. Command regression tests cover flags, URL-file parsing and interactive overwrite decisions. PR #25 remains draft until the current exact-head quality-gate and lint runs pass.
