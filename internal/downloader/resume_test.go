@@ -56,7 +56,7 @@ func TestDownloadFileResumesWithMatchingETag(t *testing.T) {
 	dl := New(server.Client())
 	err := dl.downloadFile(
 		context.Background(),
-		server.URL+"/asset",
+		server.URL+"/asset?session=secret-token,
 		dest,
 		downloadOptions{Kind: fileKindBinary},
 		nil,
@@ -79,7 +79,7 @@ func TestDownloadFileResumesWithMatchingETag(t *testing.T) {
 
 	if err := dl.downloadFile(
 		context.Background(),
-		server.URL+"/asset",
+		server.URL+"/asset?session=secret-token,
 		dest,
 		downloadOptions{Kind: fileKindBinary},
 		nil,
@@ -440,4 +440,26 @@ func TestDownloadFileResumeFailurePreservesExistingDestination(t *testing.T) {
 		t.Fatalf("resume error = %v, want transient", err)
 	}
 	assertFileContent(t, dest, original)
+}
+
+func TestDownloadFileRejectsUnsolicitedPartialResponse(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Range", "bytes 0-3/8")
+		w.Header().Set("Content-Length", "4")
+		w.WriteHeader(http.StatusPartialContent)
+		_, _ = io.WriteString(w, "part")
+	}))
+	defer server.Close()
+
+	dest := filepath.Join(t.TempDir(), "asset.bin")
+	err := New(server.Client()).downloadFile(
+		context.Background(), server.URL, dest,
+		downloadOptions{Kind: fileKindBinary}, nil,
+	)
+	if err == nil || !errors.Is(err, ErrTransient) {
+		t.Fatalf("unsolicited partial response error = %v, want transient", err)
+	}
+	if _, statErr := os.Stat(dest); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("partial response was published: %v", statErr)
+	}
 }
