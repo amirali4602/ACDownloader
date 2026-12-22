@@ -196,3 +196,20 @@ func TestDownloadBatchUsesPerItemProgressCallbacks(t *testing.T) {
 		t.Fatalf("progress callbacks did not retain distinct recording identities: %d, %d", first, second)
 	}
 }
+
+func TestDownloadBatchRejectsBlankRecordingURL(t *testing.T) {
+	fake := &fakeRecordingDownloader{}
+	service, err := NewDownloadService(fake)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := service.DownloadBatch(context.Background(), DownloadRequest{
+		URLs: []string{"https://example.com/valid", "  "},
+	})
+	if !errors.Is(err, ErrBatchFailed) {
+		t.Fatalf("got %v, want aggregate batch error", err)
+	}
+	if len(got.Items) != 2 || !errors.Is(got.Items[1].Err, ErrEmptyRecordingURL) {
+		t.Fatalf("blank URL outcome = %#v", got.Items)
+	}
+}
