@@ -170,3 +170,16 @@ Build the safe media execution and output-validation foundation in a focused iss
 Refresh live GitHub state before acting. Sprint 0, 1, 2 and 3 are complete. PR #16 / Issue #16 merged into `main` as `c3de48019be40bbfb81da298ce31911228308628`. Post-merge Go quality gates passed at https://github.com/amirali4602/ACDownloader/actions/runs/50759040706 and lint passed at https://github.com/amirali4602/ACDownloader/actions/runs/50759040541; the Windows downloader runtime job passed.
 
 Sprint 4 Issue #17 / PR #17 is merged into `main` as `34f25746027b927d913f09e141c94a1d3d16c798`. Post-merge Go quality gates passed (run 50998342324) and lint passed (run 50998342294). Read `PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md` and `docs/sprint-reports/sprint-04.md`. Next, create/implement the focused safe FFmpeg execution and validated MP4/MKV output task. Keep FFmpeg execution bounded, cancellable and shell-free; validate with FFprobe before atomic promotion; preserve previous outputs on failure. Do not infer FLV/F4V segment ordering or synchronization from filenames, archive order, file size or timestamp magnitude. Keep docs synchronized and provide a continuation prompt at the end of each session.
+
+## Current continuation — Sprint 4 Issue #18 (2026-12-22)
+
+- Current base `main`: `b096f1059a51f6bfae3dbcb7be8a3460755c67c3`.
+- Implementation branch: `feat/sprint-04-safe-media-output`.
+- [Issue #18](https://github.com/amirali4602/ACDownloader/issues/18) is implemented in progress in [PR #18](https://github.com/amirali4602/ACDownloader/pull/18). PR remains open/draft pending CI and review; never merge without the user's explicit approval.
+- Implementation is in `internal/media/process.go`, `internal/media/process_test.go`, `internal/media/promote_unix.go` and `internal/media/promote_windows.go`.
+- The adapter runs FFmpeg shell-free with argument arrays, explicit executable lookup (default `ffmpeg` from PATH), bounded stdout/stderr, timeout/cancellation, unique sibling temporary output, FFprobe validation, explicit stream/container/duration expectations, typed validation reason codes and atomic promotion.
+- The Windows runtime job was expanded to test `internal/media` in addition to `internal/downloader`.
+- Six project docs were synchronized, including this handoff and the Sprint 4 report.
+- **Always use GitHub Actions CI/CD for Go tests and cross-platform verification when local tooling is unavailable.** A local Go 1.25 installation or local clone is not a prerequisite when GitHub Actions can run the checks. Verify actual workflow results and exact final PR head SHA before claiming success.
+- Next: inspect the actual PR #18 workflow results, fix any compile/test/lint failures on this branch, rerun/check CI on the latest head, and review the complete PR diff. Only after all checks pass should the PR be marked ready for user review. Do not merge without explicit approval.
+- Never infer FLV/F4V ordering or synchronization from filenames, archive order, file size or timestamp magnitude. Keep reconstruction disabled without authoritative ordering, clock mapping, stream identity and synchronization evidence.
