@@ -11,15 +11,15 @@ import (
 )
 
 type RetryPolicy struct {
-	MaxAttempts int
-	BaseDelay time.Duration
-	MaxDelay time.Duration
+	MaxAttempts    int
+	BaseDelay      time.Duration
+	MaxDelay       time.Duration
 	JitterFraction float64
-	Random func() float64
+	Random         func() float64
 }
 
 func DefaultRetryPolicy() RetryPolicy {
-	return RetryPolicy{MaxAttempts: 3, BaseDelay: time.Second, MaxDelay: 30*time.Second, JitterFraction: 0.2}
+	return RetryPolicy{MaxAttempts: 3, BaseDelay: time.Second, MaxDelay: 30 * time.Second, JitterFraction: 0.2}
 }
 
 func (p RetryPolicy) NextDelay(attempt int, err error, retryAfter string, now time.Time) (time.Duration, bool) {
@@ -29,29 +29,51 @@ func (p RetryPolicy) NextDelay(attempt int, err error, retryAfter string, now ti
 	}
 	exponent := math.Min(float64(attempt-1), 30)
 	delay := time.Duration(float64(p.BaseDelay) * math.Pow(2, exponent))
-	if delay > p.MaxDelay { delay = p.MaxDelay }
+	if delay > p.MaxDelay {
+		delay = p.MaxDelay
+	}
 	random := 0.5
-	if p.Random != nil { random = p.Random() }
-	if random < 0 { random = 0 }; if random > 1 { random = 1 }
+	if p.Random != nil {
+		random = p.Random()
+	}
+	if random < 0 {
+		random = 0
+	}
+	if random > 1 {
+		random = 1
+	}
 	factor := 1 + (random*2-1)*p.JitterFraction
-	delay = time.Duration(float64(delay)*factor)
-	if delay < 0 { delay = 0 }; if delay > p.MaxDelay { delay = p.MaxDelay }
+	delay = time.Duration(float64(delay) * factor)
+	delay = max(delay, 0)
+	delay = min(delay, p.MaxDelay)
 	// Retry-After is a server-requested minimum; never jitter below it.
-	if parsed, ok := ParseRetryAfter(retryAfter, now); ok && parsed > delay { delay = parsed }
+	if parsed, ok := ParseRetryAfter(retryAfter, now); ok && parsed > delay {
+		delay = parsed
+	}
 	return delay, true
 }
 
 func ParseRetryAfter(value string, now time.Time) (time.Duration, bool) {
-	if value == "" { return 0, false }
-	if seconds, err := strconv.Atoi(value); err == nil {
-		if seconds < 0 { return 0, false }
-		const maxSeconds = int64((1<<63 - 1) / int64(time.Second))
-		if int64(seconds) > maxSeconds { return time.Duration(1<<63 - 1), true }
-		return time.Duration(seconds)*time.Second, true
+	if value == "" {
+		return 0, false
+	}
+	if seconds, err := strconv.ParseInt(value, 10, 64); err == nil {
+		if seconds < 0 {
+			return 0, false
+		}
+		const maxSeconds = (1<<63 - 1) / int64(time.Second)
+		if seconds > maxSeconds {
+			return time.Duration(1<<63 - 1), true
+		}
+		return time.Duration(seconds) * time.Second, true
 	}
 	when, err := http.ParseTime(value)
-	if err != nil { return 0, false }
+	if err != nil {
+		return 0, false
+	}
 	delay := when.Sub(now)
-	if delay < 0 { delay = 0 }
+	if delay < 0 {
+		delay = 0
+	}
 	return delay, true
 }
