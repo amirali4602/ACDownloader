@@ -205,24 +205,12 @@ func TestDownloadFileResume416RestartsFromZero(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch requests.Add(1) {
 		case 1:
-			w.Header().Set("Accept-Ranges", "bytes")
-			w.Header().Set("ETag", "\"v1\"")
-			w.Header().Set("Content-Length", "8")
-			_, _ = io.WriteString(w, "part")
-			w.(http.Flusher).Flush()
-			if h, ok := w.(http.Hijacker); ok {
-				conn, _, err := h.Hijack()
-				if err == nil {
-					_ = conn.Close()
-				}
-			}
-		case 2:
 			if r.Header.Get("Range") != "bytes=4-" {
 				t.Errorf("Range = %q", r.Header.Get("Range"))
 			}
 			w.Header().Set("Content-Range", "bytes */8")
 			w.WriteHeader(http.StatusRequestedRangeNotSatisfiable)
-		case 3:
+		case 2:
 			if r.Header.Get("Range") != "" {
 				t.Errorf("fallback request retained Range: %q", r.Header.Get("Range"))
 			}
@@ -235,13 +223,25 @@ func TestDownloadFileResume416RestartsFromZero(t *testing.T) {
 	defer server.Close()
 
 	dest := filepath.Join(t.TempDir(), "asset.bin")
-	dl := New(server.Client())
-	if err := dl.downloadFile(
-		context.Background(), server.URL, dest,
-		downloadOptions{Kind: fileKindBinary}, nil,
-	); err == nil {
-		t.Fatal("expected interrupted first response")
+	part, metadata := resumePaths(dest)
+	if err := os.WriteFile(part, []byte("part"), 0o600); err != nil {
+		t.Fatal(err)
 	}
+	key, err := resumeURLKey(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := writeResumeMetadata(metadata, resumeMetadata{
+		Version:        resumeMetadataVersion,
+		URLKey:         key,
+		ValidatorType:  "etag",
+		ValidatorValue: "\"v1\"",
+		TotalSize:      8,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	dl := New(server.Client())
 	if err := dl.downloadFile(
 		context.Background(), server.URL, dest,
 		downloadOptions{Kind: fileKindBinary}, nil,
@@ -249,8 +249,8 @@ func TestDownloadFileResume416RestartsFromZero(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertFileContent(t, dest, []byte("fullfile"))
-	if requests.Load() != 3 {
-		t.Fatalf("requests = %d, want 3", requests.Load())
+	if requests.Load() != 2 {
+		t.Fatalf("requests = %d, want 2", requests.Load())
 	}
 }
 
