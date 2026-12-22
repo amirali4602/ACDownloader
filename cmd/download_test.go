@@ -157,3 +157,28 @@ func TestSafeURLForLogRedactsInvalidOrRelativeURLs(t *testing.T) {
 		}
 	}
 }
+
+func TestDownloadCommandRetainsPublicFlags(t *testing.T) {
+	tests := []struct {
+		name      string
+		shorthand string
+	}{
+		{name: "output", shorthand: "o"},
+		{name: "session"},
+		{name: "file", shorthand: "f"},
+		{name: "overwrite", shorthand: "y"},
+	}
+	for _, tt := range tests {
+		flag := downloadCmd.Flags().Lookup(tt.name)
+		if flag == nil {
+			t.Errorf("download command is missing --%s", tt.name)
+			continue
+		}
+		if flag.Shorthand != tt.shorthand {
+			t.Errorf("--%s shorthand = %q, want %q", tt.name, flag.Shorthand, tt.shorthand)
+		}
+	}
+	if downloadCmd.Args == nil {
+		t.Fatal("download command must retain argument validation")
+	}
+}
