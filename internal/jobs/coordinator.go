@@ -142,6 +142,15 @@ func (c *Coordinator) Submit(ctx context.Context, job Job) <-chan Result {
 // Resume reloads a persisted job and continues only the unfinished stage. A
 // stage left running by a previous process is marked interrupted and retried.
 func (c *Coordinator) Resume(ctx context.Context, id string) <-chan Result {
+	c.mu.Lock()
+	_, active := c.active[id]
+	c.mu.Unlock()
+	if active {
+		result := make(chan Result, 1)
+		result <- Result{Err: ErrJobAlreadyActive}
+		close(result)
+		return result
+	}
 	job, err := c.store.Load(ctx, id)
 	if err != nil {
 		result := make(chan Result, 1)
