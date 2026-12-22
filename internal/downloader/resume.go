@@ -213,10 +213,6 @@ func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest st
 	}
 	defer resp.Body.Close()
 
-	if resuming && partInfo.Size() == meta.TotalSize {
-		return d.promoteResumedFile(partPath, metadataPath, dest, meta.TotalSize, opts)
-	}
-
 	if resuming && resp.StatusCode == http.StatusRequestedRangeNotSatisfiable {
 		clearResumeFiles(partPath, metadataPath)
 		if !allowRestart {
@@ -282,6 +278,7 @@ func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest st
 			totalSize = resp.ContentLength
 		} else {
 			clearResumeFiles(partPath, metadataPath)
+			meta = resumeMetadata{}
 		}
 	}
 
