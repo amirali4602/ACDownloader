@@ -203,3 +203,10 @@ This section supersedes the older Sprint 4 / Issue #18 continuation notes above.
 - Preserve safety boundaries: no inferred FLV/F4V ordering or synchronization; no auth/access-control/DRM bypass; do not store signed URLs or raw credentials.
 
 - Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22); do not append uncertain bytes or treat file size as proof of range continuity.
+
+
+## Current continuation — Issue #22
+
+PR #21 was merged at `e9259de10dd012790656ebedaedd21ed0e7fa47f`; Sprint 5 job management is now merged. Continue with [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22) in [draft PR #23](https://github.com/amirali4602/ACDownloader/pull/23), branch `feat/sprint-05-validator-safe-resume`.
+
+The current implementation uses validator-gated HTTP Range/If-Range requests, a credential-free SHA-256 resource fingerprint, strict Content-Range validation, restart-from-zero fallbacks, durable partial staging and atomic final promotion. Run and verify all tests through GitHub Actions CI/CD; local Go is not required. Always record final test and lint results against the exact PR head SHA. Do not merge without explicit approval.
