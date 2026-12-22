@@ -79,9 +79,7 @@ func (s *DownloadService) DownloadBatch(ctx context.Context, request DownloadReq
 	jobs := make(chan int)
 	var wg sync.WaitGroup
 	for range workers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for index := range jobs {
 				item := DownloadItemResult{Index: index, URL: request.URLs[index]}
 				if err := ctx.Err(); err != nil {
@@ -91,7 +89,7 @@ func (s *DownloadService) DownloadBatch(ctx context.Context, request DownloadReq
 				}
 				result.Items[index] = item
 			}
-		}()
+		})
 	}
 
 dispatch:
