@@ -192,3 +192,12 @@ func TestStoreCancelledSavePreservesPreviousRecord(t *testing.T) {
 		t.Fatalf("previous record was replaced: %+v", stored.Acquisition)
 	}
 }
+
+func TestJobRejectsProcessingBeforeAcquisition(t *testing.T) {
+	job := newTestJob(t)
+	job.Processing.Status = StatusFailed
+	job.Processing.LastErrorCode = "permanent_failure"
+	if err := job.Validate(); !errors.Is(err, ErrInvalidJob) {
+		t.Fatalf("invalid stage ordering error = %v", err)
+	}
+}
