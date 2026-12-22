@@ -112,6 +112,9 @@ func (j *Job) Validate() error {
 	if !validStageState(j.Acquisition) || !validStageState(j.Processing) {
 		return fmt.Errorf("%w: stage state", ErrInvalidJob)
 	}
+	if j.Processing.Status != StatusPending && j.Acquisition.Status != StatusSucceeded {
+		return fmt.Errorf("%w: processing cannot precede successful acquisition", ErrInvalidJob)
+	}
 	if j.CreatedAt.IsZero() || j.UpdatedAt.IsZero() {
 		return fmt.Errorf("%w: timestamps", ErrInvalidJob)
 	}
