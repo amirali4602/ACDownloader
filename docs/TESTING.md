@@ -49,3 +49,6 @@ Cross-platform validation must include `go test -race ./...`, Windows cross-comp
 Resume tests use deterministic HTTP test servers and cover interrupted initial transfers, valid 206 continuation with matching ETag, If-Range and Content-Range, servers that ignore Range with a 200 full response, 416 fallback to a full restart, unsupported range servers, malformed Content-Range and metadata rejection. Tests also verify that credentials/query values are absent from persisted metadata and that temporary artifacts are cleaned after successful publication.
 
 Acceptance additionally requires Last-Modified validator coverage, changed-validator and malformed-206 fallback, cancellation and partial-file durability, existing-output preservation, Windows runtime, Linux race tests, Windows cross-compilation, vet/build and lint. Run all validation through GitHub Actions and record exact final PR head SHA and workflow URLs.
+
+
+Final Issue #22 validation passed on PR head `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335). The quality-gate workflow includes Linux race tests, Windows runtime tests, Windows cross-compilation, dependency/license checks, vet and all-package build.
