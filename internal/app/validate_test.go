@@ -190,8 +190,15 @@ func TestValidatePreservesSafeFFprobeDiagnostics(t *testing.T) {
 			found = true
 		}
 	}
-	if !found || report.Validation != nil {
-		t.Fatalf("missing safe FFprobe diagnostic: %#v", report)
+	if !found || report.Validation != nil || report.Plan != nil {
+		t.Fatalf("missing safe FFprobe diagnostic or unexpected plan: %#v", report)
+	}
+	encoded, err := json.Marshal(report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(encoded), `"processing_plan"`) {
+		t.Fatalf("incomplete inspection emitted a placeholder plan: %s", encoded)
 	}
 }
 
