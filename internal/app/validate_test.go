@@ -164,3 +164,46 @@ func TestValidatePropagatesCancellation(t *testing.T) {
 		t.Fatalf("Validate() error = %v, want context.Canceled", err)
 	}
 }
+
+
+func TestValidatePreservesSafeFFprobeDiagnostics(t *testing.T) {
+	root := validationTestRoot(t, "lecture.mp4")
+	report, err := NewValidateService().Validate(context.Background(), ValidateRequest{
+		Directory: root, CandidatePath: "lecture.mp4",
+		FFprobe: recording.FFprobeOptions{Executable: filepath.Join(root, "missing-ffprobe")},
+		Expectation: validationTestExpectation(),
+	})
+	if err != nil {
+		t.Fatalf("Validate() error = %v", err)
+	}
+	found := false
+	for _, diagnostic := range report.Diagnostics {
+		if diagnostic.Code == "ffprobe_not_found" {
+			found = true
+		}
+	}
+	if !found || report.Validation != nil {
+		t.Fatalf("missing safe FFprobe diagnostic: %#v", report)
+	}
+}
+
+func TestValidateDoesNotEchoAbsoluteCandidatePath(t *testing.T) {
+	t.Setenv(inspectHelperMode, "json")
+	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	root := validationTestRoot(t, "lecture.mp4")
+	absolute := filepath.Join(root, "lecture.mp4")
+	report, err := NewValidateService().Validate(context.Background(), ValidateRequest{
+		Directory: root, CandidatePath: absolute,
+		FFprobe: validationTestOptions(), Expectation: validationTestExpectation(),
+	})
+	if err != nil {
+		t.Fatalf("Validate() error = %v", err)
+	}
+	encoded, err := json.Marshal(report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(encoded), absolute) || report.CandidatePath != "" {
+		t.Fatalf("absolute candidate path leaked: %s", encoded)
+	}
+}
