@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -235,9 +236,9 @@ Examples:
 			cancel()
 			for _, item := range batch.Items {
 				if item.Err != nil {
-					Logger.Error("failed to download recording", "index", item.Index+1, "error", item.Err)
+					Logger.Error("failed to download recording", "index", item.Index+1, "error_type", fmt.Sprintf("%T", item.Err))
 					failed++
-					failedURLs = append(failedURLs, item.URL)
+					failedURLs = append(failedURLs, safeURLForLog(item.URL))
 					continue
 				}
 				Logger.Info("download complete", "title", item.Result.Title, "location", item.Result.RootDir)
@@ -253,12 +254,12 @@ Examples:
 				successful++
 			}
 			if batchErr != nil {
-				Logger.Warn("one or more recordings failed in the batch", "error", batchErr)
+				Logger.Warn("one or more recordings failed in the batch", "failed_count", failed)
 			}
 		} else {
 			// Sequential processing (single URL or interactive overwrite mode).
 			for i, rawURL := range urls {
-				Logger.Info(fmt.Sprintf("processing recording %d/%d", i+1, len(urls)), "url", rawURL)
+				Logger.Info(fmt.Sprintf("processing recording %d/%d", i+1, len(urls)), "url", safeURLForLog(rawURL))
 				recordingID := fmt.Sprintf("%d/%d", i+1, len(urls))
 				opts := downloader.Options{
 					OutputDir:  outputDir,
@@ -297,9 +298,9 @@ Examples:
 				}
 				cancel()
 				if err != nil {
-					Logger.Error("failed to download recording", "url", rawURL, "error", err)
+					Logger.Error("failed to download recording", "url", safeURLForLog(rawURL), "error_type", fmt.Sprintf("%T", err))
 					failed++
-					failedURLs = append(failedURLs, rawURL)
+					failedURLs = append(failedURLs, safeURLForLog(rawURL))
 					continue
 				}
 				Logger.Info("download complete", "title", result.Title, "location", result.RootDir)
@@ -352,6 +353,21 @@ Examples:
 
 		return nil
 	},
+}
+
+// safeURLForLog removes userinfo, query values and fragments before a URL
+// is written to logs or terminal summaries. Invalid URLs are fully redacted.
+func safeURLForLog(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
+		return "[redacted URL]"
+	}
+	parsed.User = nil
+	parsed.RawQuery = ""
+	parsed.ForceQuery = false
+	parsed.Fragment = ""
+	parsed.RawFragment = ""
+	return parsed.String()
 }
 
 // readURLsFromFile reads URLs from a text file, one per line.
