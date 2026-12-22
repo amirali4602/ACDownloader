@@ -194,9 +194,9 @@ This section supersedes the older Sprint 4 / Issue #18 continuation notes above.
 - Sprint 5 Issue #20: https://github.com/amirali4602/ACDownloader/issues/20
 - Draft implementation PR #21: https://github.com/amirali4602/ACDownloader/pull/21
 - Branch: `feat/sprint-05-job-management`
-- Current branch head: `26e11c36a0fab663ef973450b6bbb93b80b839ae`.
+- Latest implementation code commit: `efba86d108415fdec71b59085c42979e29685fe0`.
 - Implemented so far: versioned job/stage state, secret-stripped recording URL persistence, atomic JSON job store, restart resume of unfinished stages, bounded transient retry with jitter and Retry-After, cancellable worker queue, batch continuation and processing-only retry without repeating successful acquisition.
-- Validation on implementation head `26e11c36a0fab663ef973450b6bbb93b80b839ae`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022308139) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022307935). This includes race tests, Windows cross-compilation, `go vet`, all-package build and Windows runtime tests for downloader, media and jobs.
+- Validation on implementation head `efba86d108415fdec71b59085c42979e29685fe0`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855594) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855676). This includes race tests, Windows cross-compilation, `go vet`, all-package build and Windows runtime tests for downloader, media and jobs.
 - Remaining work: review/fix current CI, strengthen crash-recovery and persistence tests, ensure queued cancellation and queue shutdown semantics, document the API and limits, synchronize docs, then make PR #21 ready for review. Do not merge without explicit approval.
 - Byte-range resume remains out of scope for Issue #20 and requires a separate evidence-driven implementation.
 - Always use GitHub Actions CI/CD for tests when local tooling is unavailable. Do not report tests as passing without checking their actual run and tested SHA.
