@@ -179,14 +179,27 @@ func validateExpectation(expected media.OutputExpectation) error {
 	return nil
 }
 
-func resolveRegularCandidate(root, relative string) (string, error) {
-	if filepath.IsAbs(relative) || relative == "" {
+func normalizeCandidatePath(relative string) (string, error) {
+	if strings.TrimSpace(relative) == "" {
+		return "", errors.New("candidate path is required")
+	}
+	local := filepath.FromSlash(relative)
+	if filepath.IsAbs(local) || filepath.VolumeName(local) != "" {
 		return "", errors.New("candidate path must be relative")
 	}
-	clean := filepath.Clean(filepath.FromSlash(relative))
+	clean := filepath.Clean(local)
 	if clean == "." || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
 		return "", errors.New("candidate path escapes recording root")
 	}
+	return filepath.ToSlash(clean), nil
+}
+
+func resolveRegularCandidate(root, relative string) (string, error) {
+	cleanRelative, err := normalizeCandidatePath(relative)
+	if err != nil {
+		return "", err
+	}
+	clean := filepath.Clean(filepath.FromSlash(cleanRelative))
 	rootAbs, err := filepath.Abs(root)
 	if err != nil {
 		return "", err
@@ -216,4 +229,3 @@ func resolveRegularCandidate(root, relative string) (string, error) {
 	}
 	return current, nil
 }
-
