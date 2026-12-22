@@ -209,14 +209,14 @@ Examples:
 		defer pool.Stop()
 
 		dl := downloader.NewWithPool(client, pool)
+		service, err := app.NewDownloadService(dl)
+		if err != nil {
+			return err
+		}
 
 		// Use the shared application service for non-interactive concurrent batches.
 		// The sequential path retains the existing interactive overwrite prompt.
 		if len(urls) > 1 && overwriteFlag {
-			service, err := app.NewDownloadService(dl)
-			if err != nil {
-				return err
-			}
 			ctx, cancel := context.WithTimeout(cmd.Context(), 30*time.Minute)
 			batch, batchErr := service.DownloadBatch(ctx, app.DownloadRequest{
 				URLs:        urls,
@@ -262,7 +262,13 @@ Examples:
 					OnProgress: makeProgressCallback(recordingID, Logger),
 				}
 				ctx, cancel := context.WithTimeout(cmd.Context(), 30*time.Minute)
-				result, err := dl.Download(ctx, rawURL, opts)
+				batch, err := service.DownloadBatch(ctx, app.DownloadRequest{
+					URLs: []string{rawURL}, Options: opts, Concurrency: 1,
+				})
+				var result downloader.Result
+				if len(batch.Items) > 0 {
+					result = batch.Items[0].Result
+				}
 				if errors.Is(err, downloader.ErrDirectoryExists) && !overwriteFlag {
 					fmt.Fprint(cmd.OutOrStdout(), "\033[1;33m⚠  Directory already exists.\033[0m Overwrite? [y/N]: ")
 					reader := bufio.NewReader(os.Stdin)
@@ -270,7 +276,12 @@ Examples:
 					response = strings.ToLower(strings.TrimSpace(response))
 					if response == "y" || response == "yes" {
 						opts.Overwrite = true
-						result, err = dl.Download(ctx, rawURL, opts)
+						batch, err = service.DownloadBatch(ctx, app.DownloadRequest{
+							URLs: []string{rawURL}, Options: opts, Concurrency: 1,
+						})
+						if len(batch.Items) > 0 {
+							result = batch.Items[0].Result
+						}
 					} else {
 						Logger.Info("skipping recording", "url", rawURL)
 						cancel()
