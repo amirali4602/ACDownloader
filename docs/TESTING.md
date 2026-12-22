@@ -76,3 +76,5 @@ The read-only inspection service must be tested without Adobe Connect credential
 ### Issue #26 implementation validation
 
 The initial inspection implementation adds deterministic app-service tests for empty directories, unknown-file content exclusion, invalid roots, cancellation, single/multiple MP4 planning, FLV/F4V reconstruction blocking and malformed XML diagnostics. The exact implementation head `a1262950d3e559d150e384e81017f5d4568beb50` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51063206310) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51063206233).
+
+The inspection test suite also verifies that a missing FFprobe executable and a failing FFprobe process produce safe diagnostics, that raw FFprobe stderr is not serialized, that parent-context cancellation is propagated, and that the Cobra `inspect` command emits the versioned JSON report.
