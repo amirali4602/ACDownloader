@@ -57,3 +57,8 @@ Final Issue #22 validation passed on PR head `1fd5fc7c372285286fd74ec4792c51ba35
 ## Sprint 6 — shared download application service (Issue #24, in progress)
 
 The `internal/app` service tests use a deterministic fake downloader. They cover empty request validation, stable per-input result ordering, mixed success/failure outcomes, aggregate errors, cancellation accounting and bounded worker concurrency. These tests require no Adobe Connect account or private recording. Command-level regression tests must additionally preserve existing Cobra flags, URL-file parsing, sequential overwrite prompting and batch exit status. Run the full Linux race/quality gate, Windows runtime, Windows cross-compilation, vet/build, dependency/license checks and lint against the exact final PR head SHA.
+
+
+### Sprint 6 CLI and service regression coverage
+
+In addition to service tests for empty requests, mixed outcomes, cancellation, bounded concurrency and per-item progress callbacks, CLI tests now cover the established download flags and shorthands, URL-file parsing, signed-URL redaction, and both accepted and declined interactive overwrite flows. The overwrite helper is tested with a fake application-service boundary; tests do not access Adobe Connect or private recordings.
