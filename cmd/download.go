@@ -8,13 +8,12 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/spf13/cobra"
 
-	"github.com/amirali4602/ACDownloader/internal/app"\n\t"github.com/amirali4602/ACDownloader/internal/downloader"
+	"github.com/amirali4602/ACDownloader/internal/app"
+	"github.com/amirali4602/ACDownloader/internal/downloader"
 	"github.com/amirali4602/ACDownloader/internal/mp4box"
 	"github.com/amirali4602/ACDownloader/internal/version"
 )
