@@ -168,7 +168,7 @@ func Process(
 		}
 		return OutputValidation{}, ErrProcessFailed
 	}
-	validation, err := ValidateOutput(commandContext, temporaryPath, options.FFprobe, expected)
+	validation, err := ValidateOutput(ctx, temporaryPath, options.FFprobe, expected)
 	if err != nil {
 		return OutputValidation{}, err
 	}
@@ -273,7 +273,7 @@ func containerMatches(actual, expected string) bool {
 				return true
 			}
 		case "mkv", "matroska":
-			if candidate == "matroska" || candidate == "webm" {
+			if candidate == "matroska" {
 				return true
 			}
 		default:
