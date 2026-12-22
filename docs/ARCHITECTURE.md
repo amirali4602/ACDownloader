@@ -79,3 +79,10 @@ The canonical MP4 is preferred when supplied by Adobe Connect. Raw FLV/XML archi
 ## Delivery sequence
 
 Stabilize the existing downloader and add tests first. Then add inspection, media processing, job orchestration and persistence. Add GUI only after application services have stable APIs.
+
+
+## Media execution boundary (Sprint 4, Issue #18)
+
+The pure `recording.BuildProcessingPlan` remains responsible only for evidence-backed strategy selection. Actual process execution lives in the separate `internal/media` package. `media.Process` accepts an argument-builder callback and explicit output expectations, resolves FFmpeg, executes it shell-free with cancellation/time/output bounds, then calls `recording.InspectMedia` to validate the temporary output before publication. Typed validation errors carry stable reason codes. The package does not infer a processing strategy or inspect XML timing evidence.
+
+The output lifecycle uses a unique sibling temporary file so promotion stays on the destination filesystem. Unix and Windows promotion implementations enforce explicit overwrite semantics. A failed process, failed validation or cancellation must leave a pre-existing destination untouched.
