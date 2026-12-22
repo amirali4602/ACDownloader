@@ -229,7 +229,7 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 
 ## Current next action
 
-Sprint 0 through Sprint 3 are complete. Sprint 4 Issue #17 is merged as described above. Refresh live GitHub state, then implement the next focused task for safe FFmpeg execution and validated MP4/MKV output. Keep the process runner separate from strategy selection; do not claim a valid output based on extension or process exit code alone. Never infer segment order or synchronization from filenames, archive order, file size or timestamp magnitude. Always update project state, handoff and sprint report at each milestone, and provide a continuation prompt at the end of each work session.
+Sprint 0 through Sprint 3 are complete. Sprint 4 Issue #17 is merged. Issue #18 is now in implementation in PR #18 on `feat/sprint-04-safe-media-output`. Verify the final Go quality-gate, Windows runtime and lint results on the latest PR head; resolve any failures, then request user review. Do not merge without explicit approval. Use GitHub Actions CI/CD for testing when local tooling is unavailable. Keep the process runner separate from strategy selection; do not claim a valid output based on extension or process exit code alone. Never infer segment order or synchronization from filenames, archive order, file size or timestamp magnitude. Always update project state, handoff and sprint report at each milestone, and provide a continuation prompt at the end of each work session.
 
 ## Sprint 4 — Issue #18 active implementation (2026-12-22)
 
