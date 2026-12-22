@@ -46,9 +46,9 @@ type OutputExpectation struct {
 }
 
 type OutputValidation struct {
-	FormatName      string
-	DurationSeconds float64
-	StreamCounts    map[string]int
+	FormatName      string         `json:"format_name"`
+	DurationSeconds float64        `json:"duration_seconds"`
+	StreamCounts    map[string]int `json:"stream_counts"`
 }
 
 type ValidationReason string
