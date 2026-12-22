@@ -1,47 +1,36 @@
-# Sprint 5 — Persistent job management
+# Sprint 5 — Persistent job management and validator-safe resume
 
-**Status:** Issue #20 merged in PR #21; Issue #22 is in progress in PR #23 (ready for review).
+**Status: Complete.** Issues #20 and #22 are merged; PRs #21 and #23 are merged.
 
 ## Objective
 
-Add persistent batch/job orchestration with independent acquisition and processing stages, bounded transient retries, cancellation, restart continuation and complete per-job results. Keep this layer independent of CLI/GUI and preserve raw recording assets after processing failures.
+Add persistent job orchestration with independent acquisition/processing stages, bounded transient retries, cancellation, restart continuation, and safe validator-gated HTTP byte-range resume.
 
-## Current implementation
+## Delivered
 
-- Added `internal/jobs/model.go`: versioned job record, random stable ID, sanitized recording URL, stage state, transition validation and independent attempt counters.
-- Added `internal/jobs/store.go` and platform-specific replacement files: atomic JSON persistence, restrictive file mode, schema validation, safe IDs, corrupt-record rejection and non-regular-file rejection.
-- Added `internal/jobs/retry.go`: bounded exponential backoff, injectable jitter, Retry-After seconds/date parsing, and transient classification for downloader transient errors and FFmpeg timeouts.
-- Added `internal/jobs/coordinator.go`: bounded worker queue, duplicate/queue-full rejection, per-job cancellation, graceful draining, separate acquisition and processing execution, continuation of remaining batch items, processing-only retries and persisted job resume.
-- Added unit tests for stage transitions, URL secret removal, store round-trip/corruption/schema rejection, retry policy, Retry-After parsing, processing retry without reacquisition, batch continuation, queue limits, cancellation and restart resume.
+- Versioned job records with stable IDs, sanitized recording URLs, separate acquisition and processing states, independent attempt counters and validated transitions.
+- Atomic JSON persistence with restrictive permissions, schema validation, corrupt-record rejection and platform-specific replacement.
+- Bounded exponential retry with jitter, Retry-After parsing and transient-only classification.
+- Cancellable bounded worker coordination, per-job results, batch continuation, processing-only retry and restart continuation.
+- HTTP byte-range resume only when the server explicitly advertises `Accept-Ranges: bytes` and supplies a strong ETag or valid Last-Modified validator.
+- Continuations use Range and If-Range. Content-Range start/total, validator and body length are checked before appending.
+- Ignored ranges (200), 416, changed validators and malformed/incompatible 206 responses trigger a safe full restart.
+- Partial metadata stores a credential-free resource fingerprint, validator and total size; it does not persist raw URLs, credentials, cookies or signed query values.
+- Durable partial staging, output validation and atomic promotion; existing destinations are protected unless overwrite is explicit.
 
 ## Validation
 
-Validated implementation head: `efba86d108415fdec71b59085c42979e29685fe0`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855594), including unit/race tests, dependency/license checks, Windows cross-compilation, `go vet` and all-package build. [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855676). The Windows runtime job passed with downloader, media and jobs tests.
+Merged main SHA: `890a3c1ef1cf73cab89ac028ecbbc413dec20214`.
 
-## Remaining acceptance work
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397963) on the exact merge SHA. This includes Linux Go tests/race checks, dependency/license validation, Windows cross-compilation, vet/build and the Windows runtime job for downloader, media and jobs.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397899) on the exact merge SHA.
+- PR #23: https://github.com/amirali4602/ACDownloader/pull/23.
+- Issue #20 / PR #21 merge baseline: `e9259de10dd012790656ebedaedd21ed0e7fa47f`.
 
-- Final CI passed on implementation head `efba86d108415fdec71b59085c42979e29685fe0`.
-- Issue #20 merged at `e9259de10dd012790656ebedaedd21ed0e7fa47f`.
-- Complete Issue #22 in PR #23 and verify final CI against its exact head SHA before requesting review.
+## Safety constraints retained
 
-## Safety constraints
+No media reconstruction, FLV/F4V ordering, clock mapping or synchronization inference. Permanent/authentication/validation failures are not retried. Raw credentials, cookies, session tokens and signed query strings are not persisted. No auth/access-control/DRM bypass.
 
-No media reconstruction, FLV/F4V ordering, clock mapping or synchronization inference is introduced. Do not retry permanent/authentication/validation failures. Do not persist raw credentials, cookies, session tokens or signed query strings.
+## Next sprint
 
-Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22), with strict ETag/Last-Modified and Content-Range preconditions.
-
-
-## Issue #22 — validator-safe HTTP byte-range resume
-
-PR #23 implements a separate downloader transfer-resume path. It requires explicit Accept-Ranges support and a strong ETag or valid Last-Modified validator, persists only a credential-free URL fingerprint plus validator and total size, sends Range/If-Range on continuation, and validates Content-Range offset/total, validator and body length before appending. 200, 416, changed validators and malformed/inconsistent range responses restart from zero. Successful outputs are validated and atomically promoted; partial data is synced before retention.
-
-Validation is being run through GitHub Actions on the PR head. Do not mark this issue complete until Linux race tests, Windows runtime tests, Windows cross-compilation, vet/build and lint all pass on the final exact SHA.
-
-
-## Final CI evidence for Issue #22
-
-Validated PR head: `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`.
-
-- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388): Linux race tests, Windows runtime tests, Windows cross-compilation, dependency/license checks, `go vet` and all-package build.
-- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335).
-- PR #23 is ready for review. Do not merge until the user explicitly approves.
+Sprint 6 begins with [Issue #24](https://github.com/amirali4602/ACDownloader/issues/24): extract the existing download workflow into reusable `internal/app` services and make Cobra a thin adapter. See [docs/CHATGPT_HANDOFF.md](../CHATGPT_HANDOFF.md) for the continuation prompt.
