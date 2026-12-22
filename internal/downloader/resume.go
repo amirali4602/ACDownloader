@@ -46,11 +46,13 @@ func resumeURLKey(raw string) (string, error) {
 }
 
 func responseValidator(h http.Header) (kind, value string) {
-	if etag := strings.TrimSpace(h.Get("ETag")); etag != "" && !strings.HasPrefix(strings.ToUpper(etag), "W/") {
+	if etag := strings.TrimSpace(h.Get("ETag")); strings.HasPrefix(etag, "\"") && strings.HasSuffix(etag, "\"") && !strings.HasPrefix(strings.ToUpper(etag), "W/") {
 		return "etag", etag
 	}
 	if modified := strings.TrimSpace(h.Get("Last-Modified")); modified != "" {
-		return "last-modified", modified
+		if _, err := http.ParseTime(modified); err == nil {
+			return "last-modified", modified
+		}
 	}
 	return "", ""
 }
@@ -76,10 +78,11 @@ func supportsByteRanges(h http.Header) bool {
 }
 
 func parseContentRange(raw string) (start, end, total int64, err error) {
-	var unit, span string
-	if _, scanErr := fmt.Sscanf(strings.TrimSpace(raw), "%s %s", &unit, &span); scanErr != nil || !strings.EqualFold(unit, "bytes") {
+	fields := strings.Fields(raw)
+	if len(fields) != 2 || !strings.EqualFold(fields[0], "bytes") {
 		return 0, 0, 0, fmt.Errorf("invalid Content-Range")
 	}
+	span := fields[1]
 	parts := strings.Split(span, "/")
 	if len(parts) != 2 || parts[1] == "*" {
 		return 0, 0, 0, fmt.Errorf("invalid Content-Range")
