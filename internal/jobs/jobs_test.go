@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/amirali4602/ACDownloader/internal/downloader"
+	"github.com/amirali4602/ACDownloader/internal/media"
 )
 
 func newTestJob(t *testing.T) Job {
@@ -159,5 +160,8 @@ func TestRetryPolicyBoundedAndTransientOnly(t *testing.T) {
 	}
 	if _, ok := policy.NextDelay(1, errors.New("permanent"), "", time.Now()); ok {
 		t.Fatal("permanent error retried")
+	}
+	if !IsTransient(media.ErrProcessTimeout) {
+		t.Fatal("FFmpeg timeout was not classified as transient")
 	}
 }
