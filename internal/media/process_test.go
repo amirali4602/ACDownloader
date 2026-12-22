@@ -69,10 +69,10 @@ func validProbeJSON() string {
 
 func testExpectation() OutputExpectation {
 	return OutputExpectation{
-		Container: "mp4",
+		Container:    "mp4",
 		StreamCounts: map[string]int{"video": 1, "audio": 1},
-		MinDuration: 10 * time.Second,
-		MaxDuration: 20 * time.Second,
+		MinDuration:  10 * time.Second,
+		MaxDuration:  20 * time.Second,
 	}
 }
 
@@ -231,11 +231,31 @@ func TestValidateOutputChecksContainerStreamsAndDuration(t *testing.T) {
 		payload  string
 		expected OutputExpectation
 	}{
-		{"wrong container", `{"format":{"format_name":"matroska","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`, testExpectation()},
-		{"missing audio", `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"}]}`, testExpectation()},
-		{"zero duration", `{"format":{"format_name":"mp4","duration":"0"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`, testExpectation()},
-		{"truncated probe", `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[`, testExpectation()},
-		{"duration implausible", `{"format":{"format_name":"mp4","duration":"99"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`, testExpectation()},
+		{
+			"wrong container",
+			`{"format":{"format_name":"matroska","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`,
+			testExpectation(),
+		},
+		{
+			"missing audio",
+			`{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"}]}`,
+			testExpectation(),
+		},
+		{
+			"zero duration",
+			`{"format":{"format_name":"mp4","duration":"0"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`,
+			testExpectation(),
+		},
+		{
+			"truncated probe",
+			`{"format":{"format_name":"mp4","duration":"12.5"},"streams":[`,
+			testExpectation(),
+		},
+		{
+			"duration implausible",
+			`{"format":{"format_name":"mp4","duration":"99"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`,
+			testExpectation(),
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
