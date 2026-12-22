@@ -10,7 +10,7 @@
 - Default branch: `main`
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
-- Latest product merge: [PR #15](https://github.com/amirali4602/ACDownloader/pull/15) merged into `main` as `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d` (2026-12-21).
+- Latest product merge: [PR #16](https://github.com/amirali4602/ACDownloader/pull/16) merged into `main` as `c3de48019be40bbfb81da298ce31911228308628` (2026-12-21).
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
 - Sprint 1 Issue #6: complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 closed.
@@ -59,17 +59,30 @@ The validated PR head was `c6a9283caf7969ebaf65b34bdd0cbf4ed88f087b`; PR #11 is 
 - CI passed on implementation revision `f2d5d6366445945fc12b31a42a42f78b9b89edca`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50682810519) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50682810575). Go 1.25 race tests, module/license checks, Windows cross-compilation and runtime, vet/build and lint passed. `internal/recording` coverage was 91.6%.
 - The merge commit is now the Sprint 2 baseline. Sprint 2 Issues #12, #14 and #15 are complete.
 
-## Sprint 3 — Evidence correlation (in progress)
+## Sprint 3 — Evidence correlation (complete)
 
-### Active: Issue #16 — evidence-backed XML/media correlation
+### Completed: Issue #16 — evidence-backed XML/media correlation
 
-- [Issue #16](https://github.com/amirali4602/ACDownloader/issues/16) and [PR #16](https://github.com/amirali4602/ACDownloader/pull/16) are open; PR #16 is ready for review and has not been merged.
-- Branch: `feat/sprint-03-evidence-correlation`; latest PR head: `6d888d0c8ccbf57b02b2a4d9daecbc6abdd830b5`, based on `main` merge commit `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`.
-- Implemented `internal/recording.BuildEvidenceCorrelation`, a versioned report preserving XML time fields, media start-time observations and source provenance. XML units/clocks remain unknown; every XML/media relationship remains unresolved unless explicit evidence establishes a shared clock. `playEvent/Number` is retained as unclassified.
-- Tests cover all six checked-in XML fixtures, raw values/provenance, deterministic ordering/JSON, no media-start candidate, ambiguous multi-stream candidates, unsupported schemas and invalid provenance.
-- Final PR-head CI: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50757006369), including Go 1.25 race tests, module/license checks, Windows cross-compilation, vet/build and Windows downloader runtime; [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50757006380). `internal/recording` coverage: 90.5%.
-- No timeline reconstruction, FLV parsing/concatenation, remuxing, transcoding, FFmpeg invocation, archive extraction, downloading, CLI/UI or persistence was added.
-- Next: review PR #16 and wait for explicit user approval before merging. Main remains at `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`.
+- [Issue #16](https://github.com/amirali4602/ACDownloader/issues/16) and [PR #16](https://github.com/amirali4602/ACDownloader/pull/16) are merged/closed.
+- Merge commit: `c3de48019be40bbfb81da298ce31911228308628`; previous main parent: `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`.
+- The merged `internal/recording.BuildEvidenceCorrelation` emits a versioned, deterministic inventory of XML raw time fields and FFprobe container/stream start-time facts with provenance. XML units/clocks remain unknown; relationships remain unresolved absent authoritative shared-clock evidence; `playEvent/Number` remains unclassified.
+- Tests cover all six checked-in XML fixtures, raw values/provenance, deterministic ordering/JSON, missing media start candidates, ambiguous streams, schema mismatches and invalid provenance.
+- Post-merge CI on merge commit: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040706) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040541). Windows downloader runtime and Go quality job both passed. The implementation revision's `internal/recording` coverage was 90.5%.
+- No timeline reconstruction, FLV parsing/concatenation, remux/transcode, FFmpeg invocation, archive extraction, downloading, CLI/UI or persistence was added.
+
+## Sprint 4 — Media processing plan and MP4/MKV validation (in progress)
+
+### Active: Issue #17 — evidence-driven media processing planner
+
+- [Issue #17](https://github.com/amirali4602/ACDownloader/issues/17) is open.
+- Branch: `feat/sprint-04-media-planning`, based on merge commit `c3de48019be40bbfb81da298ce31911228308628`.
+- Scope: a typed, versioned, deterministic plan using existing asset manifests, per-file FFprobe reports and evidence-correlation reports. One MP4 candidate may be selected for non-destructive validation/preservation; multiple candidates remain ambiguous; FLV/F4V-only sets remain blocked unless authoritative timing/order/synchronization evidence exists.
+- No FFmpeg execution, media modification, FLV ordering/concatenation, archive extraction, downloading, CLI/UI, persistence or output promotion in Issue #17.
+- Implemented `internal/recording.BuildProcessingPlan` and versioned `ProcessingPlan` models with candidate provenance, explicit statuses/strategies/reason codes, required validations and indexed evidence references.
+- Exactly one MP4 candidate is selected only for non-destructive validation/preservation; multiple MP4s remain ambiguous; FLV/F4V-only sets remain reconstruction-blocked with explicit missing ordering, clock-mapping and synchronization reasons.
+- Requires a supplied FFprobe inspection for every recognized media candidate and validates schema versions, media-kind extensions, path provenance, observation fields and relationship indexes. The planner is pure: no filesystem access, FFmpeg/FFprobe invocation, output promotion or media modification.
+- Tests cover one/multiple MP4, FLV/F4V-only, mixed media, no media, missing inspections, schema/provenance failures, unresolved correlation, evidence-reference preservation and deterministic output under permuted inputs.
+- [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) is open and ready for review. CI on implementation revision `369c257ef465eb8c0b720557637ef606c2714003`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50763192928) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50763192868); Windows downloader runtime passed. `internal/recording` coverage: 89.4%.
 
 ## Objective
 
@@ -208,8 +221,8 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 
 ## Current next action
 
-Sprint 0, Sprint 1 and Sprint 2 are complete. Sprint 2 Issues #12, #14 and #15 are merged. PR #15 merged into `main` on 2026-12-21 as `d3e3fbeee60a69f9461f0d9fca5a07f6e0b9bf1d`; Issue #15 is closed. Its Go quality gates and lint passed at [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50682810519) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50682810575).
+Sprint 0, Sprint 1, Sprint 2 and Sprint 3 are complete. PR #16 / Issue #16 merged on 2026-12-21 as `c3de48019be40bbfb81da298ce31911228308628`. Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040706) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040541); the Windows downloader runtime job passed.
 
-Sprint 3 Issue #16 — [Establish evidence-backed XML/media correlation](https://github.com/amirali4602/ACDownloader/issues/16) — is open on branch `feat/sprint-03-evidence-correlation`. The branch now includes `BuildEvidenceCorrelation`, a versioned report that inventories raw XML time attributes/chat payload times and FFprobe container/stream start times with source provenance. It deliberately keeps XML clock domains unknown, leaves all XML-to-media relationships unresolved, and records `playEvent/Number` separately as unclassified. Tests have been added for all six checked-in XML fixtures, deterministic ordering/JSON, no-candidate media, schema mismatches and invalid provenance; execution is pending CI. No timeline reconstruction, remux, transcode or FFmpeg invocation in Issue #16.
+Sprint 4 Issue #17 — [Build evidence-driven media processing planner](https://github.com/amirali4602/ACDownloader/issues/17) — is implemented on branch `feat/sprint-04-media-planning`. [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) is open and ready for review, not merged. Latest CI-validated implementation revision: `369c257ef465eb8c0b720557637ef606c2714003`; [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50763192928) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50763192868) passed. `internal/recording.BuildProcessingPlan` selects one MP4 only for validation/preservation, leaves multiple MP4 candidates ambiguous, and blocks FLV/F4V reconstruction without authoritative ordering/timing/synchronization evidence. It requires inspection reports and preserves evidence references. No FFmpeg execution or media mutation is implemented.
 
-Always refresh live GitHub state before making changes. Never merge without explicit user approval. Always end each work session with a continuation prompt.
+Next: review PR #17 and wait for explicit user approval before merging. After merge, refresh main and continue with the remaining MP4/MKV output-validation work. Always refresh live GitHub state before making changes and provide a continuation prompt at the end of each work session.

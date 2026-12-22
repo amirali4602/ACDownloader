@@ -1,0 +1,61 @@
+# Sprint 4 — Media processing plan and MP4/MKV validation
+
+**Status:** Implementation complete; [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) is open and ready for review. Do not merge without explicit user approval.
+
+## Baseline
+
+- Sprint 0 through Sprint 3 are complete.
+- Sprint 3 PR #16 merged into `main` as `c3de48019be40bbfb81da298ce31911228308628`.
+- Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040706) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040541); Windows downloader runtime passed.
+- Active branch: `feat/sprint-04-media-planning`.
+- Issue #17: https://github.com/amirali4602/ACDownloader/issues/17.
+
+## Objective
+
+Create a deterministic, typed processing plan from already-inspected local assets and evidence. This sprint begins by deciding which operations are justified, not by executing FFmpeg or changing media files.
+
+## Current evidence constraints
+
+- The asset manifest classifies files conservatively by extension/path; it does not prove a media file is valid.
+- `InspectMedia` reports allowlisted FFprobe facts for local regular files.
+- `BuildEvidenceCorrelation` preserves XML raw time values and FFprobe start-time observations but leaves XML clocks and XML/media relationships unresolved.
+- Current anonymized XML fixtures do not establish FLV segment ordering, shared time origins, stream identity or synchronization.
+- Never order or synchronize segments using filenames, archive/manifest order, file size, timestamp magnitude or apparent similarity.
+- One MP4 candidate is eligible only for a validation/preservation path; its extension alone does not establish validity. Multiple MP4 candidates remain ambiguous.
+
+## Issue #17 plan
+
+- [x] Inspect and document the existing manifest, media inspection and correlation models and their invariants.
+- [x] Define a typed, versioned processing plan with explicit strategy, status, reason codes, required validation and source provenance.
+- [x] Implement deterministic strategy selection for one MP4 candidate, multiple MP4 candidates, FLV/F4V-only, mixed assets and no-media cases.
+- [x] Require matching inspection reports and reject unsupported schemas, unsafe/duplicate/mismatched provenance and inconsistent evidence.
+- [x] Ensure unresolved clock relationships never authorize reconstruction.
+- [x] Add table-driven tests and input-permutation determinism tests.
+- [x] Update architecture, testing, supported-recordings, project state, handoff and this report.
+- [x] Run Go quality gates and lint on the final PR head.
+
+## Scope boundaries
+
+No FFmpeg/FFprobe invocation (reports are supplied), actual remux/transcode, FLV parsing/concatenation, demuxing, timeline reconstruction, archive extraction, downloading, network access, CLI/GUI, job orchestration, persistence, filesystem writes or output promotion.
+
+## Work log
+
+Implemented `internal/recording.BuildProcessingPlan` and typed versioned plan models. The plan preserves candidate source paths and indexed references to XML, media, unclassified and relationship evidence. It requires an FFprobe inspection for each recognized media candidate; validates schema versions, path provenance, extension/kind consistency and correlation references; and emits deterministic statuses, strategies, validations and reason codes.
+
+- One MP4 candidate: selected only for non-destructive validation/preservation; validation remains required.
+- Multiple MP4 candidates: ambiguous; no candidate is selected using filename, size, order or stream metadata.
+- FLV/F4V-only: reconstruction blocked with explicit unknown segment order, clock mapping, stream synchronization and no implemented reconstruction strategy.
+- Mixed MP4/segments: only the single MP4 is selected for validation; segments are not combined.
+- No recognized media: explicit no-media result.
+- No filesystem access, external process invocation, FFmpeg/FFprobe execution, archive extraction, download or media modification.
+
+Final implementation revision: `369c257ef465eb8c0b720557637ef606c2714003`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50763192928): module download/tidy, dependency/license report, `go test -race`, Windows cross-compilation, `go vet`, build and Windows downloader runtime.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50763192868).
+- `internal/recording` coverage: 89.4%.
+
+The PR is open and ready for review. Actual MP4/MKV processing, reconstruction, output validation and output promotion remain out of scope for Issue #17.
+
+## Acceptance
+
+Issue #17 is complete only when the processing planner is deterministic, provenance-preserving, conservative about unsupported media, covered by table-driven tests, documented, and validated by Go quality gates and lint. Do not merge without explicit user approval.

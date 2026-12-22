@@ -19,14 +19,14 @@ Desktop (Wails) ─┘             │
                                └── Reporting / metadata
 ```
 
-The repository has a Cobra CLI, the inherited `internal/downloader` package, and an `internal/recording` domain package for read-only asset inventory, fixture-grounded XML evidence parsing, and bounded local FFprobe inspection (Sprint 2, Issues #12, #14 and #15). Timeline correlation and reconstruction remain future work; the remaining boxes are target architecture, not a statement that they all exist today.
+The repository has a Cobra CLI, the inherited `internal/downloader` package, and an `internal/recording` domain package for read-only asset inventory, fixture-grounded XML evidence parsing, and bounded local FFprobe inspection (Sprint 2, Issues #12, #14 and #15), plus deterministic evidence correlation (Sprint 3, Issue #16). Media processing planning and reconstruction/execution remain future work; the remaining boxes are target architecture, not a statement that they all exist today.
 
 ## Target package boundaries
 
 - `internal/connect`: Adobe Connect URL parsing, recording page discovery and supported response parsing.
 - `internal/acquire`: HTTP transfers, authentication context, retries, safe temporary files, resume and asset manifests.
 - `internal/archive`: safe archive inventory/extraction and raw asset indexing.
-- `internal/recording`: domain types, a versioned read-only local asset manifest, fixture-grounded XML evidence parsing, and a versioned local FFprobe stream/format inspection report. XML resource URLs are omitted and XML timestamps remain raw with unspecified units. FFprobe output is allowlisted, bounded, cancellable and local-only; no cross-file timeline correlation or reconstruction is performed.
+- `internal/recording`: domain types, a versioned read-only local asset manifest, fixture-grounded XML evidence parsing, a versioned local FFprobe stream/format inspection report, a versioned evidence-correlation report that preserves raw XML/media time observations with provenance while leaving unsupported clock relationships unresolved, and a pure processing-plan builder that selects only safe, evidence-supported next actions. XML resource URLs are omitted and XML timestamps remain raw with unspecified units. FFprobe output is allowlisted, bounded, cancellable and local-only; no timeline reconstruction is performed.
 - `internal/media/ffmpeg`: FFmpeg/FFprobe process adapters.
 - `internal/media/reconstruct`: timeline-aware reconstruction strategies selected from inspected evidence.
 - `internal/jobs`: job state machine, batch orchestration, cancellation and persistence.
@@ -43,7 +43,7 @@ Avoid premature package proliferation: extract boundaries when a tested use case
 3. After acquisition, inventory the local recording directory with `internal/recording`; pre-transfer asset discovery and download planning remain acquisition responsibilities.
 4. Download the canonical MP4 when available; separately preserve relevant raw ZIP and supporting assets.
 5. Verify transfer completion (HTTP status, expected length when known, checksum where available).
-6. Safely extract the archive, then inventory local assets. The manifest records file paths, conservative kinds, extensions and sizes. The XML evidence parser normalizes only fields observed in checked-in anonymized fixtures, records source-file provenance, and preserves timestamp strings without guessing units. `BuildEvidenceCorrelation` inventories those raw XML time fields alongside FFprobe start-time facts, preserves file/record/field provenance and emits unresolved clock/unit relationships unless evidence proves a shared clock. It does not convert values, fit offsets, or reconstruct a timeline.
+6. Safely extract the archive, then inventory local assets. The manifest records file paths, conservative kinds, extensions and sizes. The XML evidence parser normalizes only fields observed in checked-in anonymized fixtures, records source-file provenance, and preserves timestamp strings without guessing units. `BuildEvidenceCorrelation` inventories those raw XML time fields alongside FFprobe start-time facts, preserves file/record/field provenance and emits unresolved clock/unit relationships because current fixtures do not prove a shared clock. It does not convert values, fit offsets, or reconstruct a timeline. Sprint 4 Issue #17 adds `BuildProcessingPlan`, a pure, versioned planner over the manifest, supplied FFprobe reports and correlation report. It selects a single MP4 only for validation/preservation, leaves multiple MP4s ambiguous, and blocks FLV/F4V reconstruction without authoritative ordering/timing/synchronization evidence. The planner preserves evidence references and does not invoke media tools or modify files; actual processing and output validation remain future work.
 7. Inspect media streams, timestamps, durations and source relationships with FFprobe.
 8. Choose a supported processing strategy based on evidence. Prefer remuxing over transcoding when possible.
 9. Reconstruct only when source structure and timing information are sufficient. Never concatenate arbitrary FLV chunks.
