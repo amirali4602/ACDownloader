@@ -38,3 +38,12 @@ Issue #17 provides the pure evidence-driven planner. Issue #18 adds the independ
 - Safe byte-range resume remains a separate follow-up; it must validate range support, validators and Content-Range before appending.
 
 - Byte-range resume follow-up: [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22), requiring validator and Content-Range correctness.
+
+
+## Sprint 5 progress — 2026-12-22
+
+- Issue #20 persistent job management merged in PR #21 (`e9259de10dd012790656ebedaedd21ed0e7fa47f`).
+- Issue #22 validator-safe byte-range resume is in progress in [PR #23](https://github.com/amirali4602/ACDownloader/pull/23).
+- Resume is allowed only with explicit byte-range support and a matching strong ETag or Last-Modified validator. Content-Range must match the exact local partial offset and original total.
+- Server range rejection, ignored Range, validator changes and malformed partial responses trigger a safe full restart; never append based on file size alone.
+- GitHub Actions is used for Go tests, race, Windows runtime/cross-build, vet, build and lint.
