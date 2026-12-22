@@ -197,7 +197,10 @@ func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest st
 		reqOpts.AcceptType = "video"
 	}
 	applyRequestOptions(req, reqOpts)
-	if resuming && partInfo.Size() < meta.TotalSize {
+	if resuming && partInfo.Size() == meta.TotalSize {
+		return d.promoteResumedFile(partPath, metadataPath, dest, meta.TotalSize, opts)
+	}
+	if resuming {
 		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", partInfo.Size()))
 		req.Header.Set("If-Range", meta.ValidatorValue)
 	}
@@ -299,13 +302,12 @@ func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest st
 	if err != nil {
 		return fmt.Errorf("open staged download: %w", err)
 	}
+	outClosed := false
 	defer func() {
-		if closeErr := out.Close(); retErr == nil && closeErr != nil {
-			retErr = fmt.Errorf("close staged download: %w", closeErr)
+		if !outClosed {
+			if closeErr := out.Close(); retErr == nil && closeErr != nil { retErr = fmt.Errorf("close staged download: %w", closeErr) }
 		}
-		if retErr != nil && target != partPath {
-			_ = os.Remove(target)
-		}
+		if retErr != nil && target != partPath { _ = os.Remove(target) }
 	}()
 
 	written, copyErr := io.Copy(out, resp.Body)
@@ -319,8 +321,10 @@ func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest st
 		return fmt.Errorf("sync staged download: %w", err)
 	}
 	if err := out.Close(); err != nil {
+		outClosed = true
 		return fmt.Errorf("close staged download: %w", err)
 	}
+	outClosed = true
 	if appendMode && resp.ContentLength >= 0 && written != resp.ContentLength {
 		return fmt.Errorf("%w: incomplete resumed body", ErrTransient)
 	}
