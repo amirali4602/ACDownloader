@@ -63,3 +63,10 @@ Next Sprint 6 tasks after Issue #24: process-existing-assets and inspect/validat
 Issue #24 / PR #25 is complete and merged at `a507b975e559f62941d615b9a1c390510b9da1a4`; post-merge Go quality gates (run 51060496361) and lint (run 51060496340) passed. The shared download application service is now the acquisition boundary used by the CLI.
 
 Issue #26 is the next focused task: expose the existing local inspection pipeline through a read-only CLI command. It is in draft PR #27 on `feat/sprint-06-read-only-inspect`. Subsequent tasks should separately cover process-existing-assets / safe MP4 validation, retry/resume and batch manifests, then configuration. No FLV/F4V reconstruction should be enabled without authoritative ordering, clock mapping, stream identity and synchronization evidence.
+
+
+## Sprint 6 authoritative update — 2026-12-22
+
+PR #25 / Issue #24 and PR #27 / Issue #26 are merged. Current `main` is `e40ad3b052bea268265d48978c017bcddbc02cef`. PR #27's post-merge Go quality gates [51083376864](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864) and lint [51083376846](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846) passed on that exact SHA.
+
+The shared download application service and read-only `inspect` CLI are complete. Next is [Issue #28 — plan-gated validation for existing local media assets](https://github.com/amirali4602/ACDownloader/issues/28). Keep it non-destructive: validate only a plan-authorized, unambiguous MP4 with explicit expectations; do not invoke FFmpeg or publish outputs. Broader process-existing-assets work must be separately scoped after validation semantics are established. FLV/F4V reconstruction remains blocked without authoritative ordering, clock mapping, stream identity and synchronization evidence.
