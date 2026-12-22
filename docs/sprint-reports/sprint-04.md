@@ -77,3 +77,5 @@ Implemented in `internal/media`:
 - The Windows runtime CI job now runs `internal/media` tests in addition to downloader tests.
 
 No FLV/F4V ordering, reconstruction or synchronization is enabled. The pure processing planner remains separate. CI passed on implementation head `1c847901bc70da0fd1576531a01d1e0ae7029dd8`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51013605810) passed, including Windows runtime tests, Windows cross-compilation, `go vet` and package builds; [lint](https://github.com/amirali4602/ACDownloader/actions/runs/51013605786) passed. A final documentation synchronization follows these results, so rerun/check CI on that resulting PR head. PR #18 remains open and must not be merged without explicit user approval.
+
+The documentation-only synchronization was committed as `3dd05e7da7bd88f75314414ca773d6fedc68de94` after the implementation-head checks above. Re-run the GitHub Actions Go quality gates and lint on the final PR head before marking this PR ready for review.
