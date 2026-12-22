@@ -192,7 +192,7 @@ This section supersedes the older Sprint 4 / Issue #18 continuation notes above.
 - Sprint 4 completed. [PR #18](https://github.com/amirali4602/ACDownloader/pull/18) merged as `6730f8fb0eb193fd09b1361578943ee68d2c8457`.
 - Post-merge CI passed: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51018619783), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51018619733).
 - Sprint 5 Issue #20 job management merged in PR #21 at `e9259de10dd012790656ebedaedd21ed0e7fa47f`.
-- Issue #22 is in progress in [draft PR #23](https://github.com/amirali4602/ACDownloader/pull/23), branch `feat/sprint-05-validator-safe-resume`.
+- Issue #22 is in progress in [PR #23 (ready for review)](https://github.com/amirali4602/ACDownloader/pull/23), branch `feat/sprint-05-validator-safe-resume`.
 - Current implementation: validator-gated HTTP Range/If-Range, SHA-256 resource fingerprint without raw URL/query credentials, strict Content-Range and validator checks, safe full restart for 200/416/incompatible responses, durable partial staging and atomic promotion.
 - GitHub Actions is the authoritative test environment. Verify Linux race tests, Windows runtime, cross-compilation, vet/build and lint against the exact final PR head SHA before requesting review.
 - Always use GitHub Actions CI/CD for tests when local tooling is unavailable. Do not report tests as passing without checking their actual run and tested SHA.
@@ -203,7 +203,7 @@ This section supersedes the older Sprint 4 / Issue #18 continuation notes above.
 
 ## Current continuation — Issue #22
 
-PR #21 was merged at `e9259de10dd012790656ebedaedd21ed0e7fa47f`; Sprint 5 job management is now merged. Continue with [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22) in [draft PR #23](https://github.com/amirali4602/ACDownloader/pull/23), branch `feat/sprint-05-validator-safe-resume`.
+PR #21 was merged at `e9259de10dd012790656ebedaedd21ed0e7fa47f`; Sprint 5 job management is now merged. Continue with [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22) in [PR #23 (ready for review)](https://github.com/amirali4602/ACDownloader/pull/23), branch `feat/sprint-05-validator-safe-resume`.
 
 The current implementation uses validator-gated HTTP Range/If-Range requests, a credential-free SHA-256 resource fingerprint, strict Content-Range validation, restart-from-zero fallbacks, durable partial staging and atomic final promotion. Run and verify all tests through GitHub Actions CI/CD; local Go is not required. Always record final test and lint results against the exact PR head SHA. Do not merge without explicit approval.
 
