@@ -40,6 +40,8 @@ func (f *fakeExecutor) Process(_ context.Context, job Job) error {
 	return nil
 }
 
+func (f *fakeExecutor) acquired(id string) int { f.mu.Lock(); defer f.mu.Unlock(); return f.acquireCalls[id] }
+
 func testCoordinator(t *testing.T, executor Executor, workers, queue int) (*Coordinator, *Store) {
 	t.Helper()
 	store, err := NewStore(t.TempDir())
@@ -86,7 +88,7 @@ func TestCoordinatorCancelActiveJob(t *testing.T) {
 	job := newTestJob(t)
 	result := coordinator.Submit(context.Background(), job)
 	deadline := time.Now().Add(time.Second)
-	for executor.acquireCalls[job.ID] == 0 && time.Now().Before(deadline) { time.Sleep(time.Millisecond) }
+	for executor.acquired(job.ID) == 0 && time.Now().Before(deadline) { time.Sleep(time.Millisecond) }
 	if !coordinator.Cancel(job.ID) { t.Fatal("active job was not cancellable") }
 	got := <-result
 	if !errors.Is(got.Err, context.Canceled) { t.Fatalf("result error = %v", got.Err) }
@@ -99,7 +101,7 @@ func TestCoordinatorRejectsDuplicateAndQueueOverflow(t *testing.T) {
 	first := newTestJob(t)
 	firstResult := coordinator.Submit(context.Background(), first)
 	deadline := time.Now().Add(time.Second)
-	for executor.acquireCalls[first.ID] == 0 && time.Now().Before(deadline) { time.Sleep(time.Millisecond) }
+	for executor.acquired(first.ID) == 0 && time.Now().Before(deadline) { time.Sleep(time.Millisecond) }
 	if duplicate := <-coordinator.Submit(context.Background(), first); !errors.Is(duplicate.Err, ErrJobAlreadyActive) {
 		t.Fatalf("duplicate error = %v", duplicate.Err)
 	}
