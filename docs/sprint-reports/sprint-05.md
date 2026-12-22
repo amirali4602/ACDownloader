@@ -1,6 +1,6 @@
 # Sprint 5 — Persistent job management
 
-**Status:** Issue #20 merged in PR #21; Issue #22 is in progress in draft PR #23.
+**Status:** Issue #20 merged in PR #21; Issue #22 is in progress in PR #23 (ready for review).
 
 ## Objective
 
