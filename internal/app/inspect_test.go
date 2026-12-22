@@ -183,7 +183,7 @@ func TestInspectReportsMissingFFprobeAsSafeDiagnostic(t *testing.T) {
 	}
 	report, err := NewInspectService().Inspect(context.Background(), InspectRequest{
 		Directory: root,
-		FFprobe:   recording.FFprobeOptions{
+		FFprobe: recording.FFprobeOptions{
 			Executable: filepath.Join(root, "missing-ffprobe"),
 		},
 	})
