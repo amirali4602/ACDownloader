@@ -68,3 +68,11 @@ Validated head: `22c312fc8a4efbed46765bb3efb72d9253dbdfda`.
 - [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194844) on the same exact head.
 - The active-download cancellation test and blank URL validation test are included in this validated revision.
 - PR #25 remains draft pending final review against every Issue #24 acceptance criterion; no merge has been performed.
+
+## Security review and latest CI — 2026-12-22
+
+- Sanitized URL fields in CLI diagnostics and stopped logging raw HTTP error strings in downloader/pool paths, because those errors can include signed request URLs.
+- Added synthetic HTTP-client tests for direct downloader and worker-pool log redaction.
+- Latest validated head: `410ee833980821753c95a8e364e35378b906f117`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044091217) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044090645) on that exact SHA.
+- PR #25 remains draft pending final review against Issue #24; it has not been merged.
