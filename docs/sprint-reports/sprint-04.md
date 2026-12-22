@@ -79,3 +79,12 @@ Implemented in `internal/media`:
 No FLV/F4V ordering, reconstruction or synchronization is enabled. The pure processing planner remains separate. Final PR-head CI passed on `a5d836ba1b5d5d74a1c72b84ac615d2e0b87d526`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51014083105) passed, including tests, Windows runtime tests, Windows cross-compilation, `go vet` and package builds; [lint](https://github.com/amirali4602/ACDownloader/actions/runs/51014083127) passed. PR #18 is open and ready for review; do not merge without explicit user approval.
 
 The final documentation synchronization is included in the validated PR head above. Issue #18 is ready for user review; merging remains subject to explicit user approval.
+
+
+## Sprint 4 completion — Issue #18 merged
+
+[Issue #18](https://github.com/amirali4602/ACDownloader/issues/18) and [PR #18](https://github.com/amirali4602/ACDownloader/pull/18) are closed/merged into `main` as `6730f8fb0eb193fd09b1361578943ee68d2c8457` on 2026-12-22.
+
+The merged `internal/media` boundary provides shell-free bounded FFmpeg execution, cancellation, temporary sibling output, FFprobe validation, explicit stream/container/duration expectations, typed validation errors and atomic publication with explicit overwrite semantics. It remains separate from the pure processing planner and does not enable segmented reconstruction.
+
+Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51018619783) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51018619733). Sprint 4 is complete. Sprint 5 begins with Issue #20.
