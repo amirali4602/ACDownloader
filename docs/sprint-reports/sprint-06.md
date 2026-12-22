@@ -60,3 +60,11 @@ Sprint 5 merge SHA: `890a3c1ef1cf73cab89ac028ecbbc413dec20214`.
 - Added tests for accepted/declined overwrite, existing overwrite flag behavior, command flags and shorthands, URL-file parsing and signed URL redaction.
 - CLI log and failure-summary URLs now omit userinfo, query values and fragments. Error details are logged as error types rather than raw messages that might contain signed request URLs.
 - Latest work is in draft PR #25; verify CI on its exact current head SHA before considering it ready.
+
+## Latest validation evidence — 2026-12-22
+
+Validated head: `22c312fc8a4efbed46765bb3efb72d9253dbdfda`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194786): Linux/race tests, module tidy, dependency/license checks, Windows cross-compilation, vet, build and Windows downloader runtime.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194844) on the same exact head.
+- The active-download cancellation test and blank URL validation test are included in this validated revision.
+- PR #25 remains draft pending final review against every Issue #24 acceptance criterion; no merge has been performed.
