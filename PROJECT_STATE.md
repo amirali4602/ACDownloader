@@ -288,3 +288,11 @@ The latest exact-head Actions runs for `128181245bcfba3f3cfc7ccb5e69bf62e87046b2
 - [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51042468438) — queued/in progress at last check.
 
 Do not mark Issue #24 complete or PR #25 ready until the exact latest head passes all jobs and a final command behavior review is complete. Never merge without explicit user approval.
+
+## Sprint 6 validation update — 2026-12-22
+
+Latest validated implementation head: `22c312fc8a4efbed46765bb3efb72d9253dbdfda`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194786): Linux tests/race, module tidy, dependency/license report, Windows cross-compilation, vet, all-package build and Windows downloader runtime tests all passed.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194844) on the same exact SHA.
+- Coverage now includes active-download cancellation, blank URL validation, command flags, URL-file input, overwrite accepted/declined behavior and signed URL redaction.
+- PR #25 remains draft and unmerged. Final acceptance review remains; refresh live head and checks before marking ready.
