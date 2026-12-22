@@ -23,3 +23,8 @@ This roadmap describes intended work. A roadmap item is not implemented merely b
 - Use v0.x patch releases for preview fixes and minor releases for preview features.
 - v1.0.0 only after documented stable behavior, cross-platform tests and licensing review.
 - Never ship embedded third-party binaries until redistribution obligations are documented.
+
+
+## Sprint 4 implementation notes
+
+Issue #17 provides the pure evidence-driven planner. Issue #18 adds the independent safe FFmpeg execution and validated-output lifecycle. The two layers intentionally remain separate: the planner does not execute processes, and the media adapter does not infer segment ordering or synchronization. Sprint 4 remains in progress until the Issue #18 implementation is accepted and its final CI evidence is recorded.
