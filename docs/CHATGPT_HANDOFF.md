@@ -175,7 +175,7 @@ Sprint 4 Issue #17 / PR #17 is merged into `main` as `34f25746027b927d913f09e141
 
 - Current base `main`: `b096f1059a51f6bfae3dbcb7be8a3460755c67c3`.
 - Implementation branch: `feat/sprint-04-safe-media-output`.
-- [Issue #18](https://github.com/amirali4602/ACDownloader/issues/18) is implemented in progress in [PR #18](https://github.com/amirali4602/ACDownloader/pull/18). PR remains open/draft pending CI and review; never merge without the user's explicit approval.
+- [Issue #18](https://github.com/amirali4602/ACDownloader/issues/18) is implemented in [PR #18](https://github.com/amirali4602/ACDownloader/pull/18). PR is open and ready for review; it is not merged. Never merge without the user's explicit approval.
 - Implementation is in `internal/media/process.go`, `internal/media/process_test.go`, `internal/media/promote_unix.go` and `internal/media/promote_windows.go`.
 - The adapter runs FFmpeg shell-free with argument arrays, explicit executable lookup (default `ffmpeg` from PATH), bounded stdout/stderr, timeout/cancellation, unique sibling temporary output, FFprobe validation, explicit stream/container/duration expectations, typed validation reason codes and atomic promotion.
 - The Windows runtime job was expanded to test `internal/media` in addition to `internal/downloader`.
