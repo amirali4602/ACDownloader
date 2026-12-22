@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	defaultTimeout        = 30 * time.Minute
+	defaultTimeout           = 30 * time.Minute
 	maxTimeout            = 6 * time.Hour
 	defaultOutputLimit int64 = 1 << 20
 	maxOutputLimit     int64 = 16 << 20
@@ -54,7 +54,7 @@ type OutputValidation struct {
 type ValidationReason string
 
 const (
-	ValidationReasonMissingOutput       ValidationReason = "missing_empty_or_non_regular_output"
+	ValidationReasonMissingOutput        ValidationReason = "missing_empty_or_non_regular_output"
 	ValidationReasonProbeFailed         ValidationReason = "ffprobe_inspection_failed"
 	ValidationReasonContainerMismatch   ValidationReason = "container_mismatch"
 	ValidationReasonDurationMissing     ValidationReason = "duration_missing"
