@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"net/url"
 	"strconv"
 	"strings"
 )
@@ -210,14 +211,7 @@ func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest st
 	defer resp.Body.Close()
 
 	if resuming && partInfo.Size() == meta.TotalSize {
-		if resp.StatusCode == http.StatusRequestedRangeNotSatisfiable &&
-			validatorMatches(meta, resp.Header) {
-			return d.promoteResumedFile(partPath, metadataPath, dest, meta.TotalSize, opts)
-		}
-		// A completed staged file without a matching server validator is not
-		// trusted; restart from zero instead.
-		clearResumeFiles(partPath, metadataPath)
-		resuming = false
+		return d.promoteResumedFile(partPath, metadataPath, dest, meta.TotalSize, opts)
 	}
 
 	if resuming && resp.StatusCode == http.StatusRequestedRangeNotSatisfiable {
@@ -296,7 +290,10 @@ func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest st
 	}
 	target := partPath
 	if !appendMode && (meta.ValidatorType == "" || meta.TotalSize <= 0) {
-		target = dest + ".download.tmp"
+		tmp, createErr := os.CreateTemp(filepath.Dir(dest), "."+filepath.Base(dest)+".*.download")
+		if createErr != nil { return fmt.Errorf("create temporary download: %w", createErr) }
+		target = tmp.Name()
+		if closeErr := tmp.Close(); closeErr != nil { _ = os.Remove(target); return closeErr }
 	}
 	out, err := os.OpenFile(target, openFlags, 0o600)
 	if err != nil {
