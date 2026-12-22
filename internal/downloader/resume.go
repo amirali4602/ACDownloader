@@ -328,11 +328,22 @@ func (d *Downloader) downloadFileResumable(
 		return fmt.Errorf("open staged download: %w", err)
 	}
 	outClosed := false
+	discardPartial := false
 	defer func() {
 		if !outClosed {
-			if closeErr := out.Close(); retErr == nil && closeErr != nil {
-				retErr = fmt.Errorf("close staged download: %w", closeErr)
+			if target == partPath {
+				if syncErr := out.Sync(); syncErr != nil {
+					discardPartial = true
+					retErr = errors.Join(retErr, fmt.Errorf("sync partial download: %w", syncErr))
+				}
 			}
+			if closeErr := out.Close(); closeErr != nil {
+				discardPartial = true
+				retErr = errors.Join(retErr, fmt.Errorf("close staged download: %w", closeErr))
+			}
+		}
+		if discardPartial {
+			clearResumeFiles(partPath, metadataPath)
 		}
 		if retErr != nil && target != partPath {
 			_ = os.Remove(target)
@@ -367,6 +378,7 @@ func (d *Downloader) downloadFileResumable(
 	}
 	if err := out.Close(); err != nil {
 		outClosed = true
+		discardPartial = true
 		return fmt.Errorf("close staged download: %w", err)
 	}
 	outClosed = true
