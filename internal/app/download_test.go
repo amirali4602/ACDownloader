@@ -237,7 +237,7 @@ func TestDownloadBatchCancelsActiveDownload(t *testing.T) {
 	done := make(chan outcome, 1)
 	go func() {
 		result, err := service.DownloadBatch(ctx, DownloadRequest{
-			URLs: []string{"https://example.com/recording"},
+			URLs:        []string{"https://example.com/recording"},
 			Concurrency: 1,
 		})
 		done <- outcome{result: result, err: err}
