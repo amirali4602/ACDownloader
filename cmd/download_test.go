@@ -199,7 +199,10 @@ type fakeDownloadBatchRunner struct {
 	requests []app.DownloadRequest
 }
 
-func (f *fakeDownloadBatchRunner) DownloadBatch(_ context.Context, request app.DownloadRequest) (app.DownloadBatchResult, error) {
+func (f *fakeDownloadBatchRunner) DownloadBatch(
+	_ context.Context,
+	request app.DownloadRequest,
+) (app.DownloadBatchResult, error) {
 	f.requests = append(f.requests, request)
 	response := f.responses[0]
 	f.responses = f.responses[1:]
