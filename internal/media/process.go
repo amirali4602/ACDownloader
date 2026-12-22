@@ -273,12 +273,18 @@ func ValidateOutput(
 }
 
 func validExpectation(expected OutputExpectation) bool {
-	if strings.TrimSpace(expected.Container) == "" || len(expected.StreamCounts) == 0 {
+	container := strings.ToLower(strings.TrimSpace(expected.Container))
+	if (container != "mp4" && container != "mkv" && container != "matroska") || len(expected.StreamCounts) == 0 {
 		return false
 	}
 	total := 0
 	for kind, count := range expected.StreamCounts {
-		if strings.TrimSpace(kind) == "" || count < 0 {
+		switch kind {
+		case "video", "audio", "subtitle", "data", "attachment":
+		default:
+			return false
+		}
+		if count < 0 {
 			return false
 		}
 		total += count
