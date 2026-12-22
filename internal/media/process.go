@@ -16,7 +16,7 @@ import (
 
 const (
 	defaultTimeout           = 30 * time.Minute
-	maxTimeout            = 6 * time.Hour
+	maxTimeout               = 6 * time.Hour
 	defaultOutputLimit int64 = 1 << 20
 	maxOutputLimit     int64 = 16 << 20
 )
