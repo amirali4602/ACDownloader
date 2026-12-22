@@ -336,11 +336,21 @@ PR #25 is now **ready for review** (not draft), remains open and unmerged, and t
 
 ## Sprint 6 authoritative update — Issue #26 merged (2026-12-22)
 
-- Live main immediately after PR #27 merge: `e40ad3b052bea268265d48978c017bcddbc02cef` (PR #27 merge commit).
-- [PR #27](https://github.com/amirali4602/ACDownloader/pull/27), branch `feat/sprint-06-read-only-inspect`, merged on 2026-12-22. Its final PR head was `67c93567784bd8c93a6f93f6b0bae54f6a06325b`; merge commit: `e40ad3b052bea268265d48978c017bcddbc02cef`.
+- Current `main` at the time of this documentation refresh: `188c29f37f005f1c8d7efefa0e101408e643d601`. The PR #27 merge commit remains `e40ad3b052bea268265d48978c017bcddbc02cef`.
+- [PR #27](https://github.com/amirali4602/ACDownloader/pull/27), branch `feat/sprint-06-read-only-inspect`, merged on 2026-12-22. Final PR head: `67c93567784bd8c93a6f93f6b0bae54f6a06325b`.
 - [Issue #26](https://github.com/amirali4602/ACDownloader/issues/26) is closed as completed.
 - Post-merge Actions on the exact merge commit: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846). Windows downloader runtime passed; Linux tests/race, Windows cross-compilation, module/license checks, vet and build passed.
-- The merged `internal/app.InspectService` and `adobeconnectdl inspect <recording-directory>` compose local manifest, fixture-observed XML parsing, FFprobe, evidence correlation and the processing planner into a deterministic versioned JSON report. Inspection is local-only and read-only; safe per-file diagnostics are emitted without raw stderr or arbitrary metadata contents.
-- Next active task: [Issue #29 — process existing recording assets with safe MP4 validation](https://github.com/amirali4602/ACDownloader/issues/29). It is open and unassigned; no PR exists yet. Scope is validation/preservation of exactly one planner-approved MP4 candidate using FFprobe, with source assets unchanged. No remux, transcode or reconstruction strategy is enabled.
-- Multiple MP4 candidates remain ambiguous. FLV/F4V reconstruction remains blocked unless authoritative evidence establishes ordering, clock mapping, stream identity and synchronization. Never infer these from filenames, archive order, unknown-unit timestamps or `playEvent/Number`.
+- The merged `internal/app.InspectService` and `adobeconnectdl inspect <recording-directory>` compose local manifest, fixture-observed XML parsing, FFprobe, evidence correlation and the processing planner into a deterministic versioned JSON report. Inspection is local-only and read-only; safe per-file diagnostics omit raw stderr and arbitrary metadata contents.
+- Next active task: [Issue #28 — plan-gated validation for existing local media assets](https://github.com/amirali4602/ACDownloader/issues/28). It is open. Scope is read-only validation of one plan-authorized MP4 candidate using FFprobe and explicit, defensible expectations. Reject ambiguous candidates, symlinks, path escapes and stale/incomplete evidence.
+- FFmpeg execution, remuxing, transcoding, output promotion and FLV/F4V reconstruction remain out of scope for Issue #28. Never infer segment order, clock mapping, stream identity or synchronization.
 - Never merge a PR without explicit user approval.
+
+
+## Sprint 6 current implementation — Issue #28 / PR #28 (2026-12-22)
+
+- [Issue #28](https://github.com/amirali4602/ACDownloader/issues/28) and draft [PR #28](https://github.com/amirali4602/ACDownloader/pull/28) add plan-gated validation for existing local MP4 assets.
+- Branch: `feat/sprint-06-plan-gated-validation`.
+- Last fully validated implementation head before this documentation refresh: `0685b161c473c6bbcdea04af34ea2cd1cce4d7f2`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51087091333) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51087091182) on that exact SHA.
+- Adds `internal/app.ValidateService` and `adobeconnectdl validate <recording-directory> <candidate-relative-path>`. It rebuilds the current inspection plan, requires exactly one authorized MP4 candidate, requires explicit MP4 container and stream-count expectations, and rechecks the candidate path for symlinks/non-regular components before FFprobe validation.
+- Validation is read-only and returns a versioned JSON report with relative paths and safe diagnostics. Incomplete inspection omits the processing plan rather than emitting a placeholder.
+- No FFmpeg execution, remuxing, transcoding, output promotion, archive extraction or FLV/F4V reconstruction is enabled. PR #28 remains draft and unmerged; do not merge without explicit user approval.
