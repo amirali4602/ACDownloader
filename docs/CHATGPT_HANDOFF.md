@@ -273,3 +273,14 @@ Continue ACDownloader at https://github.com/amirali4602/ACDownloader. Refresh li
 ## PR #25 review state
 
 PR #25 has been marked **ready for review** and remains open/unmerged. Code head `835e30081a8371e8ebc7a2bf44d68ce567015b6d` passed Go quality gates (run 51045002513) and lint (run 51045002475) on that exact SHA. The next chat should refresh the live head and Actions after these documentation commits. Await explicit user approval before merging; do not merge automatically.
+
+
+## Current handoff — 2026-12-22
+
+Sprint 6 Issue #24 is complete. PR #25 merged into `main` as `a507b975e559f62941d615b9a1c390510b9da1a4`. Post-merge Go quality gates run 51060496361 and lint run 51060496340 both passed on that exact merge commit. Issue #24 is closed.
+
+Current next task is Issue #26, [read-only inspect workflow for existing recording assets](https://github.com/amirali4602/ACDownloader/issues/26), in draft PR #27: https://github.com/amirali4602/ACDownloader/pull/27. Branch: `feat/sprint-06-read-only-inspect`. Initial head: `e38252ab37aadaade2b528a85cc01d731dbe604b`. It adds `internal/app.InspectService` and `adobeconnectdl inspect <recording-directory>`, with deterministic JSON, safe per-file diagnostics, local-only FFprobe inspection and evidence-backed planning. Refresh the PR head and verify exact-head CI before proceeding. Review the full diff and expand tests for mixed media, malformed XML, FFprobe failures/cancellation and multiple candidates. Keep the PR draft until all Issue #26 acceptance criteria pass. Never merge without explicit approval.
+
+### Next-chat prompt
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader. Refresh live main SHA, PR #27 head/state, Issue #26 and Actions first. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/SUPPORTED_RECORDINGS.md and docs/sprint-reports/sprint-06.md. Sprint 6 Issue #24 / PR #25 is complete; merge SHA is `a507b975e559f62941d615b9a1c390510b9da1a4`; post-merge Go quality gates run 51060496361 and lint run 51060496340 passed. Continue Issue #26 in draft PR #27 on branch `feat/sprint-06-read-only-inspect`; last known head `e38252ab37aadaade2b528a85cc01d731dbe604b`. Review and improve the read-only inspect service/CLI and tests, run exact-head CI, then update docs and handoff. Do not merge without explicit user approval. Preserve access-control and credential safety, MIT attribution, and never infer FLV/F4V ordering or synchronization. After inspection, separately scope process-existing-assets and output validation commands; do not claim reconstruction support without authoritative evidence.
