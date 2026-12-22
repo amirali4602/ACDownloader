@@ -874,7 +874,12 @@ func (d *Downloader) downloadDocuments(
 					Kind:      fileKindBinary,
 					Overwrite: overwriteExisting,
 				}, logger); err != nil {
-					log(logger, "document download failed", "name", job.Doc.Name, "error_type", fmt.Sprintf("%T", err))
+					log(
+						logger,
+						"document download failed",
+						"name", job.Doc.Name,
+						"error_type", fmt.Sprintf("%T", err),
+					)
 					results <- false
 					continue
 				}
