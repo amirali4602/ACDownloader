@@ -123,7 +123,9 @@ func TestValidateRequiresExplicitExpectations(t *testing.T) {
 
 func TestValidateReportsExpectationMismatchSafely(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
-	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	payload := `{"format":{"format_name":"mp4","duration":"12.5"},` +
+		`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+	t.Setenv(inspectHelperOutput, payload)
 	root := validationTestRoot(t, "lecture.mp4")
 	expectation := validationTestExpectation()
 	expectation.StreamCounts["audio"] = 2
@@ -169,7 +171,6 @@ func TestValidatePropagatesCancellation(t *testing.T) {
 		t.Fatalf("Validate() error = %v, want context.Canceled", err)
 	}
 }
-
 
 func TestValidatePreservesSafeFFprobeDiagnostics(t *testing.T) {
 	root := validationTestRoot(t, "lecture.mp4")
