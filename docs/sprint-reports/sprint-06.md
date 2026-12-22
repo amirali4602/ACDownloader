@@ -1,0 +1,45 @@
+# Sprint 6 — Shared application services and CLI workflows
+
+**Status:** In progress — Issue #24.
+
+## Sprint objective
+
+Expose the downloader through reusable application services shared by CLI and the future desktop GUI. Complete the CLI workflows on top of that service boundary without putting business logic in Cobra commands.
+
+## First task — Issue #24
+
+[Introduce shared application services and make download CLI a thin adapter](https://github.com/amirali4602/ACDownloader/issues/24).
+
+Branch: `feat/sprint-06-app-download-service`.
+
+### Planned scope
+
+- Add an injectable `internal/app` download service and typed request/result boundary.
+- Move download orchestration out of `cmd/download.go` while preserving current command compatibility.
+- Keep terminal output, progress presentation and interactive overwrite prompts in `cmd`.
+- Propagate cancellation and retain bounded concurrency, per-recording outcomes and aggregate failure reporting.
+- Test with deterministic fake downloaders; no private recording or Adobe Connect credentials in CI.
+
+### Out of scope for Issue #24
+
+New inspect/process/retry subcommands, configuration format, GUI, and any FLV/F4V reconstruction.
+
+## Acceptance and validation
+
+- Cobra delegates acquisition to `internal/app`; application service has no Cobra dependency or terminal I/O.
+- Existing download flags remain compatible.
+- Cancellation reaches active downloads; batch results preserve one outcome per input and report aggregate failure.
+- Tests cover validation, single/batch behavior, cancellation, partial failure and overwrite semantics owned by the service.
+- GitHub Actions validates Linux tests/race, Windows runtime, Windows cross-compilation, vet/build, dependency/license checks and lint on the exact PR head SHA.
+- Update project state, handoff, roadmap, architecture and testing docs before completion.
+
+## Safety
+
+No auth/access-control/DRM bypass. Do not log or persist session credentials or signed query values. Do not infer FLV/F4V ordering, clock mapping, stream identity or synchronization. Do not merge without explicit user approval.
+
+## Baseline
+
+Sprint 5 merge SHA: `890a3c1ef1cf73cab89ac028ecbbc413dec20214`.
+
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397963).
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397899).
