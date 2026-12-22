@@ -30,3 +30,5 @@ The first Go quality-gate runs passed on intermediate revisions. Lint runs expos
 ## Safety constraints
 
 No media reconstruction, FLV/F4V ordering, clock mapping or synchronization inference is introduced. Do not retry permanent/authentication/validation failures. Do not persist raw credentials, cookies, session tokens or signed query strings.
+
+Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22), with strict ETag/Last-Modified and Content-Range preconditions.
