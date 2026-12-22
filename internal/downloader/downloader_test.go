@@ -926,3 +926,25 @@ func TestDownloadDoesNotLogSignedQueryFromHTTPError(t *testing.T) {
 		}
 	}
 }
+
+func TestDownloadPoolDoesNotLogSignedQueryFromHTTPError(t *testing.T) {
+	const secret = "sensitive-pool-token"
+	logger := &captureDownloaderLogger{}
+	pool := NewDownloadPool(errorEchoHTTPClient{}, PoolConfig{Logger: logger})
+	pool.processJob(DownloadJob{
+		Type:     JobTypeZip,
+		Name:     "recording.zip",
+		URL:      "https://example.com/recording.zip?token=" + secret,
+		DestPath: filepath.Join(t.TempDir(), "recording.zip"),
+		Kind:     fileKindZip,
+		Ctx:      context.Background(),
+	})
+
+	logger.mu.Lock()
+	defer logger.mu.Unlock()
+	for _, entry := range logger.entries {
+		if strings.Contains(entry.message, secret) || strings.Contains(fmt.Sprint(entry.values), secret) {
+			t.Fatalf("download pool logger exposed signed URL query value: %#v", entry)
+		}
+	}
+}
