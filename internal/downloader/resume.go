@@ -348,8 +348,8 @@ func (d *Downloader) downloadFileResumable(
 			total = totalSize
 		}
 		bodyReader = &progressReader{
-			reader: bodyReader,
-			total: total,
+			reader:     bodyReader,
+			total:      total,
 			downloaded: downloaded,
 			onProgress: opts.OnProgress,
 		}
