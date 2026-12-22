@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/amirali4602/ACDownloader/internal/recording"
 )
@@ -16,11 +17,17 @@ const inspectHelperMode = "ACDOWNLOADER_APP_TEST_FFPROBE_MODE"
 const inspectHelperOutput = "ACDOWNLOADER_APP_TEST_FFPROBE_OUTPUT"
 
 func init() {
-	if os.Getenv(inspectHelperMode) != "json" {
-		return
+	switch os.Getenv(inspectHelperMode) {
+	case "json":
+		_, _ = os.Stdout.WriteString(os.Getenv(inspectHelperOutput))
+		os.Exit(0)
+	case "failure":
+		_, _ = os.Stderr.WriteString("sensitive ffprobe stderr must not appear in reports")
+		os.Exit(9)
+	case "sleep":
+		time.Sleep(2 * time.Second)
+		os.Exit(0)
 	}
-	_, _ = os.Stdout.WriteString(os.Getenv(inspectHelperOutput))
-	os.Exit(0)
 }
 
 func TestInspectEmptyDirectoryProducesDeterministicNoMediaReport(t *testing.T) {
@@ -166,5 +173,78 @@ func TestInspectReportsMalformedXMLAsSafeDiagnostic(t *testing.T) {
 	}
 	if !foundIncompletePlan {
 		t.Fatalf("missing incomplete-plan diagnostic: %#v", report.Diagnostics)
+	}
+}
+
+func TestInspectReportsMissingFFprobeAsSafeDiagnostic(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "lecture.mp4"), []byte("fake media"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	report, err := NewInspectService().Inspect(context.Background(), InspectRequest{
+		Directory: root,
+		FFprobe: recording.FFprobeOptions{
+			Executable: filepath.Join(root, "missing-ffprobe"),
+		},
+	})
+	if err != nil {
+		t.Fatalf("Inspect() error = %v", err)
+	}
+	found := false
+	for _, diagnostic := range report.Diagnostics {
+		if diagnostic.Code == "ffprobe_not_found" {
+			found = true
+		}
+	}
+	if !found || report.Plan != nil {
+		t.Fatalf("missing FFprobe was not represented safely: %#v", report)
+	}
+}
+
+func TestInspectDoesNotExposeFFprobeFailureDiagnostics(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "lecture.mp4"), []byte("fake media"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(inspectHelperMode, "failure")
+	report, err := NewInspectService().Inspect(context.Background(), InspectRequest{
+		Directory: root,
+		FFprobe:   recording.FFprobeOptions{Executable: os.Args[0]},
+	})
+	if err != nil {
+		t.Fatalf("Inspect() error = %v", err)
+	}
+	encoded, err := json.Marshal(report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(encoded), "sensitive ffprobe stderr") {
+		t.Fatal("raw FFprobe stderr leaked into inspection report")
+	}
+	found := false
+	for _, diagnostic := range report.Diagnostics {
+		if diagnostic.Code == "ffprobe_failed" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("missing FFprobe failure diagnostic: %#v", report.Diagnostics)
+	}
+}
+
+func TestInspectPropagatesFFprobeCancellation(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "lecture.mp4"), []byte("fake media"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(inspectHelperMode, "sleep")
+	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Millisecond)
+	defer cancel()
+	_, err := NewInspectService().Inspect(ctx, InspectRequest{
+		Directory: root,
+		FFprobe:   recording.FFprobeOptions{Executable: os.Args[0]},
+	})
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("Inspect() error = %v, want context.DeadlineExceeded", err)
 	}
 }
