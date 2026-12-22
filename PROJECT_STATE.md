@@ -348,7 +348,7 @@ PR #25 is now **ready for review** (not draft), remains open and unmerged, and t
 
 ## Sprint 6 current implementation — Issue #28 / PR #28 (2026-12-22)
 
-- [Issue #28](https://github.com/amirali4602/ACDownloader/issues/28) and draft [PR #28](https://github.com/amirali4602/ACDownloader/pull/28) add plan-gated validation for existing local MP4 assets.
+- [Issue #28](https://github.com/amirali4602/ACDownloader/issues/28) and [PR #28](https://github.com/amirali4602/ACDownloader/pull/28) add plan-gated validation for existing local MP4 assets.
 - Branch: `feat/sprint-06-plan-gated-validation`.
 - Last fully validated implementation head before this documentation refresh: `0685b161c473c6bbcdea04af34ea2cd1cce4d7f2`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51087091333) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51087091182) on that exact SHA.
 - Adds `internal/app.ValidateService` and `adobeconnectdl validate <recording-directory> <candidate-relative-path>`. It rebuilds the current inspection plan, requires exactly one authorized MP4 candidate, requires explicit MP4 container and stream-count expectations, and rechecks the candidate path for symlinks/non-regular components before FFprobe validation.
@@ -361,4 +361,4 @@ PR #25 is now **ready for review** (not draft), remains open and unmerged, and t
 - Latest implementation head before this final documentation sync: `13d4929af4dac71821b9c6d91b47336733c03abb`.
 - [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51088606867) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51088606880) on that exact SHA.
 - Candidate path normalization and Lstat preflight now happen before inspection, so missing files, non-regular files, symlinks and path escapes produce a safe `unsafe_candidate_path` diagnostic. The selected candidate is rechecked after the plan authorizes it and immediately before FFprobe validation.
-- A service-level symlink regression test was added. PR #28 remains draft, open and unmerged. Documentation commits below will change the PR head; refresh and verify CI on the latest head.
+- A service-level symlink regression test was added. PR #28 is ready for review, open and unmerged. Documentation commits below will change the PR head; refresh and verify CI on the latest head.
