@@ -308,3 +308,24 @@ Sprint 0–5 are complete. Sprint 6 Issue #24 / PR #25 merged at `a507b975e559f6
 Next: Issue #28, https://github.com/amirali4602/ACDownloader/issues/28 — add plan-gated, read-only validation for existing local MP4 assets. Inspect the current implementation and tests before coding. Reuse existing FFprobe and `internal/media.ValidateOutput` capabilities only where expectations are explicit and evidence-backed. Do not invent duration/stream expectations or select among multiple MP4s. Reject symlinks, path escapes and stale/mismatched evidence. Keep source files unchanged and emit deterministic, versioned JSON with safe diagnostics.
 
 No FFmpeg execution, remuxing, transcoding, output promotion or FLV/F4V reconstruction in this task. Never infer segment order, clock mapping, stream identity or synchronization. Use GitHub Actions for validation, verify exact commit SHAs, preserve upstream MIT attribution, and never merge a PR without my explicit approval. Update project docs and leave a continuation prompt at the end of the session.
+
+
+## Current handoff — Issue #28 / PR #28 (2026-12-22)
+
+Sprint 6 Issue #24 / PR #25 and Issue #26 / PR #27 are complete. PR #27 merged at `e40ad3b052bea268265d48978c017bcddbc02cef`; post-merge Go quality gates run 51083376864 and lint run 51083376846 passed on that exact merge SHA. Issue #26 is closed.
+
+Current task: [Issue #28](https://github.com/amirali4602/ACDownloader/issues/28), implemented in draft [PR #28](https://github.com/amirali4602/ACDownloader/pull/28), branch `feat/sprint-06-plan-gated-validation`. Last fully validated implementation head before documentation refresh: `0685b161c473c6bbcdea04af34ea2cd1cce4d7f2`; [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51087091333) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51087091182) on that exact SHA. Refresh and verify Actions against the latest PR head after the docs commits.
+
+PR #28 adds `internal/app.ValidateService` and `adobeconnectdl validate <recording-directory> <candidate-relative-path>`. It rebuilds the inspection plan, permits only one unambiguous plan-authorized MP4, requires explicit container and stream-count expectations, rechecks path components, rejects symlinks/path escapes/non-regular files, and uses the existing FFprobe-backed `media.ValidateOutput`. Reports are versioned JSON with relative paths and safe diagnostics; incomplete inspections omit the plan. It is read-only and never invokes FFmpeg.
+
+### Next-chat continuation prompt
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+First refresh live GitHub state: main SHA, PR #28 state/head/draft/merged, Issue #28 state, and GitHub Actions for the exact latest PR head. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/SUPPORTED_RECORDINGS.md and docs/sprint-reports/sprint-06.md.
+
+Sprint 0–5 are complete. Sprint 6 Issue #24 / PR #25 merged at `a507b975e559f62941d615b9a1c390510b9da1a4`. Sprint 6 Issue #26 / PR #27 merged at `e40ad3b052bea268265d48978c017bcddbc02cef`; post-merge Go quality gates run 51083376864 and lint run 51083376846 passed on that exact SHA. Issue #26 is closed.
+
+Continue Issue #28 in draft PR #28: https://github.com/amirali4602/ACDownloader/pull/28, branch `feat/sprint-06-plan-gated-validation`. Last validated code head before docs refresh: `0685b161c473c6bbcdea04af34ea2cd1cce4d7f2`; Go quality gates run 51087091333 and lint run 51087091182 passed on that exact SHA. Refresh the latest head and rerun/verify exact-head checks after documentation commits.
+
+Review the full diff and ensure the read-only validation command is safe: only one current plan-authorized MP4; explicit container and stream expectations; positive finite duration; safe diagnostics; no absolute paths; no symlinks/path escapes; source files unchanged. No FFmpeg execution, remuxing, transcoding, output promotion or FLV/F4V reconstruction. Do not merge without my explicit approval. Preserve access-control and credential safety, upstream MIT attribution, and never infer segment order, clock mapping, stream identity or synchronization. Keep docs synchronized and leave a continuation prompt at the end of the session.
