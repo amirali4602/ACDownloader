@@ -16,7 +16,7 @@ Add persistent batch/job orchestration with independent acquisition and processi
 
 ## Validation
 
-The first Go quality-gate runs passed on intermediate revisions. Lint runs exposed formatting and static-analysis issues; fixes were pushed. The current PR head is `e373bb0397ce3793bdd03d4b007c675040e06afa`; its GitHub Actions runs are in progress and must be refreshed before recording final results. No current-head pass is claimed here.
+The first Go quality-gate runs passed on intermediate revisions. Lint runs exposed formatting and static-analysis issues; fixes were pushed. The current PR head is `26e11c36a0fab663ef973450b6bbb93b80b839ae`; its GitHub Actions runs are in progress and must be refreshed before recording final results. No current-head pass is claimed here.
 
 ## Remaining acceptance work
 
