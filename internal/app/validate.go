@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/amirali4602/ACDownloader/internal/media"
 	"github.com/amirali4602/ACDownloader/internal/recording"
@@ -210,4 +209,3 @@ func resolveRegularCandidate(root, relative string) (string, error) {
 	return current, nil
 }
 
-var _ = time.Second
