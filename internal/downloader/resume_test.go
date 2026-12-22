@@ -309,9 +309,9 @@ func TestDownloadFileResumesWithLastModified(t *testing.T) {
 
 func TestDownloadFileChangedValidatorAndMalformedRangeRestart(t *testing.T) {
 	tests := []struct {
-		name          string
-		contentRange  string
-		responseETag  string
+		name         string
+		contentRange string
+		responseETag string
 	}{
 		{name: "changed validator", contentRange: "bytes 4-7/8", responseETag: "\"v2\""},
 		{name: "malformed range", contentRange: "bytes 4-7/*", responseETag: "\"v1\""},
