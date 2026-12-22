@@ -273,7 +273,7 @@ func (c *Coordinator) runStage(ctx context.Context, job Job, stage Stage) (Job, 
 		retryAfter := retryAfterValue(err)
 		delay, retry := policy.NextDelay(job.stage(stage).Attempts, err, retryAfter, c.config.Now())
 		errorCode := "permanent_failure"
-		if errors.Is(err, downloader.ErrTransient) {
+		if IsTransient(err) {
 			errorCode = "transient_failure"
 		}
 		if transitionErr := job.Transition(stage, StatusFailed, errorCode, c.config.Now()); transitionErr != nil {
