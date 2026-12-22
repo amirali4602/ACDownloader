@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -142,8 +141,9 @@ func (s *InspectService) Inspect(ctx context.Context, request InspectRequest) (I
 	plan, planErr := recording.BuildProcessingPlan(manifest, report.Media, report.Correlation)
 	if planErr != nil {
 		report.Diagnostics = append(report.Diagnostics, InspectionDiagnostic{
-			Code: "processing_plan_unavailable",
-			Message: "A processing plan could not be built because one or more required inspections or evidence records are unavailable.",
+			Code:    "processing_plan_unavailable",
+			Message: "A processing plan could not be built because one or more required " +
+				"inspections or evidence records are unavailable.",
 		})
 	} else {
 		report.Plan = &plan
@@ -157,7 +157,10 @@ func (s *InspectService) Inspect(ctx context.Context, request InspectRequest) (I
 	return report, nil
 }
 
-func buildCorrelation(xmlEvidence []recording.XMLEvidence, media []recording.InspectedMediaAsset) recording.EvidenceCorrelation {
+func buildCorrelation(
+	xmlEvidence []recording.XMLEvidence,
+	media []recording.InspectedMediaAsset,
+) recording.EvidenceCorrelation {
 	result := recording.EvidenceCorrelation{
 		SchemaVersion: recording.EvidenceCorrelationSchemaVersion,
 		XML:           make([]recording.XMLTimeObservation, 0),
@@ -186,7 +189,7 @@ func buildCorrelation(xmlEvidence []recording.XMLEvidence, media []recording.Ins
 
 func (r InspectionReport) Validate() error {
 	if r.SchemaVersion != InspectionReportSchemaVersion {
-		return fmt.Errorf("unsupported inspection report schema version")
+		return errors.New("unsupported inspection report schema version")
 	}
 	return nil
 }
