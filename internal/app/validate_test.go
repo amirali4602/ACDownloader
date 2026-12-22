@@ -225,7 +225,6 @@ func TestValidateDoesNotEchoAbsoluteCandidatePath(t *testing.T) {
 	}
 }
 
-
 func TestValidateReportsSymlinkCandidateAsUnsafe(t *testing.T) {
 	root := validationTestRoot(t, "lecture.mp4")
 	link := filepath.Join(root, "linked.mp4")
