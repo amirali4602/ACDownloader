@@ -19,16 +19,16 @@ const (
 
 func init() {
 	mode := os.Getenv(mediaModeEnv)
-	if mode != "" && hasArgument("--output") {
+	if mode != "" && hasArgument("--label") {
 		if argumentValue("--label") != "two arguments stay separate" {
 			os.Exit(9)
 		}
 		switch mode {
 		case "success":
-			path := argumentValue("--output")
+			path := os.Args[len(os.Args)-1]
 			_ = os.WriteFile(path, []byte("synthetic media bytes"), 0o600)
 		case "empty":
-			_ = os.WriteFile(argumentValue("--output"), nil, 0o600)
+			_ = os.WriteFile(os.Args[len(os.Args)-1], nil, 0o600)
 		case "large_stderr":
 			_, _ = os.Stderr.WriteString(strings.Repeat("x", 4096))
 		case "failure":
@@ -96,8 +96,8 @@ func testOptions(t *testing.T, mode string) FFmpegOptions {
 	}
 }
 
-func testArgs(output string) []string {
-	return []string{"--output", output, "--label", "two arguments stay separate"}
+func testArgs() []string {
+	return []string{"--label", "two arguments stay separate"}
 }
 
 func TestProcessValidatesAndPublishesOutput(t *testing.T) {
