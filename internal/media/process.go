@@ -97,8 +97,9 @@ func (b *boundedOutput) Write(p []byte) (int, error) {
 
 // Process runs FFmpeg without a shell, writes to a unique sibling temporary
 // file, validates it independently with FFprobe, then atomically publishes it.
-// buildArgs receives the temporary output path; arguments and diagnostics are
-// never included in returned errors.
+// buildArgs supplies only processing options; the adapter appends the temporary
+// output path itself so callers cannot redirect FFmpeg to the final destination.
+// Arguments and diagnostics are never included in returned errors.
 func Process(
 	ctx context.Context,
 	options FFmpegOptions,
