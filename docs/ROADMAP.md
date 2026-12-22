@@ -1,20 +1,58 @@
+# ACDownloader Roadmap
+
+This roadmap describes intended work. A roadmap item is not implemented merely because it appears here.
+
+| Sprint | Focus | Exit outcome |
+| --|---|---|
+| 0 | Research, licensing, architecture, repository baseline | Approved architecture, dependency/binary audit, project docs, milestones and issues |
+| 1 | Acquisition core hardening | Tested URL discovery, HTTP transfer, safe paths, clear errors and cancellation |
+| 2 | Recording inspection | Asset manifest, fixture-grounded XML evidence and local FFprobe stream inspection |
+| 3 | Evidence correlation | Establish timestamp semantics and correlate only explicitly supported facts; completed in PR #16 |
+| 4 | Evidence-driven processing plans, MP4/MKV export and validation | Deterministic safe strategy selection followed by validated output with stream/duration checks and processing report |
+| 5 | Job management | Persistent states, batch continuation, retry and safe resume |
+| 6 | CLI workflows | Download, process, inspect, validate, retry, batch and configuration commands |
+| 7 | Desktop GUI | Wails + React/TypeScript UI using shared application services |
+| 8 | Integration testing | Fixture suite and Windows/Linux/macOS CI coverage |
+| 9 | Packaging and releases | Reproducible builds, audited dependencies, release assets and installation docs |
+| 10 | Optional AI features | Opt-in transcription, summaries, categorization and searchable transcripts |
+
+## Release direction
+
+- Use annotated SemVer tags for software releases, not sprint labels.
+- First usable preview: v0.1.0, after core download and validation acceptance gates.
+- Use v0.x patch releases for preview fixes and minor releases for preview features.
+- v1.0.0 only after documented stable behavior, cross-platform tests and licensing review.
+- Never ship embedded third-party binaries until redistribution obligations are documented.
 
 
-## Authoritative status update — 2026-12-22
+## Sprint 4 implementation notes
 
-- Sprint 5 is complete. PR #23 / Issue #22 merged at `890a3c1ef1cf73cab89ac028ecbbc413dec20214`.
-- Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397963) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397899) on that exact SHA. The Go workflow's Windows downloader/media/jobs runtime job also passed.
-- Sprint 6 is active. [Issue #24](https://github.com/amirali4602/ACDownloader/issues/24) introduces shared application services and extracts the current download workflow from the Cobra command.
-- Branch: `feat/sprint-06-app-download-service`, based on the verified main SHA above.
-- Sprint 6 sequence: (1) shared app service + thin download CLI adapter; (2) process-existing-assets and inspect/validate commands; (3) retry/resume and batch manifest workflows; (4) configuration and command help; then desktop GUI work in Sprint 7.
-- Each task must be independently scoped and tested. No GUI or unsupported FLV/F4V reconstruction is part of Issue #24.
+Issue #17 provides the pure evidence-driven planner. Issue #18 adds the independent safe FFmpeg execution and validated-output lifecycle. The two layers intentionally remain separate: the planner does not execute processes, and the media adapter does not infer segment ordering or synchronization. Sprint 4 remains in progress until the Issue #18 implementation is accepted and its final CI evidence is recorded.
 
 
-## Sprint 6 implementation progress — PR #25
+## Current sprint status — 2026-12-22
 
-[Draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25) currently implements the reusable download service and routes both sequential and concurrent CLI download paths through it. The service returns stable per-input outcomes, aggregates failures, and enforces a bounded worker count. Cobra retains prompts and presentation. Command regression tests and exact final-head CI validation remain before the PR can be marked ready.
+- Sprint 4 is complete: Issue #17 planner and Issue #18 safe FFmpeg execution/output validation are merged.
+undefined
+
+- Byte-range resume follow-up: [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22), requiring validator and Content-Range correctness.
 
 
-### Sprint 6 progress update
+## Sprint 5 progress — 2026-12-22
 
-The shared download service is now used by sequential and concurrent CLI acquisition. The CLI retains prompts/presentation, and signed URL values are redacted from diagnostics. Command regression tests cover flags, URL-file parsing and interactive overwrite decisions. PR #25 remains draft until the current exact-head quality-gate and lint runs pass.
+- Issue #20 persistent job management merged in PR #21 (`e9259de10dd012790656ebedaedd21ed0e7fa47f`).
+- Issue #22 validator-safe byte-range resume is in progress in [PR #23](https://github.com/amirali4602/ACDownloader/pull/23).
+- Resume is allowed only with explicit byte-range support and a matching strong ETag or Last-Modified validator. Content-Range must match the exact local partial offset and original total.
+- Server range rejection, ignored Range, validator changes and malformed partial responses trigger a safe full restart; never append based on file size alone.
+- GitHub Actions is used for Go tests, race, Windows runtime/cross-build, vet, build and lint.
+
+
+- PR #23 validation passed on `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335), including race tests and Windows runtime.
+
+## Current authoritative status — 2026-12-22
+
+Sprint 5 is complete: PR #23 / Issue #22 merged at `890a3c1ef1cf73cab89ac028ecbbc413dec20214`. Post-merge [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51038397963) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51038397899) passed on that exact SHA.
+
+Sprint 6 is active. Issue #24 is implemented in progress through [draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25), branch `feat/sprint-06-app-download-service`. The shared download service is used by both sequential and concurrent CLI acquisition. Cobra retains prompts and presentation; overwrite retry, public flags, URL-file parsing and URL redaction have regression tests. PR #25 remains draft pending final exact-head CI and review.
+
+Next Sprint 6 tasks after Issue #24: process-existing-assets and inspect/validate commands; retry/resume and batch-manifest workflows; configuration and command help. Each must be separately scoped. GUI remains Sprint 7. Do not infer or implement unsupported FLV/F4V reconstruction.
