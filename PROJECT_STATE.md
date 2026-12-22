@@ -354,3 +354,11 @@ PR #25 is now **ready for review** (not draft), remains open and unmerged, and t
 - Adds `internal/app.ValidateService` and `adobeconnectdl validate <recording-directory> <candidate-relative-path>`. It rebuilds the current inspection plan, requires exactly one authorized MP4 candidate, requires explicit MP4 container and stream-count expectations, and rechecks the candidate path for symlinks/non-regular components before FFprobe validation.
 - Validation is read-only and returns a versioned JSON report with relative paths and safe diagnostics. Incomplete inspection omits the processing plan rather than emitting a placeholder.
 - No FFmpeg execution, remuxing, transcoding, output promotion, archive extraction or FLV/F4V reconstruction is enabled. PR #28 remains draft and unmerged; do not merge without explicit user approval.
+
+
+### Issue #28 validation checkpoint — exact-head CI (2026-12-22)
+
+- Latest implementation head before this final documentation sync: `13d4929af4dac71821b9c6d91b47336733c03abb`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51088606867) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51088606880) on that exact SHA.
+- Candidate path normalization and Lstat preflight now happen before inspection, so missing files, non-regular files, symlinks and path escapes produce a safe `unsafe_candidate_path` diagnostic. The selected candidate is rechecked after the plan authorizes it and immediately before FFprobe validation.
+- A service-level symlink regression test was added. PR #28 remains draft, open and unmerged. Documentation commits below will change the PR head; refresh and verify CI on the latest head.
