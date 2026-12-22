@@ -120,7 +120,7 @@ The next application service/CLI task is validation-only. It may inspect an exis
 
 ## Plan-gated local media validation — Sprint 6, Issue #28
 
-Draft PR #28 adds `internal/app.ValidateService` and a `validate` Cobra command. The service rebuilds the current `InspectService` report and accepts only the single MP4 candidate authorized by `ProcessingPlanValidationRequired` / `validate_existing_mp4`. The user must supply an explicit MP4 container expectation and explicit stream-type counts; optional duration bounds are also explicit.
+PR #28 adds `internal/app.ValidateService` and a `validate` Cobra command. The service rebuilds the current `InspectService` report and accepts only the single MP4 candidate authorized by `ProcessingPlanValidationRequired` / `validate_existing_mp4`. The user must supply an explicit MP4 container expectation and explicit stream-type counts; optional duration bounds are also explicit.
 
 Before probing the selected candidate, the service normalizes its relative path and uses `Lstat` on each path component to reject symlinks, missing components and non-regular files. It delegates content checks to `media.ValidateOutput`, which uses FFprobe and checks container, positive finite duration and exact stream-type counts. The command emits a versioned JSON report with relative paths and stable diagnostics. Incomplete inspection does not emit a placeholder processing plan.
 
