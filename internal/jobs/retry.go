@@ -1,0 +1,55 @@
+package jobs
+
+import (
+	"errors"
+	"math"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/amirali4602/ACDownloader/internal/downloader"
+)
+
+type RetryPolicy struct {
+	MaxAttempts int
+	BaseDelay time.Duration
+	MaxDelay time.Duration
+	JitterFraction float64
+	Random func() float64
+}
+
+func DefaultRetryPolicy() RetryPolicy {
+	return RetryPolicy{MaxAttempts: 3, BaseDelay: time.Second, MaxDelay: 30*time.Second, JitterFraction: 0.2}
+}
+
+func (p RetryPolicy) NextDelay(attempt int, err error, retryAfter string, now time.Time) (time.Duration, bool) {
+	if attempt < 1 || attempt >= p.MaxAttempts || !errors.Is(err, downloader.ErrTransient) ||
+		p.BaseDelay <= 0 || p.MaxDelay < p.BaseDelay || p.JitterFraction < 0 || p.JitterFraction > 1 {
+		return 0, false
+	}
+	exponent := math.Min(float64(attempt-1), 30)
+	delay := time.Duration(float64(p.BaseDelay) * math.Pow(2, exponent))
+	if delay > p.MaxDelay { delay = p.MaxDelay }
+	if parsed, ok := ParseRetryAfter(retryAfter, now); ok && parsed > delay { delay = parsed }
+	if delay > p.MaxDelay { delay = p.MaxDelay }
+	random := 0.5
+	if p.Random != nil { random = p.Random() }
+	if random < 0 { random = 0 }; if random > 1 { random = 1 }
+	factor := 1 + (random*2-1)*p.JitterFraction
+	delay = time.Duration(float64(delay)*factor)
+	if delay < 0 { delay = 0 }; if delay > p.MaxDelay { delay = p.MaxDelay }
+	return delay, true
+}
+
+func ParseRetryAfter(value string, now time.Time) (time.Duration, bool) {
+	if value == "" { return 0, false }
+	if seconds, err := strconv.Atoi(value); err == nil {
+		if seconds < 0 { return 0, false }
+		return time.Duration(seconds)*time.Second, true
+	}
+	when, err := http.ParseTime(value)
+	if err != nil { return 0, false }
+	delay := when.Sub(now)
+	if delay < 0 { delay = 0 }
+	return delay, true
+}
