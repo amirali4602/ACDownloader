@@ -1,6 +1,6 @@
 # Sprint 5 — Persistent job management
 
-**Status:** In progress — Issue #20 / draft PR #21.
+**Status:** Issue #20 merged in PR #21; Issue #22 is in progress in draft PR #23.
 
 ## Objective
 
@@ -21,8 +21,8 @@ Validated implementation head: `efba86d108415fdec71b59085c42979e29685fe0`. [Go q
 ## Remaining acceptance work
 
 - Final CI passed on implementation head `efba86d108415fdec71b59085c42979e29685fe0`.
-- Remaining work is review and explicit user approval to merge PR #21; then verify post-merge CI and proceed to [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22) for validator-safe byte-range resume.
-- Keep Issue #20 open until PR #21 is merged.
+- Issue #20 merged at `e9259de10dd012790656ebedaedd21ed0e7fa47f`.
+- Complete Issue #22 in PR #23 and verify final CI against its exact head SHA before requesting review.
 
 ## Safety constraints
 
