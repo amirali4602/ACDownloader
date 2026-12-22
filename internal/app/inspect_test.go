@@ -94,6 +94,7 @@ func TestInspectHonorsCancellation(t *testing.T) {
 		t.Fatalf("Inspect() error = %v, want context.Canceled", err)
 	}
 }
+
 func TestInspectBuildsEvidenceBackedPlansForMediaCandidates(t *testing.T) {
 	payload := `{"format":{"format_name":"mov,mp4,m4a","start_time":"0.0","duration":"12.0"},"streams":[{"index":0,"codec_type":"video","codec_name":"h264"}]}`
 	t.Setenv(inspectHelperMode, "json")
