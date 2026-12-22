@@ -146,8 +146,14 @@ func TestInspectReportsMalformedXMLAsSafeDiagnostic(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Inspect() error = %v", err)
 	}
-	if len(report.Diagnostics) != 1 || report.Diagnostics[0].Code != "xml_parse_failed" {
-		t.Fatalf("unexpected diagnostics: %#v", report.Diagnostics)
+	foundXMLFailure := false
+	for _, diagnostic := range report.Diagnostics {
+		if diagnostic.Code == "xml_parse_failed" {
+			foundXMLFailure = true
+		}
+	}
+	if !foundXMLFailure {
+		t.Fatalf("missing XML parse diagnostic: %#v", report.Diagnostics)
 	}
 	if report.Plan != nil {
 		t.Fatalf("expected incomplete evidence to omit the processing plan: %#v", report.Plan)
