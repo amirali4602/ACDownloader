@@ -66,3 +66,8 @@ In addition to service tests for empty requests, mixed outcomes, cancellation, b
 ### Signed URL logging safety
 
 Synthetic failing HTTP clients return errors containing request URLs with secret query values. Tests assert that neither the direct downloader logger nor the worker-pool logger exposes those values. CLI tests separately cover userinfo, query and fragment redaction in URL summaries.
+
+
+## Sprint 6 — local inspect workflow (Issue #26)
+
+The read-only inspection service must be tested without Adobe Connect credentials or private recordings. Cover deterministic JSON for unchanged directories, empty/no-media roots, mixed asset kinds, recognized and unsupported/malformed XML, FFprobe missing/failure/timeout/cancellation, one and multiple MP4 candidates, FLV/F4V-only sets, incomplete inspection diagnostics, relative-path provenance and exclusion of arbitrary metadata contents. Use fake FFprobe child processes and existing anonymized XML fixtures. Verify inspection never writes to or modifies source files and that no absolute paths, signed URLs, cookies, tokens or raw process diagnostics enter the report. Run Linux race tests, Windows runtime tests, Windows cross-compilation, vet/build, dependency/license checks and lint on the exact PR head.
