@@ -55,17 +55,6 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 	if err := validateExpectation(request.Expectation); err != nil {
 		return ValidationReport{}, err
 	}
-	inspector := s.inspect
-	if inspector == nil {
-		inspector = NewInspectService()
-	}
-	inspection, err := inspector.Inspect(ctx, InspectRequest{
-		Directory: request.Directory,
-		FFprobe:   request.FFprobe,
-	})
-	if err != nil {
-		return ValidationReport{}, err
-	}
 	report := ValidationReport{
 		SchemaVersion: ValidationReportSchemaVersion,
 		Diagnostics:   make([]ValidationDiagnostic, 0),
@@ -78,6 +67,24 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 		})
 	}
 	report.CandidatePath = relativeCandidate
+	if _, pathErr := resolveRegularCandidate(request.Directory, relativeCandidate); pathErr != nil {
+		return withValidationDiagnostic(report, ValidationDiagnostic{
+			SourcePath: relativeCandidate,
+			Code:       "unsafe_candidate_path",
+			Message:    "The candidate is missing, non-regular, a symlink, or outside the recording directory.",
+		})
+	}
+	inspector := s.inspect
+	if inspector == nil {
+		inspector = NewInspectService()
+	}
+	inspection, err := inspector.Inspect(ctx, InspectRequest{
+		Directory: request.Directory,
+		FFprobe:   request.FFprobe,
+	})
+	if err != nil {
+		return ValidationReport{}, err
+	}
 	if inspection.Plan != nil {
 		report.Plan = inspection.Plan
 	}
