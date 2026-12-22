@@ -20,12 +20,17 @@ const (
 func init() {
 	mode := os.Getenv(mediaModeEnv)
 	if mode != "" && hasArgument("--output") {
+		if argumentValue("--label") != "two arguments stay separate" {
+			os.Exit(9)
+		}
 		switch mode {
 		case "success":
 			path := argumentValue("--output")
 			_, _ = os.WriteFile(path, []byte("synthetic media bytes"), 0o600)
 		case "empty":
 			_, _ = os.WriteFile(argumentValue("--output"), nil, 0o600)
+		case "large_stderr":
+			_, _ = os.Stderr.WriteString(strings.Repeat("x", 4096))
 		case "failure":
 			_, _ = os.Stderr.WriteString("secret diagnostic must not escape")
 			os.Exit(7)
@@ -138,6 +143,21 @@ func TestProcessPreservesExistingOutputOnFailure(t *testing.T) {
 	}
 }
 
+func TestProcessOverwritesOnlyWhenExplicitlyRequested(t *testing.T) {
+	destination := filepath.Join(t.TempDir(), "existing.mp4")
+	if err := os.WriteFile(destination, []byte("old"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Process(context.Background(), testOptions(t, "success"), destination,
+		testExpectation(), true, testArgs); err != nil {
+		t.Fatalf("explicit overwrite failed: %v", err)
+	}
+	content, err := os.ReadFile(destination)
+	if err != nil || string(content) != "synthetic media bytes" {
+		t.Fatalf("destination was not replaced: %q, %v", content, err)
+	}
+}
+
 func TestProcessRejectsExistingOutputWithoutOverwrite(t *testing.T) {
 	destination := filepath.Join(t.TempDir(), "existing.mp4")
 	if err := os.WriteFile(destination, []byte("keep"), 0o600); err != nil {
@@ -170,15 +190,17 @@ func TestProcessTimeoutCancellationAndOutputLimit(t *testing.T) {
 			t.Fatalf("error = %v, want context.Canceled", err)
 		}
 	})
-	t.Run("bounded output", func(t *testing.T) {
-		options := testOptions(t, "large")
-		options.MaxOutputBytes = 128
-		_, err := Process(context.Background(), options, filepath.Join(t.TempDir(), "out.mp4"),
-			testExpectation(), false, testArgs)
-		if !errors.Is(err, ErrProcessOutputTooLarge) {
-			t.Fatalf("error = %v, want ErrProcessOutputTooLarge", err)
-		}
-	})
+	for _, mode := range []string{"large", "large_stderr"} {
+		t.Run(mode, func(t *testing.T) {
+			options := testOptions(t, mode)
+			options.MaxOutputBytes = 128
+			_, err := Process(context.Background(), options, filepath.Join(t.TempDir(), "out.mp4"),
+				testExpectation(), false, testArgs)
+			if !errors.Is(err, ErrProcessOutputTooLarge) {
+				t.Fatalf("error = %v, want ErrProcessOutputTooLarge", err)
+			}
+		})
+	}
 }
 
 func TestProcessDoesNotExposeChildDiagnostics(t *testing.T) {
