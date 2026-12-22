@@ -3,6 +3,7 @@ package jobs
 import (
 	"errors"
 	"math"
+	"math/rand/v2"
 	"net/http"
 	"strconv"
 	"time"
@@ -20,7 +21,10 @@ type RetryPolicy struct {
 }
 
 func DefaultRetryPolicy() RetryPolicy {
-	return RetryPolicy{MaxAttempts: 3, BaseDelay: time.Second, MaxDelay: 30 * time.Second, JitterFraction: 0.2}
+	return RetryPolicy{
+		MaxAttempts: 3, BaseDelay: time.Second, MaxDelay: 30 * time.Second,
+		JitterFraction: 0.2, Random: rand.Float64,
+	}
 }
 
 func IsTransient(err error) bool {
@@ -32,8 +36,14 @@ func (p RetryPolicy) NextDelay(attempt int, err error, retryAfter string, now ti
 		p.BaseDelay <= 0 || p.MaxDelay < p.BaseDelay || p.JitterFraction < 0 || p.JitterFraction > 1 {
 		return 0, false
 	}
-	exponent := math.Min(float64(attempt-1), 30)
-	delay := time.Duration(float64(p.BaseDelay) * math.Pow(2, exponent))
+	delay := p.BaseDelay
+	for range min(attempt-1, 30) {
+		if delay >= p.MaxDelay/2 {
+			delay = p.MaxDelay
+			break
+		}
+		delay *= 2
+	}
 	delay = min(delay, p.MaxDelay)
 	random := 0.5
 	if p.Random != nil {
