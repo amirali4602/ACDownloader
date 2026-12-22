@@ -22,11 +22,11 @@ type ValidationDiagnostic struct {
 }
 
 type ValidationReport struct {
-	SchemaVersion int                      `json:"schema_version"`
-	CandidatePath string                   `json:"candidate_path,omitempty"`
-	Plan          recording.ProcessingPlan `json:"processing_plan"`
-	Validation    *media.OutputValidation  `json:"validation,omitempty"`
-	Diagnostics   []ValidationDiagnostic   `json:"diagnostics"`
+	SchemaVersion int                       `json:"schema_version"`
+	CandidatePath string                    `json:"candidate_path,omitempty"`
+	Plan          *recording.ProcessingPlan `json:"processing_plan,omitempty"`
+	Validation    *media.OutputValidation   `json:"validation,omitempty"`
+	Diagnostics   []ValidationDiagnostic    `json:"diagnostics"`
 }
 type ValidateRequest struct {
 	Directory     string
@@ -79,7 +79,7 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 	}
 	report.CandidatePath = relativeCandidate
 	if inspection.Plan != nil {
-		report.Plan = *inspection.Plan
+		report.Plan = inspection.Plan
 	}
 	for _, diagnostic := range inspection.Diagnostics {
 		report.Diagnostics = append(report.Diagnostics, ValidationDiagnostic{
