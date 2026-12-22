@@ -209,6 +209,7 @@ func TestDownloadFileResume416RestartsFromZero(t *testing.T) {
 			w.Header().Set("ETag", "\"v1\"")
 			w.Header().Set("Content-Length", "8")
 			_, _ = io.WriteString(w, "part")
+			w.(http.Flusher).Flush()
 			if h, ok := w.(http.Hijacker); ok {
 				conn, _, err := h.Hijack()
 				if err == nil {
