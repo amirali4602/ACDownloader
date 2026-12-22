@@ -122,7 +122,7 @@ func TestInspectBuildsEvidenceBackedPlansForMediaCandidates(t *testing.T) {
 			}
 			report, err := NewInspectService().Inspect(context.Background(), InspectRequest{
 				Directory: root,
-				FFprobe: recording.FFprobeOptions{Executable: os.Args[0]},
+				FFprobe:   recording.FFprobeOptions{Executable: os.Args[0]},
 			})
 			if err != nil {
 				t.Fatalf("Inspect() error = %v", err)
