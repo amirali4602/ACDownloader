@@ -258,8 +258,14 @@ func TestInspectPropagatesFFprobeCancellation(t *testing.T) {
 
 func TestInspectCorrelationPreservesNoCandidateIndexesAcrossMedia(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
-	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mov,mp4,m4a","start_time":"0.0"},"streams":[{"index":0,"codec_type":"video","codec_name":"h264"}]}`)
-	t.Setenv(inspectHelperNoStartOutput, `{"format":{"format_name":"mov,mp4,m4a"},"streams":[{"index":0,"codec_type":"video","codec_name":"h264"}]}`)
+	t.Setenv(inspectHelperOutput, `{
+		"format": {"format_name": "mov,mp4,m4a", "start_time": "0.0"},
+		"streams": [{"index": 0, "codec_type": "video", "codec_name": "h264"}]
+	}`)
+	t.Setenv(inspectHelperNoStartOutput, `{
+		"format": {"format_name": "mov,mp4,m4a"},
+		"streams": [{"index": 0, "codec_type": "video", "codec_name": "h264"}]
+	}`)
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "indexstream.xml"), []byte(`<root><Message time="100"><Number>42</Number></Message></root>`), 0o600); err != nil {
 		t.Fatal(err)
