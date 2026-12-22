@@ -91,3 +91,10 @@ Post-merge verification was run against exact merge SHA `e40ad3b052bea268265d489
 - [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846).
 
 Issue #28 validation tests must additionally cover plan provenance, explicit expectations, ambiguous candidates, symlinks/path escape, source-byte preservation, container/duration/stream mismatches, FFprobe failure and cancellation. Validation must remain read-only.
+
+
+## Sprint 6 — plan-gated validation (Issue #28)
+
+Draft PR #28 adds application-service and CLI tests for a successful single-MP4 validation, source-byte and directory-entry preservation, ambiguous multiple MP4s, candidate mismatch, FLV/F4V-only plans, required explicit expectations, stream-count mismatch diagnostics, unsafe relative/absolute paths, symlink rejection, missing FFprobe diagnostics, omission of placeholder plans for incomplete inspections, cancellation and versioned CLI JSON output.
+
+The implementation head `0685b161c473c6bbcdea04af34ea2cd1cce4d7f2` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51087091333) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51087091182) on that exact SHA before this documentation refresh. The quality gates include Linux race/unit tests, Windows downloader runtime, Windows cross-compilation, module/license checks, vet and build. Verify the newest PR head after docs changes.
