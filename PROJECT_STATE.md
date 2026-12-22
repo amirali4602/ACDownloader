@@ -21,3 +21,11 @@
 - Both sequential and concurrent download execution in `cmd/download.go` now delegate through the application service. CLI prompting and presentation remain in Cobra.
 - Deterministic service tests cover empty input, mixed outcomes, cancellation and concurrency bounds.
 - PR remains draft. Command-level regression tests and exact final-head CI validation are still required. Do not mark Issue #24 complete yet.
+
+
+## Sprint 6 update — CLI boundary and safe diagnostics
+
+- The sequential interactive overwrite flow now uses a dedicated CLI helper; both the original attempt and an approved retry call the shared application service. Prompt/output remain in Cobra.
+- Added regression tests for the existing public download flags, URL-file parsing, overwrite approval/decline and URL redaction.
+- CLI logs and failed-URL summaries remove URL userinfo, signed query values and fragments; raw error strings are not emitted to avoid accidental URL leakage.
+- PR #25 remains draft pending exact-head CI and final review.
