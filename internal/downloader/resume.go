@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
-	"net/url"
 	"strconv"
 	"strings"
 )
@@ -69,7 +69,7 @@ func validatorMatches(meta resumeMetadata, h http.Header) bool {
 }
 
 func supportsByteRanges(h http.Header) bool {
-	for _, token := range strings.Split(h.Get("Accept-Ranges"), ",") {
+	for token := range strings.SplitSeq(h.Get("Accept-Ranges"), ",") {
 		if strings.EqualFold(strings.TrimSpace(token), "bytes") {
 			return true
 		}
@@ -80,7 +80,7 @@ func supportsByteRanges(h http.Header) bool {
 func parseContentRange(raw string) (start, end, total int64, err error) {
 	fields := strings.Fields(raw)
 	if len(fields) != 2 || !strings.EqualFold(fields[0], "bytes") {
-		return 0, 0, 0, fmt.Errorf("invalid Content-Range")
+		return 0, 0, 0, errors.New("invalid Content-Range")
 	}
 	span := fields[1]
 	parts := strings.Split(span, "/")
@@ -93,15 +93,15 @@ func parseContentRange(raw string) (start, end, total int64, err error) {
 	}
 	start, err = strconv.ParseInt(bounds[0], 10, 64)
 	if err != nil {
-		return 0, 0, 0, fmt.Errorf("invalid Content-Range start")
+		return 0, 0, 0, errors.New("invalid Content-Range start")
 	}
 	end, err = strconv.ParseInt(bounds[1], 10, 64)
 	if err != nil {
-		return 0, 0, 0, fmt.Errorf("invalid Content-Range end")
+		return 0, 0, 0, errors.New("invalid Content-Range end")
 	}
 	total, err = strconv.ParseInt(parts[1], 10, 64)
 	if err != nil || start < 0 || end < start || total <= end {
-		return 0, 0, 0, fmt.Errorf("invalid Content-Range bounds")
+		return 0, 0, 0, errors.New("invalid Content-Range bounds")
 	}
 	return start, end, total, nil
 }
@@ -164,13 +164,24 @@ func clearResumeFiles(part, metadata string) {
 	_ = os.Remove(metadata)
 }
 
-func (d *Downloader) downloadFile(ctx context.Context, fileURL, dest string, opts downloadOptions, logger Logger) error {
+func (d *Downloader) downloadFile(
+	ctx context.Context,
+	fileURL, dest string,
+	opts downloadOptions,
+	logger Logger,
+) error {
 	return d.downloadFileResumable(ctx, fileURL, dest, opts, logger, true)
 }
 
 // downloadFileResumable resumes only when a previous response explicitly
 // advertised byte ranges and supplied a strong ETag or Last-Modified validator.
-func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest string, opts downloadOptions, logger Logger, allowRestart bool) (retErr error) {
+func (d *Downloader) downloadFileResumable(
+	ctx context.Context,
+	fileURL, dest string,
+	opts downloadOptions,
+	logger Logger,
+	allowRestart bool,
+) (retErr error) {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -232,7 +243,8 @@ func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest st
 		if resp.StatusCode == http.StatusForbidden {
 			return fmt.Errorf("returned 403 (token may be expired or already used): %w", statusErr)
 		}
-		if resp.StatusCode == http.StatusRequestTimeout || resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+		if resp.StatusCode == http.StatusRequestTimeout ||
+			resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
 			return fmt.Errorf("%w: %w", ErrTransient, statusErr)
 		}
 		return statusErr
@@ -268,13 +280,20 @@ func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest st
 	// A 200 after a Range request means the server ignored Range or If-Range
 	// detected a changed representation. Treat it as a fresh full response.
 	if !appendMode {
-		if opts.Kind == fileKindVideo && strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "text/html") {
+		if opts.Kind == fileKindVideo &&
+			strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "text/html") {
 			return errors.New("returned HTML instead of video")
 		}
 		kind, value := responseValidator(resp.Header)
 		canResume := supportsByteRanges(resp.Header) && kind != "" && resp.ContentLength > 0
 		if canResume {
-			meta = resumeMetadata{Version: resumeMetadataVersion, URLKey: urlKey, ValidatorType: kind, ValidatorValue: value, TotalSize: resp.ContentLength}
+			meta = resumeMetadata{
+				Version: resumeMetadataVersion,
+				URLKey: urlKey,
+				ValidatorType: kind,
+				ValidatorValue: value,
+				TotalSize: resp.ContentLength,
+			}
 			if err := writeResumeMetadata(metadataPath, meta); err != nil {
 				return fmt.Errorf("persist resume metadata: %w", err)
 			}
@@ -305,7 +324,9 @@ func (d *Downloader) downloadFileResumable(ctx context.Context, fileURL, dest st
 	outClosed := false
 	defer func() {
 		if !outClosed {
-			if closeErr := out.Close(); retErr == nil && closeErr != nil { retErr = fmt.Errorf("close staged download: %w", closeErr) }
+			if closeErr := out.Close(); retErr == nil && closeErr != nil {
+				retErr = fmt.Errorf("close staged download: %w", closeErr)
+			}
 		}
 		if retErr != nil && target != partPath { _ = os.Remove(target) }
 	}()
@@ -395,7 +416,11 @@ func (d *Downloader) validateStagedDownload(path string, kind fileKind) error {
 	return nil
 }
 
-func (d *Downloader) promoteResumedFile(partPath, metadataPath, dest string, total int64, opts downloadOptions) error {
+func (d *Downloader) promoteResumedFile(
+	partPath, metadataPath, dest string,
+	total int64,
+	opts downloadOptions,
+) error {
 	info, err := os.Stat(partPath)
 	if err != nil || info.Size() != total {
 		return fmt.Errorf("%w: saved partial size does not match server total", ErrTransient)
@@ -416,6 +441,11 @@ func (d *Downloader) promoteResumedFile(partPath, metadataPath, dest string, tot
 
 // downloadFileWithoutResume is the pre-resume transfer path used when the
 // server does not provide trustworthy range metadata or a safe restart is needed.
-func (d *Downloader) downloadFileWithoutResume(ctx context.Context, fileURL, dest string, opts downloadOptions, logger Logger) error {
+func (d *Downloader) downloadFileWithoutResume(
+	ctx context.Context,
+	fileURL, dest string,
+	opts downloadOptions,
+	logger Logger,
+) error {
 	return d.downloadFileLegacy(ctx, fileURL, dest, opts, logger)
 }
