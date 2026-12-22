@@ -81,12 +81,12 @@ func testOptions(t *testing.T, mode string) FFmpegOptions {
 	t.Setenv(mediaModeEnv, mode)
 	t.Setenv(mediaProbeEnv, validProbeJSON())
 	return FFmpegOptions{
-		Executable: os.Args[0],
-		Timeout: 5 * time.Second,
+		Executable:     os.Args[0],
+		Timeout:        5 * time.Second,
 		MaxOutputBytes: 1024,
 		FFprobe: recording.FFprobeOptions{
-			Executable: os.Args[0],
-			Timeout: 5 * time.Second,
+			Executable:     os.Args[0],
+			Timeout:        5 * time.Second,
 			MaxOutputBytes: 4096,
 		},
 	}
@@ -260,7 +260,8 @@ func TestValidateOutputChecksContainerStreamsAndDuration(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			t.Setenv(mediaProbeEnv, test.payload)
-			if _, err := ValidateOutput(context.Background(), path, options, test.expected); !errors.Is(err, ErrValidationFailed) {
+			_, err := ValidateOutput(context.Background(), path, options, test.expected)
+			if !errors.Is(err, ErrValidationFailed) {
 				t.Fatalf("error = %v, want ErrValidationFailed", err)
 			}
 		})
