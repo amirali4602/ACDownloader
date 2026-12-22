@@ -180,6 +180,29 @@ func TestCoordinatorCancelActiveJob(t *testing.T) {
 	}
 }
 
+func TestCoordinatorCancelsQueuedJob(t *testing.T) {
+	executor := &fakeExecutor{blockAcquire: make(chan struct{})}
+	coordinator, _ := testCoordinator(t, executor, 1, 2)
+	first := newTestJob(t)
+	firstResult := coordinator.Submit(context.Background(), first)
+	deadline := time.Now().Add(time.Second)
+	for executor.acquired(first.ID) == 0 && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	queued := newTestJob(t)
+	queuedResult := coordinator.Submit(context.Background(), queued)
+	if !coordinator.Cancel(queued.ID) {
+		t.Fatal("queued job was not cancellable")
+	}
+	coordinator.Cancel(first.ID)
+	close(executor.blockAcquire)
+	<-firstResult
+	result := <-queuedResult
+	if !errors.Is(result.Err, context.Canceled) || result.Job.Acquisition.Status != StatusCancelled {
+		t.Fatalf("queued cancellation was not persisted: %+v", result)
+	}
+}
+
 func TestCoordinatorRejectsDuplicateAndQueueOverflow(t *testing.T) {
 	executor := &fakeExecutor{blockAcquire: make(chan struct{})}
 	coordinator, _ := testCoordinator(t, executor, 1, 1)
