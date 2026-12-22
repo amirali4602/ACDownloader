@@ -332,3 +332,15 @@ PR #25 is now **ready for review** (not draft), remains open and unmerged, and t
 - The read-only `adobeconnectdl inspect <recording-directory>` command and `internal/app.InspectService` are now merged. They produce a versioned JSON inspection report using the existing manifest, recognized XML evidence parser, FFprobe inspector, correlation builder and evidence planner. Per-file failures are represented with safe diagnostics. The workflow does not download, extract, modify or process media.
 - Next task: [Issue #28 — plan-gated validation for existing local media assets](https://github.com/amirali4602/ACDownloader/issues/28). It must validate only a plan-authorized existing MP4 using explicit, defensible expectations; it is read-only and must reject ambiguous candidates, symlinks, path escapes and missing/stale evidence.
 - FFmpeg execution, remuxing, transcoding, output promotion and FLV/F4V reconstruction remain out of scope for Issue #28. Never infer segment order, clock mapping, stream identity or synchronization.
+
+
+## Sprint 6 authoritative update — Issue #26 merged (2026-12-22)
+
+- Live main immediately after PR #27 merge: `e40ad3b052bea268265d48978c017bcddbc02cef` (PR #27 merge commit).
+- [PR #27](https://github.com/amirali4602/ACDownloader/pull/27), branch `feat/sprint-06-read-only-inspect`, merged on 2026-12-22. Its final PR head was `67c93567784bd8c93a6f93f6b0bae54f6a06325b`; merge commit: `e40ad3b052bea268265d48978c017bcddbc02cef`.
+- [Issue #26](https://github.com/amirali4602/ACDownloader/issues/26) is closed as completed.
+- Post-merge Actions on the exact merge commit: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846). Windows downloader runtime passed; Linux tests/race, Windows cross-compilation, module/license checks, vet and build passed.
+- The merged `internal/app.InspectService` and `adobeconnectdl inspect <recording-directory>` compose local manifest, fixture-observed XML parsing, FFprobe, evidence correlation and the processing planner into a deterministic versioned JSON report. Inspection is local-only and read-only; safe per-file diagnostics are emitted without raw stderr or arbitrary metadata contents.
+- Next active task: [Issue #29 — process existing recording assets with safe MP4 validation](https://github.com/amirali4602/ACDownloader/issues/29). It is open and unassigned; no PR exists yet. Scope is validation/preservation of exactly one planner-approved MP4 candidate using FFprobe, with source assets unchanged. No remux, transcode or reconstruction strategy is enabled.
+- Multiple MP4 candidates remain ambiguous. FLV/F4V reconstruction remains blocked unless authoritative evidence establishes ordering, clock mapping, stream identity and synchronization. Never infer these from filenames, archive order, unknown-unit timestamps or `playEvent/Number`.
+- Never merge a PR without explicit user approval.
