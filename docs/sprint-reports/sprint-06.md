@@ -76,3 +76,10 @@ Validated head: `22c312fc8a4efbed46765bb3efb72d9253dbdfda`.
 - Latest validated head: `410ee833980821753c95a8e364e35378b906f117`.
 - [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044091217) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044090645) on that exact SHA.
 - PR #25 remains draft pending final review against Issue #24; it has not been merged.
+
+## Final current-head CI evidence — 2026-12-22
+
+Current PR #25 head: `c2b36a591945a3f3a3f48de27730165a373171f6`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597961).
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597875).
+Both passed on the exact same SHA, including Windows runtime tests, Linux/race tests, cross-compilation, vet and build. PR #25 remains draft pending final review against Issue #24; no merge has occurred.
