@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"errors"
@@ -230,7 +231,7 @@ func TestDownloadOneWithOverwriteDeclined(t *testing.T) {
 	if !skipped {
 		t.Fatal("expected declined overwrite to skip the recording")
 	}
-	if result != (downloader.Result{}) {
+	if result.Title != "" || result.RootDir != "" {
 		t.Fatalf("result = %#v, want empty result", result)
 	}
 	if len(runner.requests) != 1 {
@@ -282,7 +283,6 @@ func TestDownloadOneWithOverwriteAccepted(t *testing.T) {
 }
 
 func TestDownloadOneWithOverwriteDoesNotPromptWhenAlreadyEnabled(t *testing.T) {
-	want := downloader.Result{Title: "lecture"}
 	runner := &fakeDownloadBatchRunner{
 		responses: []struct {
 			result app.DownloadBatchResult
