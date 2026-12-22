@@ -67,3 +67,5 @@ The store writes a unique temporary sibling file, syncs and closes it, then atom
 The coordinator has a bounded worker queue, per-job context cancellation, duplicate-active-job and queue-full rejection, graceful queue draining, continue-after-failure behavior, and a `Resume` operation. A completed acquisition stage is preserved when processing is retried. Interrupted running stages are marked and resumed; the executor must make acquisition safe to retry and must validate/reuse any already-published assets.
 
 Retry policy is bounded by attempt count and exponential backoff with injectable jitter. Only explicitly classified transient transfer failures and FFmpeg execution timeouts are retried. HTTP `Retry-After` seconds/date values are treated as a minimum delay. Authentication, authorization, invalid-input and output-validation errors are not retried. Byte-range resume remains unimplemented and separate.
+
+Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22); it is not implemented by the job store or coordinator.
