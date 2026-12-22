@@ -88,8 +88,12 @@ func New(recordingURL, name, assetDir, outputPath string, now time.Time) (Job, e
 }
 
 func sanitizeRecordingURL(raw string) (string, error) {
-	u, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+	raw = strings.TrimSpace(raw)
+	if !strings.Contains(raw, "://") {
+		raw = "https://" + raw
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.Path == "" {
 		return "", ErrInvalidJob
 	}
 	u.User = nil
