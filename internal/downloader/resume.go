@@ -289,11 +289,11 @@ func (d *Downloader) downloadFileResumable(
 		canResume := supportsByteRanges(resp.Header) && kind != "" && resp.ContentLength > 0
 		if canResume {
 			meta = resumeMetadata{
-				Version: resumeMetadataVersion,
-				URLKey: urlKey,
-				ValidatorType: kind,
+				Version:        resumeMetadataVersion,
+				URLKey:         urlKey,
+				ValidatorType:  kind,
 				ValidatorValue: value,
-				TotalSize: resp.ContentLength,
+				TotalSize:      resp.ContentLength,
 			}
 			if err := writeResumeMetadata(metadataPath, meta); err != nil {
 				return fmt.Errorf("persist resume metadata: %w", err)
@@ -360,7 +360,7 @@ func (d *Downloader) downloadFileResumable(
 		}
 		if info.Size() != totalSize {
 			clearResumeFiles(partPath, metadataPath)
-			return fmt.Errorf("download size mismatch")
+			return errors.New("download size mismatch")
 		}
 		if err := d.validateStagedDownload(partPath, opts.Kind); err != nil {
 			clearResumeFiles(partPath, metadataPath)
