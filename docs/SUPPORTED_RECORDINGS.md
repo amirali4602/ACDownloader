@@ -124,3 +124,10 @@ The merged `adobeconnectdl inspect <recording-directory>` command emits a versio
 Post-merge Go quality gates and lint passed on merge SHA `e40ad3b052bea268265d48978c017bcddbc02cef`: [quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864), [lint](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846).
 
 Issue #28 will add plan-gated validation of an existing local MP4. It does not enable FFmpeg processing or FLV/F4V reconstruction.
+
+
+## Existing MP4 validation — Sprint 6, Issue #28 (draft)
+
+Draft PR #28 adds a `validate` CLI workflow for an existing MP4 only when the current inspection plan authorizes exactly one candidate. Container and stream-count expectations must be explicit. FFprobe verifies the actual container, positive finite duration and exact stream-type counts; an extension, manifest classification or file size is not sufficient. The command is read-only and emits safe versioned JSON diagnostics.
+
+Multiple MP4 candidates remain ambiguous. FLV/F4V-only inputs remain blocked from reconstruction. This workflow does not invoke FFmpeg, remux, transcode, extract archives or publish outputs.
