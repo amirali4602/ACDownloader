@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"strings"
 
 	"github.com/amirali4602/ACDownloader/internal/downloader"
 )
@@ -12,6 +13,7 @@ import (
 var (
 	ErrNoDownloadURLs = errors.New("at least one recording URL is required")
 	ErrBatchFailed    = errors.New("one or more recording downloads failed")
+	ErrEmptyRecordingURL = errors.New("recording URL must not be empty")
 )
 
 // RecordingDownloader is the acquisition capability required by DownloadService.
@@ -83,7 +85,9 @@ func (s *DownloadService) DownloadBatch(ctx context.Context, request DownloadReq
 		wg.Go(func() {
 			for index := range jobs {
 				item := DownloadItemResult{Index: index, URL: request.URLs[index]}
-				if err := ctx.Err(); err != nil {
+				if strings.TrimSpace(item.URL) == "" {
+					item.Err = ErrEmptyRecordingURL
+				} else if err := ctx.Err(); err != nil {
 					item.Err = err
 				} else {
 					options := request.Options
