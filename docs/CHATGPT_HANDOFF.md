@@ -336,3 +336,14 @@ Review the full diff and ensure the read-only validation command is safe: only o
 Latest implementation head before this final documentation sync: `13d4929af4dac71821b9c6d91b47336733c03abb`. [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51088606867) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51088606880) both passed on that exact SHA. Candidate path normalization and Lstat preflight now occur before inspection, and the selected candidate is rechecked after plan authorization immediately before FFprobe. Service-level tests cover symlink rejection.
 
 PR #28 is ready for review, open and unmerged. The following documentation sync changes its head, so the next session must refresh the exact PR head and verify both CI workflows against that latest SHA before changing PR status. Do not merge without explicit approval.
+
+
+## Current continuation prompt — PR #28 (2026-12-22)
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader. Refresh live main SHA, PR #28 state/head/draft/merged, Issue #28 and Actions for the exact latest PR head before acting. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/SUPPORTED_RECORDINGS.md and docs/sprint-reports/sprint-06.md.
+
+Sprint 0–5 are complete. Sprint 6 Issue #24 / PR #25 merged at `a507b975e559f62941d615b9a1c390510b9da1a4`. Sprint 6 Issue #26 / PR #27 merged at `e40ad3b052bea268265d48978c017bcddbc02cef`; post-merge Go quality gates run 51083376864 and lint run 51083376846 passed on that exact merge SHA. Issue #26 is closed.
+
+Continue review of [PR #28](https://github.com/amirali4602/ACDownloader/pull/28), branch `feat/sprint-06-plan-gated-validation`. At this checkpoint it is open, ready for review (not draft), and unmerged. Exact head `7680ff7493763d78fdfc454c942784af7f36286d` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51089804136) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51089803919). Refresh state and verify exact-head CI after any changes.
+
+Review `internal/app/validate.go`, `internal/media/process.go`, `cmd/validate.go` and tests. Preserve the validation-only boundary: rebuild current inspection evidence; validate only one plan-authorized MP4; require explicit container and stream-count expectations; reject ambiguity, mismatch, path escapes, symlinks and non-regular files; emit deterministic versioned JSON with safe diagnostics; leave source bytes and directory entries unchanged. No FFmpeg execution, remuxing, transcoding, output promotion or FLV/F4V reconstruction. Never infer segment order, clock mapping, stream identity or synchronization. Never merge without my explicit approval. Keep the seven project docs synchronized and leave a fresh continuation prompt at the end of the session.
