@@ -56,7 +56,7 @@ func TestDownloadFileResumesWithMatchingETag(t *testing.T) {
 	dl := New(server.Client())
 	err := dl.downloadFile(
 		context.Background(),
-		server.URL+"/asset?session=secret-token,
+		server.URL+"/asset?session=secret-token",
 		dest,
 		downloadOptions{Kind: fileKindBinary},
 		nil,
@@ -79,7 +79,7 @@ func TestDownloadFileResumesWithMatchingETag(t *testing.T) {
 
 	if err := dl.downloadFile(
 		context.Background(),
-		server.URL+"/asset?session=secret-token,
+		server.URL+"/asset?session=secret-token",
 		dest,
 		downloadOptions{Kind: fileKindBinary},
 		nil,
