@@ -284,3 +284,27 @@ Current next task is Issue #26, [read-only inspect workflow for existing recordi
 ### Next-chat prompt
 
 Continue ACDownloader at https://github.com/amirali4602/ACDownloader. Refresh live main SHA, PR #27 head/state, Issue #26 and Actions first. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/SUPPORTED_RECORDINGS.md and docs/sprint-reports/sprint-06.md. Sprint 6 Issue #24 / PR #25 is complete; merge SHA is `a507b975e559f62941d615b9a1c390510b9da1a4`; post-merge Go quality gates run 51060496361 and lint run 51060496340 passed. Continue Issue #26 in draft PR #27 on branch `feat/sprint-06-read-only-inspect`; last validated head `c9a03d3dd06c6f6f36985682ecdb183c09c50e02`; Go quality gates run 51065535859 and lint run 51065535611 passed on that exact SHA. Review and improve the read-only inspect service/CLI and tests, run exact-head CI, then update docs and handoff. Do not merge without explicit user approval. Preserve access-control and credential safety, MIT attribution, and never infer FLV/F4V ordering or synchronization. After inspection, separately scope process-existing-assets and output validation commands; do not claim reconstruction support without authoritative evidence.
+
+
+## Current authoritative handoff — 2026-12-22 (PR #27 merged)
+
+Live GitHub state was verified:
+- `main` SHA: `e40ad3b052bea268265d48978c017bcddbc02cef`.
+- PR #27 is merged and closed. Head SHA: `67c93567784bd8c93a6f93f6b0bae54f6a06325b`; merge SHA: `e40ad3b052bea268265d48978c017bcddbc02cef`.
+- Issue #26 is closed as completed.
+- Post-merge Go quality gates [51083376864](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864) and Lint [51083376846](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846) passed on the exact merge SHA.
+- PR #27 adds the read-only `inspect` CLI and `internal/app.InspectService`, deterministic versioned JSON, safe per-file diagnostics, local FFprobe inspection and evidence-backed planning. It does not execute FFmpeg or modify source assets.
+
+Next task is [Issue #28 — plan-gated validation for existing local media assets](https://github.com/amirali4602/ACDownloader/issues/28). The task is validation-only: use FFprobe and explicit expectations for a single plan-authorized MP4, return stable safe JSON diagnostics, reject ambiguous/missing/stale candidates and unsafe paths, and leave all source assets unchanged. No FFmpeg processing, remuxing, transcoding, output publication or FLV/F4V reconstruction.
+
+### Next-chat continuation prompt
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+First refresh live GitHub state: main SHA, open issues/PRs, Issue #28, and GitHub Actions for the exact current commit. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/SUPPORTED_RECORDINGS.md and docs/sprint-reports/sprint-06.md.
+
+Sprint 0–5 are complete. Sprint 6 Issue #24 / PR #25 merged at `a507b975e559f62941d615b9a1c390510b9da1a4`. Sprint 6 Issue #26 / PR #27 merged at `e40ad3b052bea268265d48978c017bcddbc02cef`; post-merge Go quality gates run 51083376864 and lint run 51083376846 both passed on that exact SHA. Issue #26 is closed.
+
+Next: Issue #28, https://github.com/amirali4602/ACDownloader/issues/28 — add plan-gated, read-only validation for existing local MP4 assets. Inspect the current implementation and tests before coding. Reuse existing FFprobe and `internal/media.ValidateOutput` capabilities only where expectations are explicit and evidence-backed. Do not invent duration/stream expectations or select among multiple MP4s. Reject symlinks, path escapes and stale/mismatched evidence. Keep source files unchanged and emit deterministic, versioned JSON with safe diagnostics.
+
+No FFmpeg execution, remuxing, transcoding, output promotion or FLV/F4V reconstruction in this task. Never infer segment order, clock mapping, stream identity or synchronization. Use GitHub Actions for validation, verify exact commit SHAs, preserve upstream MIT attribution, and never merge a PR without my explicit approval. Update project docs and leave a continuation prompt at the end of the session.
