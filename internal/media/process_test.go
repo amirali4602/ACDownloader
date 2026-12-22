@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -13,7 +14,7 @@ import (
 )
 
 const (
-	mediaModeEnv = "ACDOWNLOADER_TEST_MEDIA_MODE"
+	mediaModeEnv  = "ACDOWNLOADER_TEST_MEDIA_MODE"
 	mediaProbeEnv = "ACDOWNLOADER_TEST_MEDIA_PROBE"
 )
 
@@ -50,12 +51,7 @@ func init() {
 }
 
 func hasArgument(want string) bool {
-	for _, arg := range os.Args[1:] {
-		if arg == want {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(os.Args[1:], want)
 }
 
 func argumentValue(want string) string {
@@ -223,13 +219,16 @@ func TestValidateOutputChecksContainerStreamsAndDuration(t *testing.T) {
 	}
 	mkvExpectation := testExpectation()
 	mkvExpectation.Container = "mkv"
-	t.Setenv(mediaProbeEnv, `{"format":{"format_name":"matroska","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	t.Setenv(
+		mediaProbeEnv,
+		`{"format":{"format_name":"matroska","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`,
+	)
 	if _, err := ValidateOutput(context.Background(), path, options, mkvExpectation); err != nil {
 		t.Fatalf("valid MKV output rejected: %v", err)
 	}
 	tests := []struct {
-		name string
-		payload string
+		name     string
+		payload  string
 		expected OutputExpectation
 	}{
 		{"wrong container", `{"format":{"format_name":"matroska","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`, testExpectation()},
