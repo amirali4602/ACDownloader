@@ -89,7 +89,7 @@ func TestValidateRejectsAmbiguousAndMismatchedCandidates(t *testing.T) {
 		files                     []string
 	}{
 		{name: "multiple candidates", candidate: "a.mp4", wantCode: "candidate_not_authorized", files: []string{"a.mp4", "b.mp4"}},
-		{name: "candidate mismatch", candidate: "other.mp4", wantCode: "candidate_mismatch", files: []string{"a.mp4"}},
+		{name: "candidate mismatch", candidate: "notes.txt", wantCode: "candidate_mismatch", files: []string{"a.mp4", "notes.txt"}},
 		{name: "segments blocked", candidate: "camera.flv", wantCode: "candidate_not_authorized", files: []string{"camera.flv"}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -222,5 +222,24 @@ func TestValidateDoesNotEchoAbsoluteCandidatePath(t *testing.T) {
 	}
 	if strings.Contains(string(encoded), absolute) || report.CandidatePath != "" {
 		t.Fatalf("absolute candidate path leaked: %s", encoded)
+	}
+}
+
+
+func TestValidateReportsSymlinkCandidateAsUnsafe(t *testing.T) {
+	root := validationTestRoot(t, "lecture.mp4")
+	link := filepath.Join(root, "linked.mp4")
+	if err := os.Symlink(filepath.Join(root, "lecture.mp4"), link); err != nil {
+		t.Skipf("symlink creation unavailable: %v", err)
+	}
+	report, err := NewValidateService().Validate(context.Background(), ValidateRequest{
+		Directory: root, CandidatePath: "linked.mp4",
+		FFprobe: validationTestOptions(), Expectation: validationTestExpectation(),
+	})
+	if err != nil {
+		t.Fatalf("Validate() error = %v", err)
+	}
+	if len(report.Diagnostics) != 1 || report.Diagnostics[0].Code != "unsafe_candidate_path" {
+		t.Fatalf("symlink was not reported as unsafe: %#v", report.Diagnostics)
 	}
 }
