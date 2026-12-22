@@ -52,6 +52,32 @@ type OutputValidation struct {
 	StreamCounts map[string]int
 }
 
+type ValidationReason string
+
+const (
+	ValidationReasonMissingOutput ValidationReason = "missing_empty_or_non_regular_output"
+	ValidationReasonProbeFailed ValidationReason = "ffprobe_inspection_failed"
+	ValidationReasonContainerMismatch ValidationReason = "container_mismatch"
+	ValidationReasonDurationMissing ValidationReason = "duration_missing"
+	ValidationReasonDurationInvalid ValidationReason = "duration_invalid"
+	ValidationReasonDurationTooShort ValidationReason = "duration_below_minimum"
+	ValidationReasonDurationTooLong ValidationReason = "duration_above_maximum"
+	ValidationReasonStreamCountsMismatch ValidationReason = "stream_counts_mismatch"
+	ValidationReasonUnexpectedStreamType ValidationReason = "unexpected_stream_type"
+)
+
+type ValidationError struct {
+	Reason ValidationReason
+}
+
+func (e *ValidationError) Error() string {
+	return string(ErrValidationFailed.Error()) + ": " + string(e.Reason)
+}
+
+func (e *ValidationError) Unwrap() error {
+	return ErrValidationFailed
+}
+
 type boundedOutput struct {
 	written int64
 	limit int64
@@ -206,28 +232,28 @@ func ValidateOutput(
 	}
 	info, err := os.Lstat(path)
 	if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
-		return OutputValidation{}, fmt.Errorf("%w: output is missing, empty or not regular", ErrValidationFailed)
+		return OutputValidation{}, &ValidationError{Reason: ValidationReasonMissingOutput}
 	}
 	inspection, err := recording.InspectMedia(ctx, path, options)
 	if err != nil {
-		return OutputValidation{}, fmt.Errorf("%w: media inspection failed", ErrValidationFailed)
+		return OutputValidation{}, &ValidationError{Reason: ValidationReasonProbeFailed}
 	}
 	formatName := strings.ToLower(inspection.Format.Name)
 	if !containerMatches(formatName, expected.Container) {
-		return OutputValidation{}, fmt.Errorf("%w: unsupported or unexpected container", ErrValidationFailed)
+		return OutputValidation{}, &ValidationError{Reason: ValidationReasonContainerMismatch}
 	}
 	if inspection.Format.DurationSeconds == nil {
-		return OutputValidation{}, fmt.Errorf("%w: duration is missing", ErrValidationFailed)
+		return OutputValidation{}, &ValidationError{Reason: ValidationReasonDurationMissing}
 	}
 	duration, err := strconv.ParseFloat(*inspection.Format.DurationSeconds, 64)
 	if err != nil || math.IsNaN(duration) || math.IsInf(duration, 0) || duration <= 0 {
-		return OutputValidation{}, fmt.Errorf("%w: duration is invalid", ErrValidationFailed)
+		return OutputValidation{}, &ValidationError{Reason: ValidationReasonDurationInvalid}
 	}
 	if expected.MinDuration > 0 && duration < expected.MinDuration.Seconds() {
-		return OutputValidation{}, fmt.Errorf("%w: duration is below the expected minimum", ErrValidationFailed)
+		return OutputValidation{}, &ValidationError{Reason: ValidationReasonDurationTooShort}
 	}
 	if expected.MaxDuration > 0 && duration > expected.MaxDuration.Seconds() {
-		return OutputValidation{}, fmt.Errorf("%w: duration exceeds the expected maximum", ErrValidationFailed)
+		return OutputValidation{}, &ValidationError{Reason: ValidationReasonDurationTooLong}
 	}
 	counts := make(map[string]int)
 	for _, stream := range inspection.Streams {
@@ -236,12 +262,12 @@ func ValidateOutput(
 	total := 0
 	for kind, count := range expected.StreamCounts {
 		if counts[kind] != count {
-			return OutputValidation{}, fmt.Errorf("%w: expected stream counts do not match", ErrValidationFailed)
+			return OutputValidation{}, &ValidationError{Reason: ValidationReasonStreamCountsMismatch}
 		}
 		total += count
 	}
 	if total != len(inspection.Streams) {
-		return OutputValidation{}, fmt.Errorf("%w: unexpected stream type", ErrValidationFailed)
+		return OutputValidation{}, &ValidationError{Reason: ValidationReasonUnexpectedStreamType}
 	}
 	return OutputValidation{FormatName: inspection.Format.Name, DurationSeconds: duration, StreamCounts: counts}, nil
 }
