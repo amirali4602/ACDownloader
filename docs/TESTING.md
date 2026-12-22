@@ -62,3 +62,7 @@ The `internal/app` service tests use a deterministic fake downloader. They cover
 ### Sprint 6 CLI and service regression coverage
 
 In addition to service tests for empty requests, mixed outcomes, cancellation, bounded concurrency and per-item progress callbacks, CLI tests now cover the established download flags and shorthands, URL-file parsing, signed-URL redaction, and both accepted and declined interactive overwrite flows. The overwrite helper is tested with a fake application-service boundary; tests do not access Adobe Connect or private recordings.
+
+### Signed URL logging safety
+
+Synthetic failing HTTP clients return errors containing request URLs with secret query values. Tests assert that neither the direct downloader logger nor the worker-pool logger exposes those values. CLI tests separately cover userinfo, query and fragment redaction in URL summaries.
