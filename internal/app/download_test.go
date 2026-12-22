@@ -157,3 +157,36 @@ func (f *concurrencyTrackingDownloader) maximum() int {
 	defer f.mu.Unlock()
 	return f.max
 }
+
+func TestNewDownloadServiceRejectsNilDownloader(t *testing.T) {
+	if _, err := NewDownloadService(nil); err == nil {
+		t.Fatal("expected nil downloader to be rejected")
+	}
+}
+
+func TestDownloadBatchUsesPerItemProgressCallbacks(t *testing.T) {
+	fake := &fakeRecordingDownloader{}
+	service, err := NewDownloadService(fake)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callbacks := make(map[int]downloader.ProgressCallback)
+	got, err := service.DownloadBatch(context.Background(), DownloadRequest{
+		URLs: []string{"one", "two"},
+		Concurrency: 2,
+		ProgressFor: func(index int, _ string) downloader.ProgressCallback {
+			callback := func(int64, int64) {}
+			callbacks[index] = callback
+			return callback
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Items) != 2 || len(callbacks) != 2 {
+		t.Fatalf("got %d items and %d progress callbacks, want 2 each", len(got.Items), len(callbacks))
+	}
+	if callbacks[0] == nil || callbacks[1] == nil {
+		t.Fatal("each item must receive a progress callback")
+	}
+}
