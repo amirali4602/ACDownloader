@@ -36,7 +36,7 @@ func NewDownloadService(d RecordingDownloader) (*DownloadService, error) {
 	return &DownloadService{downloader: d}, nil
 }
 
-// DownloadRequest describes one batch. URLs are kept in input order in Results.
+// DownloadRequest describes one batch. URLs are kept in input order in Items.
 type DownloadRequest struct {
 	URLs        []string
 	Options     downloader.Options
