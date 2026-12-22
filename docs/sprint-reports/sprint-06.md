@@ -52,3 +52,11 @@ Sprint 5 merge SHA: `890a3c1ef1cf73cab89ac028ecbbc413dec20214`.
 - Updated `cmd/download.go` so both concurrent and sequential download execution delegate to the application service. Cobra retains terminal output and interactive overwrite prompting.
 - Deterministic tests cover empty input, mixed outcomes, cancellation and worker concurrency limits.
 - [Draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25) is intentionally not ready for review yet. Command-level regression coverage and exact-head CI validation remain.
+
+
+## Additional implementation — CLI compatibility and URL safety
+
+- Extracted the interactive overwrite prompt/retry into a CLI helper; both attempts use the shared application service and terminal I/O remains in the CLI layer.
+- Added tests for accepted/declined overwrite, existing overwrite flag behavior, command flags and shorthands, URL-file parsing and signed URL redaction.
+- CLI log and failure-summary URLs now omit userinfo, query values and fragments. Error details are logged as error types rather than raw messages that might contain signed request URLs.
+- Latest work is in draft PR #25; verify CI on its exact current head SHA before considering it ready.
