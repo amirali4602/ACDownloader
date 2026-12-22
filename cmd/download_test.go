@@ -151,7 +151,9 @@ func TestMakeProgressCallback(t *testing.T) {
 }
 
 func TestSafeURLForLogRedactsCredentialsAndSignedQuery(t *testing.T) {
-	got := safeURLForLog("https://user:password@example.com/recording/?token=secret&signature=private#fragment")
+	got := safeURLForLog(
+		"https://user:password@example.com/recording/?token=secret&signature=private#fragment",
+	)
 	want := "https://example.com/recording/"
 	if got != want {
 		t.Fatalf("safeURLForLog() = %q, want %q", got, want)
