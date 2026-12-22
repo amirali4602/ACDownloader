@@ -23,7 +23,7 @@ type ValidationDiagnostic struct {
 
 type ValidationReport struct {
 	SchemaVersion int                          `json:"schema_version"`
-	CandidatePath string                       `json:"candidate_path"`
+	CandidatePath string                       `json:"candidate_path,omitempty"`
 	Plan          recording.ProcessingPlan     `json:"processing_plan"`
 	Validation    *media.OutputValidation      `json:"validation,omitempty"`
 	Diagnostics   []ValidationDiagnostic      `json:"diagnostics"`
@@ -69,9 +69,17 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 	}
 	report := ValidationReport{
 		SchemaVersion: ValidationReportSchemaVersion,
-		CandidatePath: filepath.ToSlash(request.CandidatePath),
 		Diagnostics:   make([]ValidationDiagnostic, 0),
 	}
+	relativeCandidate, candidateErr := normalizeCandidatePath(request.CandidatePath)
+	if candidateErr != nil {
+		report.Diagnostics = append(report.Diagnostics, ValidationDiagnostic{
+			Code:    "unsafe_candidate_path",
+			Message: "The candidate path must be a safe path relative to the recording directory.",
+		})
+		return report, nil
+	}
+	report.CandidatePath = relativeCandidate
 	if len(inspection.Diagnostics) != 0 || inspection.Plan == nil {
 		report.Diagnostics = append(report.Diagnostics, ValidationDiagnostic{
 			SourcePath: report.CandidatePath,
@@ -92,7 +100,7 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 		return report, nil
 	}
 	selected := report.Plan.SelectedInputPaths[0]
-	if request.CandidatePath != selected {
+	if relativeCandidate != selected {
 		report.Diagnostics = append(report.Diagnostics, ValidationDiagnostic{
 			SourcePath: report.CandidatePath,
 			Code:       "candidate_mismatch",
@@ -100,7 +108,7 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 		})
 		return report, nil
 	}
-	fullPath, pathErr := resolveRegularCandidate(request.Directory, selected)
+	fullPath, pathErr := resolveRegularCandidate(request.Directory, relativeCandidate)
 	if pathErr != nil {
 		report.Diagnostics = append(report.Diagnostics, ValidationDiagnostic{
 			SourcePath: selected,
