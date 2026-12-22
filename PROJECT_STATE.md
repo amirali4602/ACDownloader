@@ -257,3 +257,14 @@ This section supersedes older continuation notes above.
 - No FLV/F4V ordering, clock mapping, stream identity or synchronization is inferred. Reconstruction remains disabled without authoritative evidence.
 
 - Separate byte-range resume follow-up: [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22). It requires matching validators and valid Content-Range; no resume by file size alone.
+
+
+## Sprint 5 — validator-safe byte-range resume
+
+- PR #21 merged at `e9259de10dd012790656ebedaedd21ed0e7fa47f`; Issue #20 is closed.
+- Issue #22 is being implemented in [draft PR #23](https://github.com/amirali4602/ACDownloader/pull/23), branch `feat/sprint-05-validator-safe-resume`.
+- Resume requires an initial `Accept-Ranges: bytes` response and a strong ETag or valid Last-Modified validator. Subsequent requests use Range and If-Range and validate the exact Content-Range start, total and validator before appending.
+- Metadata stores only a SHA-256 resource-location fingerprint, validator and total size; it does not persist userinfo, query values, fragments, cookies or signed URLs.
+- 200 responses, 416, changed validators and malformed/incompatible 206 responses restart from zero rather than append uncertain bytes.
+- Completed output is validated and atomically promoted; incomplete partials are synced before being retained. Existing destinations remain protected unless overwrite is explicit.
+- GitHub Actions CI/CD is the authoritative test environment. Record final results against the exact PR head SHA before marking Issue #22 complete.
