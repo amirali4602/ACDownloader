@@ -227,7 +227,9 @@ Examples:
 					Log:        Logger,
 					Overwrite:  true,
 					MP4Box:     mp4boxRunner,
-					OnProgress: makeProgressCallback("batch", Logger),
+				},
+				ProgressFor: func(index int, _ string) downloader.ProgressCallback {
+					return makeProgressCallback(fmt.Sprintf("%d/%d", index+1, len(urls)), Logger)
 				},
 			})
 			cancel()
