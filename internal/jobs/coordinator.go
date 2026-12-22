@@ -12,8 +12,8 @@ import (
 
 var (
 	ErrCoordinatorStopped = errors.New("job coordinator is stopped")
-	ErrQueueFull = errors.New("job queue is full")
-	ErrJobAlreadyActive = errors.New("job is already active")
+	ErrQueueFull          = errors.New("job queue is full")
+	ErrJobAlreadyActive   = errors.New("job is already active")
 )
 
 type Executor interface {
@@ -27,54 +27,73 @@ type Result struct {
 }
 
 type CoordinatorConfig struct {
-	Workers int
-	QueueSize int
+	Workers          int
+	QueueSize        int
 	AcquisitionRetry RetryPolicy
-	ProcessingRetry RetryPolicy
-	Now func() time.Time
-	Sleep func(context.Context, time.Duration) error
+	ProcessingRetry  RetryPolicy
+	Now              func() time.Time
+	Sleep            func(context.Context, time.Duration) error
 }
 
 type queuedJob struct {
-	ctx context.Context
-	job Job
+	ctx    context.Context
+	job    Job
 	result chan Result
 }
 
 type Coordinator struct {
-	store *Store
+	store    *Store
 	executor Executor
-	config CoordinatorConfig
-	queue chan queuedJob
-	mu sync.Mutex
-	started bool
-	stopped bool
-	workers sync.WaitGroup
+	config   CoordinatorConfig
+	queue    chan queuedJob
+	mu       sync.Mutex
+	started  bool
+	stopped  bool
+	workers  sync.WaitGroup
 	stopDone chan struct{}
-	active map[string]context.CancelFunc
+	active   map[string]context.CancelFunc
 }
 
 func NewCoordinator(store *Store, executor Executor, config CoordinatorConfig) (*Coordinator, error) {
-	if store == nil || executor == nil { return nil, fmt.Errorf("%w: store and executor are required", ErrInvalidJob) }
-	if config.Workers <= 0 { config.Workers = 2 }
-	if config.QueueSize <= 0 { config.QueueSize = 32 }
-	if config.Now == nil { config.Now = time.Now }
-	if config.Sleep == nil { config.Sleep = sleepContext }
-	if config.AcquisitionRetry.MaxAttempts == 0 { config.AcquisitionRetry = DefaultRetryPolicy() }
-	if config.ProcessingRetry.MaxAttempts == 0 { config.ProcessingRetry = DefaultRetryPolicy() }
+	if store == nil || executor == nil {
+		return nil, fmt.Errorf("%w: store and executor are required", ErrInvalidJob)
+	}
+	if config.Workers <= 0 {
+		config.Workers = 2
+	}
+	if config.QueueSize <= 0 {
+		config.QueueSize = 32
+	}
+	if config.Now == nil {
+		config.Now = time.Now
+	}
+	if config.Sleep == nil {
+		config.Sleep = sleepContext
+	}
+	if config.AcquisitionRetry.MaxAttempts == 0 {
+		config.AcquisitionRetry = DefaultRetryPolicy()
+	}
+	if config.ProcessingRetry.MaxAttempts == 0 {
+		config.ProcessingRetry = DefaultRetryPolicy()
+	}
 	return &Coordinator{
-		store: store, executor: executor, config: config,
-		queue: make(chan queuedJob, config.QueueSize),
-		stopDone: make(chan struct{}), active: make(map[string]context.CancelFunc),
+		store:    store,
+		executor: executor,
+		config:   config,
+		queue:    make(chan queuedJob, config.QueueSize),
+		stopDone: make(chan struct{}),
+		active:   make(map[string]context.CancelFunc),
 	}, nil
 }
 
 func (c *Coordinator) Start() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.started || c.stopped { return }
+	if c.started || c.stopped {
+		return
+	}
 	c.started = true
-	for i := 0; i < c.config.Workers; i++ {
+	for range c.config.Workers {
 		c.workers.Add(1)
 		go c.worker()
 	}
@@ -82,21 +101,29 @@ func (c *Coordinator) Start() {
 
 func (c *Coordinator) Submit(ctx context.Context, job Job) <-chan Result {
 	result := make(chan Result, 1)
-	if ctx == nil { ctx = context.Background() }
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	if err := job.Validate(); err != nil {
-		result <- Result{Job: job, Err: err}; close(result); return result
+		result <- Result{Job: job, Err: err}
+		close(result)
+		return result
 	}
 	jobCtx, cancel := context.WithCancel(ctx)
 	c.mu.Lock()
 	if !c.started || c.stopped {
 		c.mu.Unlock()
 		cancel()
-		result <- Result{Job: job, Err: ErrCoordinatorStopped}; close(result); return result
+		result <- Result{Job: job, Err: ErrCoordinatorStopped}
+		close(result)
+		return result
 	}
 	if _, exists := c.active[job.ID]; exists {
 		c.mu.Unlock()
 		cancel()
-		result <- Result{Job: job, Err: ErrJobAlreadyActive}; close(result); return result
+		result <- Result{Job: job, Err: ErrJobAlreadyActive}
+		close(result)
+		return result
 	}
 	c.active[job.ID] = cancel
 	select {
@@ -147,7 +174,9 @@ func (c *Coordinator) Cancel(id string) bool {
 	c.mu.Lock()
 	cancel, ok := c.active[id]
 	c.mu.Unlock()
-	if ok { cancel() }
+	if ok {
+		cancel()
+	}
 	return ok
 }
 
@@ -173,22 +202,31 @@ func (c *Coordinator) worker() {
 		item.result <- Result{Job: job, Err: err}
 		close(item.result)
 		c.mu.Lock()
-		if cancel, ok := c.active[item.job.ID]; ok { cancel(); delete(c.active, item.job.ID) }
+		if cancel, ok := c.active[item.job.ID]; ok {
+			cancel()
+			delete(c.active, item.job.ID)
+		}
 		c.mu.Unlock()
 	}
 }
 
 func (c *Coordinator) run(ctx context.Context, job Job) (Job, error) {
-	if err := c.store.Save(ctx, job); err != nil { return job, err }
+	if err := c.store.Save(ctx, job); err != nil {
+		return job, err
+	}
 	if job.Acquisition.Status != StatusSucceeded {
 		updated, err := c.runStage(ctx, job, StageAcquisition)
 		job = updated
-		if err != nil { return job, err }
+		if err != nil {
+			return job, err
+		}
 	}
 	if job.Processing.Status != StatusSucceeded {
 		updated, err := c.runStage(ctx, job, StageProcessing)
 		job = updated
-		if err != nil { return job, err }
+		if err != nil {
+			return job, err
+		}
 	}
 	return job, nil
 }
@@ -201,38 +239,60 @@ func (c *Coordinator) runStage(ctx context.Context, job Job, stage Stage) (Job, 
 		execute = c.executor.Process
 	}
 	for {
-		if ctx.Err() != nil { return c.cancelStage(job, stage, ctx.Err()) }
+		if ctx.Err() != nil {
+			return c.cancelStage(job, stage, ctx.Err())
+		}
 		state := job.stage(stage)
 		if state.Status == StatusFailed || state.Status == StatusCancelled {
-			if err := job.Transition(stage, StatusPending, "", c.config.Now()); err != nil { return job, err }
+			if err := job.Transition(stage, StatusPending, "", c.config.Now()); err != nil {
+				return job, err
+			}
 		}
-		if err := job.Transition(stage, StatusRunning, "", c.config.Now()); err != nil { return job, err }
-		if err := c.store.Save(ctx, job); err != nil { return job, err }
+		if err := job.Transition(stage, StatusRunning, "", c.config.Now()); err != nil {
+			return job, err
+		}
+		if saveErr := c.store.Save(ctx, job); saveErr != nil {
+			if ctx.Err() != nil {
+				return c.cancelStage(job, stage, ctx.Err())
+			}
+			return job, saveErr
+		}
 		err := execute(ctx, job)
 		if err == nil {
-			if transitionErr := job.Transition(stage, StatusSucceeded, "", c.config.Now()); transitionErr != nil { return job, transitionErr }
-			if saveErr := c.store.Save(ctx, job); saveErr != nil { if ctx.Err() != nil { return c.cancelStage(job, stage, ctx.Err()) }; return job, saveErr }
+			if transitionErr := job.Transition(stage, StatusSucceeded, "", c.config.Now()); transitionErr != nil {
+				return job, transitionErr
+			}
+			if saveErr := c.store.Save(ctx, job); saveErr != nil {
+				return job, saveErr
+			}
 			return job, nil
 		}
-		if ctx.Err() != nil { return c.cancelStage(job, stage, ctx.Err()) }
+		if ctx.Err() != nil {
+			return c.cancelStage(job, stage, ctx.Err())
+		}
 		retryAfter := retryAfterValue(err)
 		delay, retry := policy.NextDelay(job.stage(stage).Attempts, err, retryAfter, c.config.Now())
 		errorCode := "permanent_failure"
-		if errors.Is(err, downloader.ErrTransient) { errorCode = "transient_failure" }
-		if transitionErr := job.Transition(stage, StatusFailed, errorCode, c.config.Now()); transitionErr != nil { return job, transitionErr }
+		if errors.Is(err, downloader.ErrTransient) {
+			errorCode = "transient_failure"
+		}
+		if transitionErr := job.Transition(stage, StatusFailed, errorCode, c.config.Now()); transitionErr != nil {
+			return job, transitionErr
+		}
 		if retry {
 			retryAt := c.config.Now().Add(delay).UTC()
 			job.stage(stage).RetryAt = &retryAt
 		}
-		if saveErr := c.store.Save(ctx, job); saveErr != nil { return job, saveErr }
-		if !retry { return job, err }
-		if sleepErr := c.config.Sleep(ctx, delay); sleepErr != nil { return c.cancelStage(job, stage, sleepErr) }
+		if saveErr := c.store.Save(ctx, job); saveErr != nil {
+			return job, saveErr
+		}
+		if !retry {
+			return job, err
+		}
+		if sleepErr := c.config.Sleep(ctx, delay); sleepErr != nil {
+			return c.cancelStage(job, stage, sleepErr)
+		}
 	}
-}
-
-func (j *Job) stage(stage Stage) *StageState {
-	if stage == StageAcquisition { return &j.Acquisition }
-	return &j.Processing
 }
 
 func (c *Coordinator) cancelStage(job Job, stage Stage, cause error) (Job, error) {
@@ -246,7 +306,9 @@ func (c *Coordinator) cancelStage(job Job, stage Stage, cause error) (Job, error
 
 func retryAfterValue(err error) string {
 	var status *downloader.HTTPStatusError
-	if errors.As(err, &status) { return status.RetryAfter }
+	if errors.As(err, &status) {
+		return status.RetryAfter
+	}
 	return ""
 }
 
@@ -254,7 +316,9 @@ func sleepContext(ctx context.Context, delay time.Duration) error {
 	timer := time.NewTimer(delay)
 	defer timer.Stop()
 	select {
-	case <-ctx.Done(): return ctx.Err()
-	case <-timer.C: return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
 	}
 }
