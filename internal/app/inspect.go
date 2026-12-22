@@ -197,7 +197,9 @@ func buildCorrelation(
 		mediaOffset := len(result.Media)
 		result.Media = append(result.Media, part.Media...)
 		for _, relationship := range part.Relationships {
-			relationship.MediaObservationIndex += mediaOffset
+			if relationship.MediaObservationIndex >= 0 {
+				relationship.MediaObservationIndex += mediaOffset
+			}
 			result.Relationships = append(result.Relationships, relationship)
 		}
 	}
