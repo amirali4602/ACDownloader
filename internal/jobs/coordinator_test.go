@@ -11,47 +11,75 @@ import (
 )
 
 type fakeExecutor struct {
-	mu sync.Mutex
-	acquireCalls map[string]int
-	processCalls map[string]int
+	mu              sync.Mutex
+	acquireCalls    map[string]int
+	processCalls    map[string]int
 	processFailOnce bool
 	failAcquireName string
-	blockAcquire chan struct{}
+	blockAcquire    chan struct{}
 }
 
 func (f *fakeExecutor) Acquire(ctx context.Context, job Job) error {
 	f.mu.Lock()
-	if f.acquireCalls == nil { f.acquireCalls = make(map[string]int) }
+	if f.acquireCalls == nil {
+		f.acquireCalls = make(map[string]int)
+	}
 	f.acquireCalls[job.ID]++
 	f.mu.Unlock()
 	if f.blockAcquire != nil {
-		select { case <-ctx.Done(): return ctx.Err(); case <-f.blockAcquire: }
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-f.blockAcquire:
+		}
 	}
-	if job.Name == f.failAcquireName { return errors.New("permanent acquisition error") }
+	if job.Name == f.failAcquireName {
+		return errors.New("permanent acquisition error")
+	}
 	return nil
 }
 
 func (f *fakeExecutor) Process(_ context.Context, job Job) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if f.processCalls == nil { f.processCalls = make(map[string]int) }
+	if f.processCalls == nil {
+		f.processCalls = make(map[string]int)
+	}
 	f.processCalls[job.ID]++
-	if f.processFailOnce && f.processCalls[job.ID] == 1 { return downloader.ErrTransient }
+	if f.processFailOnce && f.processCalls[job.ID] == 1 {
+		return downloader.ErrTransient
+	}
 	return nil
 }
 
-func (f *fakeExecutor) acquired(id string) int { f.mu.Lock(); defer f.mu.Unlock(); return f.acquireCalls[id] }
+func (f *fakeExecutor) acquired(id string) int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.acquireCalls[id]
+}
 
 func testCoordinator(t *testing.T, executor Executor, workers, queue int) (*Coordinator, *Store) {
 	t.Helper()
 	store, err := NewStore(t.TempDir())
-	if err != nil { t.Fatal(err) }
-	policy := RetryPolicy{MaxAttempts: 2, BaseDelay: time.Millisecond, MaxDelay: 5*time.Millisecond, Random: func() float64 { return 0.5 }}
+	if err != nil {
+		t.Fatal(err)
+	}
+	policy := RetryPolicy{
+		MaxAttempts: 2,
+		BaseDelay:   time.Millisecond,
+		MaxDelay:    5 * time.Millisecond,
+		Random:      func() float64 { return 0.5 },
+	}
 	coordinator, err := NewCoordinator(store, executor, CoordinatorConfig{
-		Workers: workers, QueueSize: queue, AcquisitionRetry: policy, ProcessingRetry: policy,
-		Sleep: func(ctx context.Context, _ time.Duration) error { return ctx.Err() },
+		Workers:          workers,
+		QueueSize:        queue,
+		AcquisitionRetry: policy,
+		ProcessingRetry:  policy,
+		Sleep:            func(ctx context.Context, _ time.Duration) error { return ctx.Err() },
 	})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	coordinator.Start()
 	t.Cleanup(coordinator.Stop)
 	return coordinator, store
@@ -62,24 +90,40 @@ func TestCoordinatorRetriesProcessingWithoutRepeatingAcquisition(t *testing.T) {
 	coordinator, store := testCoordinator(t, executor, 1, 2)
 	job := newTestJob(t)
 	result := <-coordinator.Submit(context.Background(), job)
-	if result.Err != nil { t.Fatal(result.Err) }
-	if !result.Job.Complete() { t.Fatalf("job not complete: %+v", result.Job) }
-	if executor.acquireCalls[job.ID] != 1 || executor.processCalls[job.ID] != 2 {
-		t.Fatalf("calls: acquisition=%d processing=%d", executor.acquireCalls[job.ID], executor.processCalls[job.ID])
+	if result.Err != nil {
+		t.Fatal(result.Err)
+	}
+	if !result.Job.Complete() {
+		t.Fatalf("job not complete: %+v", result.Job)
+	}
+	if executor.acquired(job.ID) != 1 || executor.processCalls[job.ID] != 2 {
+		t.Fatalf(
+			"calls: acquisition=%d processing=%d",
+			executor.acquired(job.ID),
+			executor.processCalls[job.ID],
+		)
 	}
 	stored, err := store.Load(context.Background(), job.ID)
-	if err != nil || !stored.Complete() { t.Fatalf("stored job incomplete: %+v, %v", stored, err) }
+	if err != nil || !stored.Complete() {
+		t.Fatalf("stored job incomplete: %+v, %v", stored, err)
+	}
 }
 
 func TestCoordinatorContinuesAfterPermanentFailure(t *testing.T) {
 	executor := &fakeExecutor{failAcquireName: "bad"}
 	coordinator, _ := testCoordinator(t, executor, 2, 2)
-	bad := newTestJob(t); bad.Name = "bad"
-	good := newTestJob(t); good.Name = "good"
+	bad := newTestJob(t)
+	bad.Name = "bad"
+	good := newTestJob(t)
+	good.Name = "good"
 	badResult := coordinator.Submit(context.Background(), bad)
 	goodResult := coordinator.Submit(context.Background(), good)
-	if result := <-badResult; result.Err == nil { t.Fatal("permanent failure unexpectedly succeeded") }
-	if result := <-goodResult; result.Err != nil || !result.Job.Complete() { t.Fatalf("good job failed: %+v", result) }
+	if result := <-badResult; result.Err == nil {
+		t.Fatal("permanent failure unexpectedly succeeded")
+	}
+	if result := <-goodResult; result.Err != nil || !result.Job.Complete() {
+		t.Fatalf("good job failed: %+v", result)
+	}
 }
 
 func TestCoordinatorResumeSkipsCompletedAcquisition(t *testing.T) {
@@ -87,15 +131,31 @@ func TestCoordinatorResumeSkipsCompletedAcquisition(t *testing.T) {
 	coordinator, store := testCoordinator(t, executor, 1, 2)
 	job := newTestJob(t)
 	now := time.Now().UTC()
-	if err := job.Transition(StageAcquisition, StatusRunning, "", now); err != nil { t.Fatal(err) }
-	if err := job.Transition(StageAcquisition, StatusSucceeded, "", now); err != nil { t.Fatal(err) }
-	if err := job.Transition(StageProcessing, StatusRunning, "", now); err != nil { t.Fatal(err) }
-	if err := job.Transition(StageProcessing, StatusFailed, "interrupted", now); err != nil { t.Fatal(err) }
-	if err := store.Save(context.Background(), job); err != nil { t.Fatal(err) }
+	if err := job.Transition(StageAcquisition, StatusRunning, "", now); err != nil {
+		t.Fatal(err)
+	}
+	if err := job.Transition(StageAcquisition, StatusSucceeded, "", now); err != nil {
+		t.Fatal(err)
+	}
+	if err := job.Transition(StageProcessing, StatusRunning, "", now); err != nil {
+		t.Fatal(err)
+	}
+	if err := job.Transition(StageProcessing, StatusFailed, "interrupted", now); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Save(context.Background(), job); err != nil {
+		t.Fatal(err)
+	}
 	result := <-coordinator.Resume(context.Background(), job.ID)
-	if result.Err != nil || !result.Job.Complete() { t.Fatalf("resume failed: %+v", result) }
+	if result.Err != nil || !result.Job.Complete() {
+		t.Fatalf("resume failed: %+v", result)
+	}
 	if executor.acquired(job.ID) != 0 || executor.processCalls[job.ID] != 1 {
-		t.Fatalf("resume repeated acquisition or skipped processing: acquire=%d process=%d", executor.acquired(job.ID), executor.processCalls[job.ID])
+		t.Fatalf(
+			"resume repeated acquisition or skipped processing: acquire=%d process=%d",
+			executor.acquired(job.ID),
+			executor.processCalls[job.ID],
+		)
 	}
 }
 
@@ -105,11 +165,19 @@ func TestCoordinatorCancelActiveJob(t *testing.T) {
 	job := newTestJob(t)
 	result := coordinator.Submit(context.Background(), job)
 	deadline := time.Now().Add(time.Second)
-	for executor.acquired(job.ID) == 0 && time.Now().Before(deadline) { time.Sleep(time.Millisecond) }
-	if !coordinator.Cancel(job.ID) { t.Fatal("active job was not cancellable") }
+	for executor.acquired(job.ID) == 0 && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if !coordinator.Cancel(job.ID) {
+		t.Fatal("active job was not cancellable")
+	}
 	got := <-result
-	if !errors.Is(got.Err, context.Canceled) { t.Fatalf("result error = %v", got.Err) }
-	if got.Job.Acquisition.Status != StatusCancelled { t.Fatalf("stage not marked cancelled: %+v", got.Job.Acquisition) }
+	if !errors.Is(got.Err, context.Canceled) {
+		t.Fatalf("result error = %v", got.Err)
+	}
+	if got.Job.Acquisition.Status != StatusCancelled {
+		t.Fatalf("stage not marked cancelled: %+v", got.Job.Acquisition)
+	}
 }
 
 func TestCoordinatorRejectsDuplicateAndQueueOverflow(t *testing.T) {
@@ -118,7 +186,9 @@ func TestCoordinatorRejectsDuplicateAndQueueOverflow(t *testing.T) {
 	first := newTestJob(t)
 	firstResult := coordinator.Submit(context.Background(), first)
 	deadline := time.Now().Add(time.Second)
-	for executor.acquired(first.ID) == 0 && time.Now().Before(deadline) { time.Sleep(time.Millisecond) }
+	for executor.acquired(first.ID) == 0 && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
 	if duplicate := <-coordinator.Submit(context.Background(), first); !errors.Is(duplicate.Err, ErrJobAlreadyActive) {
 		t.Fatalf("duplicate error = %v", duplicate.Err)
 	}
