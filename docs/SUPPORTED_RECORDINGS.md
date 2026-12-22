@@ -95,3 +95,8 @@ The new `internal/media.Process` service provides a generic safe FFmpeg executio
 FFmpeg is resolved from an explicitly configured executable or, by default, from `ffmpeg` on PATH. It is invoked without a shell. Stdout/stderr, process duration and cancellation are bounded. The output is directed to a unique sibling temporary file with the intended output extension, then checked by the existing local FFprobe inspector. A successful process exit or filename extension alone never establishes output validity. Only a validated output is promoted; replacement of an existing destination requires explicit overwrite. Platform-specific promotion uses same-filesystem atomic operations (Unix link/rename; Windows MoveFileEx with write-through and optional replace).
 
 This adapter does not concatenate FLV/F4V segments, infer their ordering, map clocks, identify corresponding streams or claim audio/video synchronization. The processing planner remains a separate pure function and reconstruction remains blocked until authoritative ordering, clock mapping, stream identity and synchronization evidence exist. No compatibility guarantee for unverified Adobe Connect variants is implied.
+
+
+## Job orchestration boundary (Sprint 5)
+
+The persistent job-management layer does not change recording-page discovery or compatibility guarantees. It records acquisition and processing as independent stages, preserves successful acquisition when processing fails, and supports explicit continuation of unfinished work. Recording URL query strings and userinfo are not persisted; authentication material must be provided separately at runtime. No additional Adobe Connect recording variants or FLV/F4V timeline semantics are claimed by this layer.

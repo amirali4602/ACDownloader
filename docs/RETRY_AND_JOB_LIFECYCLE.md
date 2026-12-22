@@ -56,3 +56,16 @@ If these conditions cannot be established, restart the transfer safely rather th
 - On Windows, use `MoveFileExW` with write-through semantics. Add the replace-existing flag only when explicit overwrite is requested; never delete the prior output before attempting replacement.
 - Remove temporary files on HTTP, read, write, validation and cancellation failures.
 - Preserve previously valid destination files unless explicit overwrite is requested. Preserve raw assets by default.
+
+
+## Persistent job orchestration (Sprint 5)
+
+The `internal/jobs` package stores a versioned JSON job record with independent acquisition and processing stage states, attempt counts and stable error codes. Recording URL userinfo, query strings and fragments are removed before persistence; callers must supply any required authorization through a separate runtime channel rather than persisting signed query values.
+
+The store writes a unique temporary sibling file, syncs and closes it, then atomically replaces the job record using platform-specific promotion. Invalid IDs, unsupported schema versions, malformed records and non-regular stored files are rejected.
+
+The coordinator has a bounded worker queue, per-job context cancellation, duplicate-active-job and queue-full rejection, graceful queue draining, continue-after-failure behavior, and a `Resume` operation. A completed acquisition stage is preserved when processing is retried. Interrupted running stages are marked and resumed; the executor must make acquisition safe to retry and must validate/reuse any already-published assets.
+
+Retry policy is bounded by attempt count and exponential backoff with injectable jitter. Only explicitly classified transient transfer failures and FFmpeg execution timeouts are retried. HTTP `Retry-After` seconds/date values are treated as a minimum delay. Authentication, authorization, invalid-input and output-validation errors are not retried. Byte-range resume remains unimplemented and separate.
+
+Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22); it is not implemented by the job store or coordinator.

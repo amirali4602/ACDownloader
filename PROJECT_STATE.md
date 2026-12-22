@@ -241,3 +241,19 @@ Sprint 0 through Sprint 3 are complete. Sprint 4 Issue #17 is merged. Issue #18 
 - Synchronized `docs/CHATGPT_HANDOFF.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md` and `docs/sprint-reports/sprint-04.md`.
 - **Final PR-head CI evidence:** [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51014083105) and [lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51014083127) on `a5d836ba1b5d5d74a1c72b84ac615d2e0b87d526`. The Go run passed tests, dependency/license checks, Windows cross-compilation, `go vet` and all-package build; the Windows runtime job passed with both downloader and media tests. PR #18 is open and ready for review, not merged. Never merge without explicit user approval.
 - Safety boundary unchanged: no FLV/F4V ordering, timeline reconstruction or synchronization is inferred or enabled.
+
+
+## Authoritative continuation update — 2026-12-22
+
+This section supersedes older continuation notes above.
+
+- Sprint 4 is **complete**. Issue #18 / [PR #18](https://github.com/amirali4602/ACDownloader/pull/18) merged into `main` as `6730f8fb0eb193fd09b1361578943ee68d2c8457`.
+- Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51018619783) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51018619733).
+- Sprint 5 is active. [Issue #20](https://github.com/amirali4602/ACDownloader/issues/20) tracks persistent job lifecycle, stage-separated processing, bounded retries and batch coordination.
+- [Draft PR #21](https://github.com/amirali4602/ACDownloader/pull/21) is in progress on `feat/sprint-05-job-management`. It introduces the `internal/jobs` foundation: versioned job state, acquisition/processing separation, atomic JSON persistence, resume of unfinished stages, bounded transient retry policy, and a cancellable bounded worker queue.
+- Latest implementation code commit: `efba86d108415fdec71b59085c42979e29685fe0`. Validation on this implementation head: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855594) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855676). The test workflow passed race tests, dependency/license checks, Windows cross-compilation, vet and build; the Windows runtime job passed with downloader, media and jobs tests.
+- Use GitHub Actions CI/CD for Go 1.25 tests, race checks, Windows cross-compilation/runtime and lint. Local checkout/Go installation is not a prerequisite.
+- Byte-range resume is not implemented and is tracked separately. Never retry permanent/authentication/validation failures. Never persist raw session tokens or signed query strings.
+- No FLV/F4V ordering, clock mapping, stream identity or synchronization is inferred. Reconstruction remains disabled without authoritative evidence.
+
+- Separate byte-range resume follow-up: [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22). It requires matching validators and valid Content-Range; no resume by file size alone.

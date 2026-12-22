@@ -183,3 +183,23 @@ Sprint 4 Issue #17 / PR #17 is merged into `main` as `34f25746027b927d913f09e141
 - **Always use GitHub Actions CI/CD for Go tests and cross-platform verification when local tooling is unavailable.** A local Go 1.25 installation or local clone is not a prerequisite when GitHub Actions can run the checks. Verify actual workflow results and exact final PR head SHA before claiming success.
 - CI passed on implementation head `1c847901bc70da0fd1576531a01d1e0ae7029dd8`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51013605810), including Windows runtime tests for downloader and media, Windows cross-compilation, `go vet` and package builds; [lint](https://github.com/amirali4602/ACDownloader/actions/runs/51013605786). A documentation-only sync is being applied after these results; verify the rerun on its final head, review the full PR diff, then mark ready for user review. Do not merge without explicit approval.
 - Never infer FLV/F4V ordering or synchronization from filenames, archive order, file size or timestamp magnitude. Keep reconstruction disabled without authoritative ordering, clock mapping, stream identity and synchronization evidence.
+
+
+## Current continuation — Sprint 5 (authoritative update, 2026-12-22)
+
+This section supersedes the older Sprint 4 / Issue #18 continuation notes above.
+
+- Sprint 4 completed. [PR #18](https://github.com/amirali4602/ACDownloader/pull/18) merged as `6730f8fb0eb193fd09b1361578943ee68d2c8457`.
+- Post-merge CI passed: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51018619783), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51018619733).
+- Sprint 5 Issue #20: https://github.com/amirali4602/ACDownloader/issues/20
+- Draft implementation PR #21: https://github.com/amirali4602/ACDownloader/pull/21
+- Branch: `feat/sprint-05-job-management`
+- Latest implementation code commit: `efba86d108415fdec71b59085c42979e29685fe0`.
+- Implemented so far: versioned job/stage state, secret-stripped recording URL persistence, atomic JSON job store, restart resume of unfinished stages, bounded transient retry with jitter and Retry-After, cancellable worker queue, batch continuation and processing-only retry without repeating successful acquisition.
+- Validation on implementation head `efba86d108415fdec71b59085c42979e29685fe0`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855594) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855676). This includes race tests, Windows cross-compilation, `go vet`, all-package build and Windows runtime tests for downloader, media and jobs.
+- Remaining work: review/fix current CI, strengthen crash-recovery and persistence tests, ensure queued cancellation and queue shutdown semantics, document the API and limits, synchronize docs, then make PR #21 ready for review. Do not merge without explicit approval.
+- Byte-range resume remains out of scope for Issue #20 and requires a separate evidence-driven implementation.
+- Always use GitHub Actions CI/CD for tests when local tooling is unavailable. Do not report tests as passing without checking their actual run and tested SHA.
+- Preserve safety boundaries: no inferred FLV/F4V ordering or synchronization; no auth/access-control/DRM bypass; do not store signed URLs or raw credentials.
+
+- Byte-range resume is tracked separately in [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22); do not append uncertain bytes or treat file size as proof of range continuity.
