@@ -154,9 +154,10 @@ func (j *Job) Transition(stage Stage, next Status, errorCode string, now time.Ti
 	state.Status = next
 	state.UpdatedAt = now.UTC()
 	state.RetryAt = nil
-	if next == StatusFailed {
+	switch next {
+	case StatusFailed:
 		state.LastErrorCode = strings.TrimSpace(errorCode)
-	} else if next == StatusPending || next == StatusSucceeded {
+	case StatusPending, StatusSucceeded:
 		state.LastErrorCode = ""
 	}
 	j.UpdatedAt = now.UTC()
@@ -179,7 +180,7 @@ func validID(id string) bool {
 		return false
 	}
 	for _, r := range id {
-		if !((r >= '0' && r <= '9') || (r >= 'a' && r <= 'f')) {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
 			return false
 		}
 	}
