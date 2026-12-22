@@ -45,3 +45,6 @@ undefined
 - Resume is allowed only with explicit byte-range support and a matching strong ETag or Last-Modified validator. Content-Range must match the exact local partial offset and original total.
 - Server range rejection, ignored Range, validator changes and malformed partial responses trigger a safe full restart; never append based on file size alone.
 - GitHub Actions is used for Go tests, race, Windows runtime/cross-build, vet, build and lint.
+
+
+- PR #23 validation passed on `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335), including race tests and Windows runtime.
