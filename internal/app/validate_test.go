@@ -41,7 +41,9 @@ func validationTestRoot(t *testing.T, names ...string) string {
 
 func TestValidateSinglePlanAuthorizedMP4ReadOnly(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
-	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mov,mp4,m4a","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	payload := `{"format":{"format_name":"mov,mp4,m4a","duration":"12.5"},` +
+		`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+	t.Setenv(inspectHelperOutput, payload)
 	root := validationTestRoot(t, "lecture.mp4")
 	path := filepath.Join(root, "lecture.mp4")
 	before, err := os.ReadFile(path)
@@ -77,7 +79,9 @@ func TestValidateSinglePlanAuthorizedMP4ReadOnly(t *testing.T) {
 
 func TestValidateRejectsAmbiguousAndMismatchedCandidates(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
-	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	payload := `{"format":{"format_name":"mp4","duration":"12.5"},` +
+		`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+	t.Setenv(inspectHelperOutput, payload)
 	service := NewValidateService()
 	for _, test := range []struct {
 		name, candidate, wantCode string
