@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/amirali4602/ACDownloader/internal/downloader"
+	"github.com/amirali4602/ACDownloader/internal/media"
 )
 
 type RetryPolicy struct {
@@ -22,8 +23,12 @@ func DefaultRetryPolicy() RetryPolicy {
 	return RetryPolicy{MaxAttempts: 3, BaseDelay: time.Second, MaxDelay: 30 * time.Second, JitterFraction: 0.2}
 }
 
+func IsTransient(err error) bool {
+	return errors.Is(err, downloader.ErrTransient) || errors.Is(err, media.ErrProcessTimeout)
+}
+
 func (p RetryPolicy) NextDelay(attempt int, err error, retryAfter string, now time.Time) (time.Duration, bool) {
-	if attempt < 1 || attempt >= p.MaxAttempts || !errors.Is(err, downloader.ErrTransient) ||
+	if attempt < 1 || attempt >= p.MaxAttempts || !IsTransient(err) ||
 		p.BaseDelay <= 0 || p.MaxDelay < p.BaseDelay || p.JitterFraction < 0 || p.JitterFraction > 1 {
 		return 0, false
 	}
