@@ -296,3 +296,11 @@ Latest validated implementation head: `22c312fc8a4efbed46765bb3efb72d9253dbdfda`
 - [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194844) on the same exact SHA.
 - Coverage now includes active-download cancellation, blank URL validation, command flags, URL-file input, overwrite accepted/declined behavior and signed URL redaction.
 - PR #25 remains draft and unmerged. Final acceptance review remains; refresh live head and checks before marking ready.
+
+## Security review and final Sprint 6 CI update — 2026-12-22
+
+Latest validated implementation head: `410ee833980821753c95a8e364e35378b906f117`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044091217) on this exact SHA: Linux tests/race, module tidy, dependency/license report, Windows cross-compilation, vet, build and Windows downloader runtime.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044090645) on the same exact SHA.
+- Security review found that underlying HTTP client errors can embed signed request URLs. Downloader and pool error logs now emit error types rather than raw error strings; URL fields remain redacted. Tests cover both direct downloader and pool log paths with synthetic signed query values.
+- PR #25 remains draft and unmerged pending final review against every Issue #24 acceptance criterion. Refresh live state before acting.
