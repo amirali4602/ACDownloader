@@ -11,10 +11,10 @@ import (
 )
 
 type fakeRecordingDownloader struct {
-	mu       sync.Mutex
-	calls    []string
-	failURL  string
-	block    <-chan struct{}
+	mu      sync.Mutex
+	calls   []string
+	failURL string
+	block   <-chan struct{}
 }
 
 func (f *fakeRecordingDownloader) Download(ctx context.Context, rawURL string, _ downloader.Options) (downloader.Result, error) {
@@ -126,7 +126,11 @@ type concurrencyTrackingDownloader struct {
 	release <-chan struct{}
 }
 
-func (f *concurrencyTrackingDownloader) Download(ctx context.Context, rawURL string, _ downloader.Options) (downloader.Result, error) {
+func (f *concurrencyTrackingDownloader) Download(
+	ctx context.Context,
+	rawURL string,
+	_ downloader.Options,
+) (downloader.Result, error) {
 	f.mu.Lock()
 	f.active++
 	if f.active > f.max {
