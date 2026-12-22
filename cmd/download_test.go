@@ -141,3 +141,19 @@ func TestMakeProgressCallback(t *testing.T) {
 		}
 	}
 }
+
+func TestSafeURLForLogRedactsCredentialsAndSignedQuery(t *testing.T) {
+	got := safeURLForLog("https://user:password@example.com/recording/?token=secret&signature=private#fragment")
+	want := "https://example.com/recording/"
+	if got != want {
+		t.Fatalf("safeURLForLog() = %q, want %q", got, want)
+	}
+}
+
+func TestSafeURLForLogRedactsInvalidOrRelativeURLs(t *testing.T) {
+	for _, raw := range []string{"not a URL", "/relative/path", ""} {
+		if got := safeURLForLog(raw); got != "[redacted URL]" {
+			t.Errorf("safeURLForLog(%q) = %q, want fully redacted URL", raw, got)
+		}
+	}
+}
