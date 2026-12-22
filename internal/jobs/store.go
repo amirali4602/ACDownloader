@@ -49,7 +49,12 @@ func (s *Store) Load(ctx context.Context, id string) (Job, error) {
 	if !validID(id) { return Job{}, ErrInvalidJob }
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	data, err := os.ReadFile(s.path(id))
+	path := s.path(id)
+	info, statErr := os.Lstat(path)
+	if errors.Is(statErr, os.ErrNotExist) { return Job{}, ErrJobNotFound }
+	if statErr != nil { return Job{}, fmt.Errorf("stat job: %w", statErr) }
+	if !info.Mode().IsRegular() { return Job{}, fmt.Errorf("validate stored job: %w", ErrInvalidJob) }
+	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) { return Job{}, ErrJobNotFound }
 	if err != nil { return Job{}, fmt.Errorf("read job: %w", err) }
 	var job Job
@@ -69,6 +74,9 @@ func (s *Store) List(ctx context.Context) ([]Job, error) {
 	jobs := make([]Job, 0, len(paths))
 	for _, path := range paths {
 		if err := ctx.Err(); err != nil { return nil, err }
+		info, statErr := os.Lstat(path)
+		if statErr != nil { return nil, fmt.Errorf("stat stored job: %w", statErr) }
+		if !info.Mode().IsRegular() { return nil, fmt.Errorf("validate stored job: %w", ErrInvalidJob) }
 		data, err := os.ReadFile(path)
 		if err != nil { return nil, fmt.Errorf("read stored job: %w", err) }
 		var job Job
