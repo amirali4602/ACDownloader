@@ -80,7 +80,8 @@ func TestValidateSinglePlanAuthorizedMP4ReadOnly(t *testing.T) {
 func TestValidateRejectsAmbiguousAndMismatchedCandidates(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
 	payload := `{"format":{"format_name":"mp4","duration":"12.5"},` +
-		`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+		`"streams":[{"index":0,"codec_type":"video"},` +
+		`{"index":1,"codec_type":"audio"}]}`
 	t.Setenv(inspectHelperOutput, payload)
 	service := NewValidateService()
 	for _, test := range []struct {
@@ -175,9 +176,10 @@ func TestValidatePropagatesCancellation(t *testing.T) {
 func TestValidatePreservesSafeFFprobeDiagnostics(t *testing.T) {
 	root := validationTestRoot(t, "lecture.mp4")
 	report, err := NewValidateService().Validate(context.Background(), ValidateRequest{
-		Directory: root, CandidatePath: "lecture.mp4",
-		FFprobe:     recording.FFprobeOptions{Executable: filepath.Join(root, "missing-ffprobe")},
-		Expectation: validationTestExpectation(),
+		Directory:     root,
+		CandidatePath: "lecture.mp4",
+		FFprobe:       recording.FFprobeOptions{Executable: filepath.Join(root, "missing-ffprobe")},
+		Expectation:   validationTestExpectation(),
 	})
 	if err != nil {
 		t.Fatalf("Validate() error = %v", err)
