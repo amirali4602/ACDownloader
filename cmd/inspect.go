@@ -20,7 +20,7 @@ var inspectCmd = &cobra.Command{
 	Short: "Inspect an existing local Adobe Connect recording",
 	Long: "Build a read-only JSON report of local assets, recognized XML evidence, " +
 		"FFprobe media facts, evidence correlation and the current processing plan.",
-	Args:  cobra.ExactArgs(1),
+	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		service := app.NewInspectService()
 		ctx, cancel := context.WithTimeout(cmd.Context(), 10*time.Minute)
