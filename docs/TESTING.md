@@ -81,3 +81,13 @@ The inspection test suite also verifies that a missing FFprobe executable and a 
 
 
 The multi-media correlation regression test verifies that the `-1` media-observation index for a `no_candidate` relationship remains unchanged when per-media correlation reports are combined. This prevents a later report from converting a valid no-candidate marker into an invalid positive index.
+
+## Sprint 6 inspect workflow — merged verification
+
+Issue #26 / PR #27 added deterministic app-service and Cobra command coverage for the read-only local inspect workflow, including empty and mixed directories, malformed/unsupported XML, missing/failing FFprobe, cancellation, single/multiple MP4 candidates, FLV/F4V-only plans and no-candidate correlation indexes.
+
+Post-merge verification was run against exact merge SHA `e40ad3b052bea268265d48978c017bcddbc02cef`:
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864), including Linux race/unit tests, Windows downloader runtime, Windows cross-compilation, module/license checks, vet and build.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846).
+
+Issue #28 validation tests must additionally cover plan provenance, explicit expectations, ambiguous candidates, symlinks/path escape, source-byte preservation, container/duration/stream mismatches, FFprobe failure and cancellation. Validation must remain read-only.
