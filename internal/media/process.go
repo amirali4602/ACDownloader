@@ -15,52 +15,52 @@ import (
 )
 
 const (
-	defaultTimeout = 30 * time.Minute
-	maxTimeout = 6 * time.Hour
+	defaultTimeout        = 30 * time.Minute
+	maxTimeout            = 6 * time.Hour
 	defaultOutputLimit int64 = 1 << 20
-	maxOutputLimit int64 = 16 << 20
+	maxOutputLimit     int64 = 16 << 20
 )
 
 var (
-	ErrExecutableNotFound = errors.New("ffmpeg executable not found")
-	ErrProcessFailed = errors.New("ffmpeg process failed")
-	ErrProcessTimeout = errors.New("ffmpeg execution timed out")
+	ErrExecutableNotFound    = errors.New("ffmpeg executable not found")
+	ErrProcessFailed         = errors.New("ffmpeg process failed")
+	ErrProcessTimeout        = errors.New("ffmpeg execution timed out")
 	ErrProcessOutputTooLarge = errors.New("ffmpeg output exceeded the configured limit")
-	ErrInvalidRequest = errors.New("invalid media processing request")
-	ErrDestinationExists = errors.New("media output already exists")
-	ErrValidationFailed = errors.New("media output validation failed")
+	ErrInvalidRequest        = errors.New("invalid media processing request")
+	ErrDestinationExists     = errors.New("media output already exists")
+	ErrValidationFailed      = errors.New("media output validation failed")
 )
 
 type FFmpegOptions struct {
-	Executable string
-	Timeout time.Duration
+	Executable     string
+	Timeout        time.Duration
 	MaxOutputBytes int64
-	FFprobe recording.FFprobeOptions
+	FFprobe        recording.FFprobeOptions
 }
 
 type OutputExpectation struct {
-	Container string
+	Container    string
 	StreamCounts map[string]int
-	MinDuration time.Duration
-	MaxDuration time.Duration
+	MinDuration  time.Duration
+	MaxDuration  time.Duration
 }
 
 type OutputValidation struct {
-	FormatName string
+	FormatName      string
 	DurationSeconds float64
-	StreamCounts map[string]int
+	StreamCounts    map[string]int
 }
 
 type ValidationReason string
 
 const (
-	ValidationReasonMissingOutput ValidationReason = "missing_empty_or_non_regular_output"
-	ValidationReasonProbeFailed ValidationReason = "ffprobe_inspection_failed"
-	ValidationReasonContainerMismatch ValidationReason = "container_mismatch"
-	ValidationReasonDurationMissing ValidationReason = "duration_missing"
-	ValidationReasonDurationInvalid ValidationReason = "duration_invalid"
-	ValidationReasonDurationTooShort ValidationReason = "duration_below_minimum"
-	ValidationReasonDurationTooLong ValidationReason = "duration_above_maximum"
+	ValidationReasonMissingOutput       ValidationReason = "missing_empty_or_non_regular_output"
+	ValidationReasonProbeFailed         ValidationReason = "ffprobe_inspection_failed"
+	ValidationReasonContainerMismatch   ValidationReason = "container_mismatch"
+	ValidationReasonDurationMissing     ValidationReason = "duration_missing"
+	ValidationReasonDurationInvalid     ValidationReason = "duration_invalid"
+	ValidationReasonDurationTooShort    ValidationReason = "duration_below_minimum"
+	ValidationReasonDurationTooLong     ValidationReason = "duration_above_maximum"
 	ValidationReasonStreamCountsMismatch ValidationReason = "stream_counts_mismatch"
 	ValidationReasonUnexpectedStreamType ValidationReason = "unexpected_stream_type"
 )
@@ -70,7 +70,7 @@ type ValidationError struct {
 }
 
 func (e *ValidationError) Error() string {
-	return string(ErrValidationFailed.Error()) + ": " + string(e.Reason)
+	return ErrValidationFailed.Error() + ": " + string(e.Reason)
 }
 
 func (e *ValidationError) Unwrap() error {
@@ -79,7 +79,7 @@ func (e *ValidationError) Unwrap() error {
 
 type boundedOutput struct {
 	written int64
-	limit int64
+	limit   int64
 }
 
 func (b *boundedOutput) Write(p []byte) (int, error) {
@@ -296,7 +296,7 @@ func validExpectation(expected OutputExpectation) bool {
 }
 
 func containerMatches(actual, expected string) bool {
-	for _, candidate := range strings.Split(actual, ",") {
+	for candidate := range strings.SplitSeq(actual, ",") {
 		candidate = strings.TrimSpace(candidate)
 		switch strings.ToLower(strings.TrimSpace(expected)) {
 		case "mp4":
