@@ -11,15 +11,26 @@ import (
 	"github.com/amirali4602/ACDownloader/internal/app"
 )
 
+
+const validateCommandHelperMode = "ACDOWNLOADER_CMD_TEST_FFPROBE_MODE"
+const validateCommandHelperOutput = "ACDOWNLOADER_CMD_TEST_FFPROBE_OUTPUT"
+
+func init() {
+	if os.Getenv(validateCommandHelperMode) == "json" {
+		_, _ = os.Stdout.WriteString(os.Getenv(validateCommandHelperOutput))
+		os.Exit(0)
+	}
+}
+
 func TestValidateCommandEmitsVersionedJSON(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "lecture.mp4"), []byte("synthetic media"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("ACDOWNLOADER_APP_TEST_FFPROBE_MODE", "json")
+	t.Setenv(validateCommandHelperMode, "json")
 	payload := `{"format":{"format_name":"mp4","duration":"12.5"},` +
 		`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
-	t.Setenv("ACDOWNLOADER_APP_TEST_FFPROBE_OUTPUT", payload)
+	t.Setenv(validateCommandHelperOutput, payload)
 
 	output := new(bytes.Buffer)
 	validateCmd.SetOut(output)
