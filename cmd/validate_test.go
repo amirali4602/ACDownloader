@@ -17,8 +17,9 @@ func TestValidateCommandEmitsVersionedJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("ACDOWNLOADER_APP_TEST_FFPROBE_MODE", "json")
-	t.Setenv("ACDOWNLOADER_APP_TEST_FFPROBE_OUTPUT",
-		`{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	payload := `{"format":{"format_name":"mp4","duration":"12.5"},` +
+		`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+	t.Setenv("ACDOWNLOADER_APP_TEST_FFPROBE_OUTPUT", payload)
 
 	output := new(bytes.Buffer)
 	validateCmd.SetOut(output)
