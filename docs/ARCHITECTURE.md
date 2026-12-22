@@ -19,7 +19,7 @@ Desktop (Wails) ─┘             │
                                └── Reporting / metadata
 ```
 
-The repository has a Cobra CLI, the inherited `internal/downloader` package, and an `internal/recording` domain package for read-only asset inventory, fixture-grounded XML evidence parsing, and bounded local FFprobe inspection (Sprint 2, Issues #12, #14 and #15), plus deterministic evidence correlation (Sprint 3, Issue #16). Media processing planning and reconstruction/execution remain future work; the remaining boxes are target architecture, not a statement that they all exist today.
+The repository has a Cobra CLI, the inherited `internal/downloader` package, and an `internal/recording` domain package for read-only asset inventory, fixture-grounded XML evidence parsing, and bounded local FFprobe inspection (Sprint 2, Issues #12, #14 and #15), plus deterministic evidence correlation (Sprint 3, Issue #16). Sprint 4 adds a pure processing planner and a separate safe FFmpeg execution/output-validation boundary; no reconstruction strategy is enabled yet. The remaining boxes are target architecture, not a statement that they all exist today.
 
 ## Target package boundaries
 
@@ -27,7 +27,7 @@ The repository has a Cobra CLI, the inherited `internal/downloader` package, and
 - `internal/acquire`: HTTP transfers, authentication context, retries, safe temporary files, resume and asset manifests.
 - `internal/archive`: safe archive inventory/extraction and raw asset indexing.
 - `internal/recording`: domain types, a versioned read-only local asset manifest, fixture-grounded XML evidence parsing, a versioned local FFprobe stream/format inspection report, a versioned evidence-correlation report that preserves raw XML/media time observations with provenance while leaving unsupported clock relationships unresolved, and a pure processing-plan builder that selects only safe, evidence-supported next actions. XML resource URLs are omitted and XML timestamps remain raw with unspecified units. FFprobe output is allowlisted, bounded, cancellable and local-only; no timeline reconstruction is performed.
-- `internal/media/ffmpeg`: FFmpeg/FFprobe process adapters.
+- `internal/media`: shell-free FFmpeg execution, output validation and safe publication; it reuses `internal/recording.InspectMedia` for FFprobe validation.
 - `internal/media/reconstruct`: timeline-aware reconstruction strategies selected from inspected evidence.
 - `internal/jobs`: job state machine, batch orchestration, cancellation and persistence.
 - `internal/app`: application services shared by CLI and GUI.
@@ -74,8 +74,15 @@ A downloaded job whose processing failed retains its source assets and can be re
 
 ## Media strategy
 
-The canonical MP4 is preferred when supplied by Adobe Connect. Raw FLV/XML archives are treated as evidence and source material. FFprobe is used for bounded, read-only local stream/format inspection; its normalized report is evidence, not a reconstruction decision. Any later reconstruction strategy must establish stream identity, timing, ordering and synchronization from multiple sources. If evidence is insufficient, report the limitation and retain the original assets. FFmpeg is reserved for later processing/remux/transcode tasks; MP4Box is optional and its licensing/redistribution must be audited separately.
+The canonical MP4 is preferred when supplied by Adobe Connect. Raw FLV/XML archives are treated as evidence and source material. FFprobe is used for bounded, read-only local stream/format inspection; its normalized report is evidence, not a reconstruction decision. Any later reconstruction strategy must establish stream identity, timing, ordering and synchronization from multiple sources. If evidence is insufficient, report the limitation and retain the original assets. The `internal/media` boundary now provides safe FFmpeg execution and output validation, but no remux/transcode or segmented reconstruction strategy is enabled; MP4Box is optional and its licensing/redistribution must be audited separately.
 
 ## Delivery sequence
 
 Stabilize the existing downloader and add tests first. Then add inspection, media processing, job orchestration and persistence. Add GUI only after application services have stable APIs.
+
+
+## Media execution boundary (Sprint 4, Issue #18)
+
+The pure `recording.BuildProcessingPlan` remains responsible only for evidence-backed strategy selection. Actual process execution lives in the separate `internal/media` package. `media.Process` accepts an argument-builder callback and explicit output expectations, resolves FFmpeg, executes it shell-free with cancellation/time/output bounds, then calls `recording.InspectMedia` to validate the temporary output before publication. Typed validation errors carry stable reason codes. The package does not infer a processing strategy or inspect XML timing evidence.
+
+The output lifecycle uses a unique sibling temporary file so promotion stays on the destination filesystem. Unix and Windows promotion implementations enforce explicit overwrite semantics. A failed process, failed validation or cancellation must leave a pre-existing destination untouched.

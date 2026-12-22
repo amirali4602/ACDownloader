@@ -62,4 +62,4 @@ jobs:
           cache: true
 
       - name: Test downloader on Windows
-        run: go test -v ./internal/downloader
+        run: go test -v ./internal/downloader ./internal/media

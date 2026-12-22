@@ -26,3 +26,12 @@ Run Go unit tests on Windows, Ubuntu and macOS. Run race detection on a supporte
 ## Acceptance evidence
 
 For every sprint, record exact commands, platform, test results and known exclusions in `docs/sprint-reports/`. Never report a test as passing unless it was actually executed.
+
+
+## Sprint 4 — FFmpeg execution and output lifecycle (Issue #18)
+
+The `internal/media` package runs FFmpeg with `exec.CommandContext` and an argument slice; it never invokes a shell. An explicitly configured executable is resolved with `exec.LookPath`; when omitted, the documented default is `ffmpeg` from the process PATH. Execution has a bounded timeout and independent stdout/stderr byte limits. Raw process diagnostics and arguments are not included in errors.
+
+Each operation writes to a uniquely named temporary sibling file whose final extension is retained for FFmpeg muxer selection. The file is independently inspected through `recording.InspectMedia` and checked against an explicit `OutputExpectation`: container, exact stream-type counts and duration bounds. Only a validated regular, non-empty output is atomically promoted. Overwrite must be explicitly enabled. Failed, cancelled or invalid operations remove the temporary file and preserve a pre-existing destination.
+
+Fake-process tests cover argument boundaries, process failure, missing executable, timeout, cancellation, stdout/stderr bounds, malformed FFprobe output, container/stream/duration validation, empty output, cleanup and explicit overwrite. The Windows runtime job executes both `internal/downloader` and `internal/media` tests. CI remains the authoritative Go 1.25 test environment; local toolchain availability is not a substitute for recorded workflow evidence.

@@ -60,3 +60,22 @@ PR #17 is merged. Post-merge [Go quality gates passed](https://github.com/amiral
 ## Acceptance
 
 Issue #17 is complete and merged: the processing planner is deterministic, provenance-preserving, conservative about unsupported media, covered by table-driven tests, documented, and validated by Go quality gates and lint. Sprint 4 remains in progress until safe execution and validated output lifecycle work is completed. Segment reconstruction remains blocked without authoritative evidence.
+
+
+## Issue #18 — safe FFmpeg execution and validated output lifecycle
+
+**Implementation PR:** [#18](https://github.com/amirali4602/ACDownloader/pull/18) (open; draft during initial CI validation).  
+**Branch:** `feat/sprint-04-safe-media-output`.
+
+Implemented in `internal/media`:
+
+- Shell-free FFmpeg execution through `exec.CommandContext`, explicit executable lookup (default `ffmpeg` on PATH), argument-array construction, bounded stdout/stderr, context cancellation and a capped timeout.
+- A unique sibling temporary output retaining the destination extension, independent FFprobe validation using `recording.InspectMedia`, exact expected stream-type counts, supported container checks and plausible duration bounds.
+- Stable typed validation reason codes; sanitized errors do not retain child stderr or command arguments.
+- Atomic platform-specific promotion and explicit overwrite semantics. Validation and process failures clean up the temporary output and preserve an existing destination.
+- Fake-process tests for argument boundaries, failures, missing executable, timeout/cancellation, output bounds, malformed probe output, container/stream/duration checks, empty files, cleanup and overwrite behavior.
+- The Windows runtime CI job now runs `internal/media` tests in addition to downloader tests.
+
+No FLV/F4V ordering, reconstruction or synchronization is enabled. The pure processing planner remains separate. Final PR-head CI passed on `a5d836ba1b5d5d74a1c72b84ac615d2e0b87d526`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51014083105) passed, including tests, Windows runtime tests, Windows cross-compilation, `go vet` and package builds; [lint](https://github.com/amirali4602/ACDownloader/actions/runs/51014083127) passed. PR #18 is open and ready for review; do not merge without explicit user approval.
+
+The final documentation synchronization is included in the validated PR head above. Issue #18 is ready for user review; merging remains subject to explicit user approval.
