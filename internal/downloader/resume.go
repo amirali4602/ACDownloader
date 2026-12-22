@@ -46,7 +46,8 @@ func resumeURLKey(raw string) (string, error) {
 }
 
 func responseValidator(h http.Header) (kind, value string) {
-	if etag := strings.TrimSpace(h.Get("ETag")); strings.HasPrefix(etag, "\"") && strings.HasSuffix(etag, "\"") && !strings.HasPrefix(strings.ToUpper(etag), "W/") {
+	if etag := strings.TrimSpace(h.Get("ETag")); strings.HasPrefix(etag, "\"") &&
+		strings.HasSuffix(etag, "\"") && !strings.HasPrefix(strings.ToUpper(etag), "W/") {
 		return "etag", etag
 	}
 	if modified := strings.TrimSpace(h.Get("Last-Modified")); modified != "" {
@@ -85,11 +86,11 @@ func parseContentRange(raw string) (start, end, total int64, err error) {
 	span := fields[1]
 	parts := strings.Split(span, "/")
 	if len(parts) != 2 || parts[1] == "*" {
-		return 0, 0, 0, fmt.Errorf("invalid Content-Range")
+		return 0, 0, 0, errors.New("invalid Content-Range")
 	}
 	bounds := strings.Split(parts[0], "-")
 	if len(bounds) != 2 {
-		return 0, 0, 0, fmt.Errorf("invalid Content-Range")
+		return 0, 0, 0, errors.New("invalid Content-Range")
 	}
 	start, err = strconv.ParseInt(bounds[0], 10, 64)
 	if err != nil {
