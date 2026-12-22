@@ -4,15 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"sync"
 	"strings"
+	"sync"
 
 	"github.com/amirali4602/ACDownloader/internal/downloader"
 )
 
 var (
-	ErrNoDownloadURLs = errors.New("at least one recording URL is required")
-	ErrBatchFailed    = errors.New("one or more recording downloads failed")
+	ErrNoDownloadURLs    = errors.New("at least one recording URL is required")
+	ErrBatchFailed       = errors.New("one or more recording downloads failed")
 	ErrEmptyRecordingURL = errors.New("recording URL must not be empty")
 )
 
