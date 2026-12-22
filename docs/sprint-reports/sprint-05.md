@@ -16,16 +16,13 @@ Add persistent batch/job orchestration with independent acquisition and processi
 
 ## Validation
 
-The first Go quality-gate runs passed on intermediate revisions. Lint runs exposed formatting and static-analysis issues; fixes were pushed. The current PR head is `26e11c36a0fab663ef973450b6bbb93b80b839ae`; its GitHub Actions runs are in progress and must be refreshed before recording final results. No current-head pass is claimed here.
+Validated implementation head: `efba86d108415fdec71b59085c42979e29685fe0`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855594), including unit/race tests, dependency/license checks, Windows cross-compilation, `go vet` and all-package build. [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51022855676). The Windows runtime job passed with downloader, media and jobs tests.
 
 ## Remaining acceptance work
 
-- Verify final Go quality-gate and lint runs on the latest PR head; fix any failures.
-- Expand tests for interrupted acquisition recovery, store write failure/preservation, cancellation while queued, and graceful concurrent shutdown.
-- Review job-state invariants and ensure the coordinator cannot overwrite an actively running persisted job during resume.
-- Ensure no secret-bearing URL or error text can enter persisted records.
-- Keep byte-range resume out of this issue; implement separately only with validators and Content-Range correctness.
-- Finalize docs and PR summary; close Issue #20 only after final CI passes and explicit user review/merge.
+- Final CI passed on implementation head `efba86d108415fdec71b59085c42979e29685fe0`.
+- Remaining work is review and explicit user approval to merge PR #21; then verify post-merge CI and proceed to [Issue #22](https://github.com/amirali4602/ACDownloader/issues/22) for validator-safe byte-range resume.
+- Keep Issue #20 open until PR #21 is merged.
 
 ## Safety constraints
 
