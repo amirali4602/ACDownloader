@@ -86,3 +86,8 @@ Stabilize the existing downloader and add tests first. Then add inspection, medi
 The pure `recording.BuildProcessingPlan` remains responsible only for evidence-backed strategy selection. Actual process execution lives in the separate `internal/media` package. `media.Process` accepts an argument-builder callback and explicit output expectations, resolves FFmpeg, executes it shell-free with cancellation/time/output bounds, then calls `recording.InspectMedia` to validate the temporary output before publication. Typed validation errors carry stable reason codes. The package does not infer a processing strategy or inspect XML timing evidence.
 
 The output lifecycle uses a unique sibling temporary file so promotion stays on the destination filesystem. Unix and Windows promotion implementations enforce explicit overwrite semantics. A failed process, failed validation or cancellation must leave a pre-existing destination untouched.
+
+
+## Application services — Sprint 6, Issue #24 (in progress)
+
+The initial `internal/app.DownloadService` boundary accepts the existing downloader capability through an interface, exposes typed batch request/result values, preserves per-input result order, applies a bounded worker count and returns an aggregate error when any item fails. It performs no terminal I/O and has no Cobra dependency. The current CLI uses this service for non-interactive concurrent download batches; the sequential interactive path remains in `cmd` while overwrite prompting is preserved. Further extraction and service-level tests are in progress. The application service does not yet coordinate persisted `internal/jobs` records.
