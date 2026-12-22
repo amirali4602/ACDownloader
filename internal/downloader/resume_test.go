@@ -404,7 +404,7 @@ func TestDownloadFileCancellationRetainsDurablePartialForResume(t *testing.T) {
 				StatusCode:    http.StatusPartialContent,
 				Header:        header,
 				Body:          &blockingResumeBody{ctx: req.Context(), started: started},
-				ContentLength: 5,
+				ContentLength: -1,
 				Request:       req,
 			}, nil
 		}
