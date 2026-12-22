@@ -110,3 +110,8 @@ A resumed request uses `Range` and `If-Range`. A 206 response is appended only w
 
 
 Issue #22 implementation and cross-platform tests passed in GitHub Actions on PR head `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388) and [lint](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335).
+
+
+## Read-only inspection CLI (Sprint 6, Issue #26)
+
+A local inspection command is being added in draft PR #27. It composes the existing manifest, fixture-observed XML parser, local FFprobe adapter, evidence-correlation report and processing planner into a deterministic JSON report. It does not fetch remote resources, read credential-bearing metadata contents, extract archives, run FFmpeg or modify files. Unsupported or malformed XML and media inspection failures are reported as safe diagnostics; an incomplete evidence set must not be represented as a complete processing plan. The planner continues to block FLV/F4V reconstruction where ordering, clock mapping, stream identity or synchronization evidence is unresolved.
