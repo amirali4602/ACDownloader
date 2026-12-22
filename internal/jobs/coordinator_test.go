@@ -242,3 +242,22 @@ func TestCoordinatorStopDrainsAcceptedJobs(t *testing.T) {
 		}
 	}
 }
+
+func TestCoordinatorResumeInterruptedAcquisition(t *testing.T) {
+	executor := &fakeExecutor{}
+	coordinator, store := testCoordinator(t, executor, 1, 2)
+	job := newTestJob(t)
+	if err := job.Transition(StageAcquisition, StatusRunning, "", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Save(context.Background(), job); err != nil {
+		t.Fatal(err)
+	}
+	result := <-coordinator.Resume(context.Background(), job.ID)
+	if result.Err != nil || !result.Job.Complete() {
+		t.Fatalf("interrupted acquisition did not resume: %+v", result)
+	}
+	if executor.acquired(job.ID) != 1 {
+		t.Fatalf("acquisition attempts = %d, want 1", executor.acquired(job.ID))
+	}
+}
