@@ -624,7 +624,7 @@ type downloadOptions struct {
 
 // downloadFile downloads a file from the given URL to the destination path.
 // It handles video, binary, and ZIP files with appropriate validation.
-func (d *Downloader) downloadFile(
+func (d *Downloader) downloadFileLegacy(
 	ctx context.Context,
 	fileURL string,
 	dest string,
