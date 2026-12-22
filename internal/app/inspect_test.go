@@ -8,6 +8,8 @@ import (
 	"strings"
 	"path/filepath"
 	"testing"
+
+	"github.com/amirali4602/ACDownloader/internal/recording"
 )
 
 const inspectHelperMode = "ACDOWNLOADER_APP_TEST_FFPROBE_MODE"
