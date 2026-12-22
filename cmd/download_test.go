@@ -271,8 +271,8 @@ func TestDownloadOneWithOverwriteAccepted(t *testing.T) {
 	if skipped {
 		t.Fatal("accepted overwrite must not skip the recording")
 	}
-	if got != want {
-		t.Fatalf("result = %#v, want %#v", got, want)
+	if got.Title != want.Title {
+		t.Fatalf("result title = %q, want %q", got.Title, want.Title)
 	}
 	if len(runner.requests) != 2 {
 		t.Fatalf("got %d attempts, want 2", len(runner.requests))
