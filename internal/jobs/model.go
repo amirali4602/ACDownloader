@@ -81,7 +81,7 @@ func sanitizeRecordingURL(raw string) (string, error) {
 }
 
 func (j Job) Validate() error {
-	if j.SchemaVersion != SchemaVersion || strings.TrimSpace(j.ID) == "" || strings.TrimSpace(j.Name) == "" {
+	if j.SchemaVersion != SchemaVersion || !validID(j.ID) || strings.TrimSpace(j.Name) == "" {
 		return fmt.Errorf("%w: schema, id or name", ErrInvalidJob)
 	}
 	safe, err := sanitizeRecordingURL(j.RecordingURL)
