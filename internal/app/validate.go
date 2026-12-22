@@ -22,11 +22,11 @@ type ValidationDiagnostic struct {
 }
 
 type ValidationReport struct {
-	SchemaVersion int                          `json:"schema_version"`
-	CandidatePath string                       `json:"candidate_path,omitempty"`
-	Plan          recording.ProcessingPlan     `json:"processing_plan"`
-	Validation    *media.OutputValidation      `json:"validation,omitempty"`
-	Diagnostics   []ValidationDiagnostic      `json:"diagnostics"`
+	SchemaVersion int                       `json:"schema_version"`
+	CandidatePath string                    `json:"candidate_path,omitempty"`
+	Plan          recording.ProcessingPlan  `json:"processing_plan"`
+	Validation    *media.OutputValidation   `json:"validation,omitempty"`
+	Diagnostics   []ValidationDiagnostic    `json:"diagnostics"`
 }
 
 type ValidateRequest struct {
@@ -73,11 +73,10 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 	}
 	relativeCandidate, candidateErr := normalizeCandidatePath(request.CandidatePath)
 	if candidateErr != nil {
-		report.Diagnostics = append(report.Diagnostics, ValidationDiagnostic{
+		return withValidationDiagnostic(report, ValidationDiagnostic{
 			Code:    "unsafe_candidate_path",
 			Message: "The candidate path must be a safe path relative to the recording directory.",
 		})
-		return report, nil
 	}
 	report.CandidatePath = relativeCandidate
 	if inspection.Plan != nil {
@@ -119,12 +118,11 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 	}
 	fullPath, pathErr := resolveRegularCandidate(request.Directory, relativeCandidate)
 	if pathErr != nil {
-		report.Diagnostics = append(report.Diagnostics, ValidationDiagnostic{
+		return withValidationDiagnostic(report, ValidationDiagnostic{
 			SourcePath: selected,
 			Code:       "unsafe_candidate_path",
 			Message:    "The selected candidate is missing, non-regular, a symlink, or outside the recording directory.",
 		})
-		return report, nil
 	}
 	if err := ctx.Err(); err != nil {
 		return ValidationReport{}, err
@@ -237,4 +235,9 @@ func resolveRegularCandidate(root, relative string) (string, error) {
 		return "", errors.New("candidate path escapes recording root")
 	}
 	return current, nil
+}
+
+func withValidationDiagnostic(report ValidationReport, diagnostic ValidationDiagnostic) (ValidationReport, error) {
+	report.Diagnostics = append(report.Diagnostics, diagnostic)
+	return report, nil
 }
