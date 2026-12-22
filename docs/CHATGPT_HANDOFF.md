@@ -329,3 +329,10 @@ Sprint 0–5 are complete. Sprint 6 Issue #24 / PR #25 merged at `a507b975e559f6
 Continue Issue #28 in draft PR #28: https://github.com/amirali4602/ACDownloader/pull/28, branch `feat/sprint-06-plan-gated-validation`. Last validated code head before docs refresh: `0685b161c473c6bbcdea04af34ea2cd1cce4d7f2`; Go quality gates run 51087091333 and lint run 51087091182 passed on that exact SHA. Refresh the latest head and rerun/verify exact-head checks after documentation commits.
 
 Review the full diff and ensure the read-only validation command is safe: only one current plan-authorized MP4; explicit container and stream expectations; positive finite duration; safe diagnostics; no absolute paths; no symlinks/path escapes; source files unchanged. No FFmpeg execution, remuxing, transcoding, output promotion or FLV/F4V reconstruction. Do not merge without my explicit approval. Preserve access-control and credential safety, upstream MIT attribution, and never infer segment order, clock mapping, stream identity or synchronization. Keep docs synchronized and leave a continuation prompt at the end of the session.
+
+
+### Latest Issue #28 verification — 2026-12-22
+
+Latest implementation head before this final documentation sync: `13d4929af4dac71821b9c6d91b47336733c03abb`. [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51088606867) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51088606880) both passed on that exact SHA. Candidate path normalization and Lstat preflight now occur before inspection, and the selected candidate is rechecked after plan authorization immediately before FFprobe. Service-level tests cover symlink rejection.
+
+PR #28 remains draft/open/unmerged. The following documentation sync changes its head, so the next session must refresh the exact PR head and verify both CI workflows against that latest SHA before changing PR status. Do not merge without explicit approval.
