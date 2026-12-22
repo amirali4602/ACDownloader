@@ -140,7 +140,7 @@ func (s *Store) List(ctx context.Context) ([]Job, error) {
 		if err := json.Unmarshal(data, &job); err != nil {
 			return nil, fmt.Errorf("decode stored job: %w", ErrInvalidJob)
 		}
-		if err := job.Validate(); err != nil {
+		if err := job.Validate(); err != nil || filepath.Base(path) != job.ID+".json" {
 			return nil, fmt.Errorf("validate stored job: %w", ErrInvalidJob)
 		}
 		jobs = append(jobs, job)
