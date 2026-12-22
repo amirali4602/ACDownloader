@@ -27,9 +27,7 @@ var inspectCmd = &cobra.Command{
 		defer cancel()
 		report, err := service.Inspect(ctx, app.InspectRequest{
 			Directory: args[0],
-			FFprobe: recording.FFprobeOptions{
-			Executable: ffprobePathFlag,
-		},
+			FFprobe:   recording.FFprobeOptions{Executable: ffprobePathFlag},
 		})
 		if err != nil {
 			return err
