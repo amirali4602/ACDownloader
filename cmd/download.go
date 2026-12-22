@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -258,6 +259,7 @@ Examples:
 			}
 		} else {
 			// Sequential processing (single URL or interactive overwrite mode).
+			promptReader := bufio.NewReader(os.Stdin)
 			for i, rawURL := range urls {
 				Logger.Info(fmt.Sprintf("processing recording %d/%d", i+1, len(urls)), "url", safeURLForLog(rawURL))
 				recordingID := fmt.Sprintf("%d/%d", i+1, len(urls))
@@ -270,33 +272,19 @@ Examples:
 					OnProgress: makeProgressCallback(recordingID, Logger),
 				}
 				ctx, cancel := context.WithTimeout(cmd.Context(), 30*time.Minute)
-				batch, err := service.DownloadBatch(ctx, app.DownloadRequest{
-					URLs: []string{rawURL}, Options: opts, Concurrency: 1,
-				})
-				var result downloader.Result
-				if len(batch.Items) > 0 {
-					result = batch.Items[0].Result
-				}
-				if errors.Is(err, downloader.ErrDirectoryExists) && !overwriteFlag {
-					fmt.Fprint(cmd.OutOrStdout(), "\033[1;33m⚠  Directory already exists.\033[0m Overwrite? [y/N]: ")
-					reader := bufio.NewReader(os.Stdin)
-					response, _ := reader.ReadString('\n')
-					response = strings.ToLower(strings.TrimSpace(response))
-					if response == "y" || response == "yes" {
-						opts.Overwrite = true
-						batch, err = service.DownloadBatch(ctx, app.DownloadRequest{
-							URLs: []string{rawURL}, Options: opts, Concurrency: 1,
-						})
-						if len(batch.Items) > 0 {
-							result = batch.Items[0].Result
-						}
-					} else {
-						Logger.Info("skipping recording", "url", rawURL)
-						cancel()
-						continue
-					}
-				}
+				result, skipped, err := downloadOneWithOverwrite(
+					ctx,
+					service,
+					rawURL,
+					opts,
+					promptReader,
+					cmd.OutOrStdout(),
+				)
 				cancel()
+				if skipped {
+					Logger.Info("skipping recording", "url", safeURLForLog(rawURL))
+					continue
+				}
 				if err != nil {
 					Logger.Error("failed to download recording", "url", safeURLForLog(rawURL), "error_type", fmt.Sprintf("%T", err))
 					failed++
@@ -353,6 +341,53 @@ Examples:
 
 		return nil
 	},
+}
+
+type downloadBatchRunner interface {
+	DownloadBatch(context.Context, app.DownloadRequest) (app.DownloadBatchResult, error)
+}
+
+// downloadOneWithOverwrite keeps terminal prompting in the CLI while routing
+// both the initial attempt and an approved overwrite retry through the service.
+func downloadOneWithOverwrite(
+	ctx context.Context,
+	service downloadBatchRunner,
+	rawURL string,
+	options downloader.Options,
+	reader *bufio.Reader,
+	output io.Writer,
+) (downloader.Result, bool, error) {
+	batch, err := service.DownloadBatch(ctx, app.DownloadRequest{
+		URLs: []string{rawURL}, Options: options, Concurrency: 1,
+	})
+	var result downloader.Result
+	if len(batch.Items) > 0 {
+		result = batch.Items[0].Result
+	}
+	if !errors.Is(err, downloader.ErrDirectoryExists) || options.Overwrite {
+		return result, false, err
+	}
+
+	if _, writeErr := fmt.Fprint(output, "\033[1;33m⚠  Directory already exists.\033[0m Overwrite? [y/N]: "); writeErr != nil {
+		return downloader.Result{}, false, writeErr
+	}
+	response, readErr := reader.ReadString('\n')
+	if readErr != nil && !errors.Is(readErr, io.EOF) {
+		return downloader.Result{}, false, readErr
+	}
+	response = strings.ToLower(strings.TrimSpace(response))
+	if response != "y" && response != "yes" {
+		return downloader.Result{}, true, nil
+	}
+
+	options.Overwrite = true
+	batch, err = service.DownloadBatch(ctx, app.DownloadRequest{
+		URLs: []string{rawURL}, Options: options, Concurrency: 1,
+	})
+	if len(batch.Items) > 0 {
+		result = batch.Items[0].Result
+	}
+	return result, false, err
 }
 
 // safeURLForLog removes userinfo, query values and fragments before a URL
