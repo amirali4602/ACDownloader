@@ -312,7 +312,12 @@ Examples:
 				for _, warning := range result.Warnings {
 					Logger.Warn(warning)
 				}
-				fmt.Fprintf(cmd.OutOrStdout(), "\n\033[32m✓\033[0m Saved recording %q to %s\n", result.Title, result.RootDir)
+				fmt.Fprintf(
+					cmd.OutOrStdout(),
+					"\n\033[32m✓\033[0m Saved recording %q to %s\n",
+					result.Title,
+					result.RootDir,
+				)
 				successful++
 			}
 		}
