@@ -45,3 +45,11 @@ Validated PR head: `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`.
 - [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388): Linux race tests, Windows runtime tests, Windows cross-compilation, dependency/license checks, `go vet` and all-package build.
 - [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335).
 - PR #23 is ready for review. Do not merge until the user explicitly approves.
+
+## Final merged status — 2026-12-22
+
+Sprint 5 is complete. Issue #22 / PR #23 merged into main as `890a3c1ef1cf73cab89ac028ecbbc413dec20214`.
+
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397963) on the exact merge SHA, including Linux/race tests and the Windows downloader/media/jobs runtime job.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397899) on the exact merge SHA.
+- The next sprint is Sprint 6, beginning with [Issue #24](https://github.com/amirali4602/ACDownloader/issues/24), tracked in [draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25).

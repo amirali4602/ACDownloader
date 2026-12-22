@@ -267,3 +267,51 @@ undefined
 
 
 - Final PR implementation head `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388), [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335). This includes race tests, Windows runtime, Windows cross-compilation, dependency/license checks, vet and build.
+
+## Authoritative update — 2026-12-22, Sprint 6 active
+
+Sprint 5 is complete. PR #23 / Issue #22 merged into `main` as `890a3c1ef1cf73cab89ac028ecbbc413dec20214`. Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397963) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397899) on that exact SHA.
+
+Sprint 6 Issue #24 is active: [Introduce shared application services and make download CLI a thin adapter](https://github.com/amirali4602/ACDownloader/issues/24). [Draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25) is open on branch `feat/sprint-06-app-download-service`; the current head at this update is `128181245bcfba3f3cfc7ccb5e69bf62e87046b2` (refresh before acting). It remains unmerged and draft.
+
+Implementation delivered so far:
+- Added `internal/app.DownloadService` with an injectable downloader interface, typed request/result values, blank-URL validation, bounded concurrency, stable per-input outcomes and aggregate errors.
+- Context cancellation reaches active downloads and records cancellation for inputs not started.
+- Per-recording progress callbacks are independently created.
+- Both sequential and concurrent CLI acquisition use the application service. Cobra retains flags, URL-file parsing, progress/output presentation and interactive overwrite prompts.
+- The interactive overwrite helper routes initial and approved retry attempts through the application service. Declining skips without retrying.
+- CLI URL diagnostics remove userinfo, query values and fragments; raw error strings are not logged.
+- Tests cover service validation, batch outcomes, cancellation, concurrency, progress callback identity, command flags, URL-file parsing, URL redaction and overwrite decisions.
+
+The latest exact-head Actions runs for `128181245bcfba3f3cfc7ccb5e69bf62e87046b2` are:
+- [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51042468433) — queued/in progress at last check.
+- [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51042468438) — queued/in progress at last check.
+
+Do not mark Issue #24 complete or PR #25 ready until the exact latest head passes all jobs and a final command behavior review is complete. Never merge without explicit user approval.
+
+## Sprint 6 validation update — 2026-12-22
+
+Latest validated implementation head: `22c312fc8a4efbed46765bb3efb72d9253dbdfda`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194786): Linux tests/race, module tidy, dependency/license report, Windows cross-compilation, vet, all-package build and Windows downloader runtime tests all passed.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194844) on the same exact SHA.
+- Coverage now includes active-download cancellation, blank URL validation, command flags, URL-file input, overwrite accepted/declined behavior and signed URL redaction.
+- PR #25 remains draft and unmerged. Final acceptance review remains; refresh live head and checks before marking ready.
+
+## Security review and final Sprint 6 CI update — 2026-12-22
+
+Latest validated implementation head: `410ee833980821753c95a8e364e35378b906f117`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044091217) on this exact SHA: Linux tests/race, module tidy, dependency/license report, Windows cross-compilation, vet, build and Windows downloader runtime.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044090645) on the same exact SHA.
+- Security review found that underlying HTTP client errors can embed signed request URLs. Downloader and pool error logs now emit error types rather than raw error strings; URL fields remain redacted. Tests cover both direct downloader and pool log paths with synthetic signed query values.
+- PR #25 remains draft and unmerged pending final review against every Issue #24 acceptance criterion. Refresh live state before acting.
+
+## Latest exact-head verification — 2026-12-22
+
+Current PR #25 head: `c2b36a591945a3f3a3f48de27730165a373171f6`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597961) on the exact head, including Linux tests/race, module tidy, dependency/license report, Windows cross-compilation, vet/build and Windows downloader runtime.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597875) on the exact same head.
+- PR #25 remains draft and unmerged; final review against Issue #24 remains before marking ready.
+
+## PR #25 review state — 2026-12-22
+
+PR #25 is now **ready for review** (not draft), remains open and unmerged, and targets `main`. The implementation code was validated at `835e30081a8371e8ebc7a2bf44d68ce567015b6d`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51045002513) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51045002475) on that exact SHA. No merge has been performed. Do not merge without explicit user approval.

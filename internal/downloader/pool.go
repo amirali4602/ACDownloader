@@ -279,7 +279,7 @@ func (p *DownloadPool) processJob(job DownloadJob) {
 					"type", job.Type.String(),
 					"name", job.Name,
 					"url", truncateURL(job.URL),
-					"error", err,
+					"error_type", fmt.Sprintf("%T", err),
 				)
 			}
 		}

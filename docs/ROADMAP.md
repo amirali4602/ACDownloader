@@ -48,3 +48,11 @@ undefined
 
 
 - PR #23 validation passed on `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335), including race tests and Windows runtime.
+
+## Current authoritative status — 2026-12-22
+
+Sprint 5 is complete: PR #23 / Issue #22 merged at `890a3c1ef1cf73cab89ac028ecbbc413dec20214`. Post-merge [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51038397963) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51038397899) passed on that exact SHA.
+
+Sprint 6 is active. Issue #24 is implemented in progress through [draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25), branch `feat/sprint-06-app-download-service`. The shared download service is used by both sequential and concurrent CLI acquisition. Cobra retains prompts and presentation; overwrite retry, public flags, URL-file parsing and URL redaction have regression tests. PR #25 remains draft pending final exact-head CI and review.
+
+Next Sprint 6 tasks after Issue #24: process-existing-assets and inspect/validate commands; retry/resume and batch-manifest workflows; configuration and command help. Each must be separately scoped. GUI remains Sprint 7. Do not infer or implement unsupported FLV/F4V reconstruction.

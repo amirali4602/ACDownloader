@@ -5,15 +5,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
-	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/spf13/cobra"
 
+	"github.com/amirali4602/ACDownloader/internal/app"
 	"github.com/amirali4602/ACDownloader/internal/downloader"
 	"github.com/amirali4602/ACDownloader/internal/mp4box"
 	"github.com/amirali4602/ACDownloader/internal/version"
@@ -210,132 +211,116 @@ Examples:
 		defer pool.Stop()
 
 		dl := downloader.NewWithPool(client, pool)
+		service, err := app.NewDownloadService(dl)
+		if err != nil {
+			return err
+		}
 
-		// Process URLs - concurrent if overwrite flag is set, sequential otherwise (for prompts)
+		// Use the shared application service for non-interactive concurrent batches.
+		// The sequential path retains the existing interactive overwrite prompt.
 		if len(urls) > 1 && overwriteFlag {
-			// Concurrent processing of multiple URLs with limited concurrency
-			// Limit to 12 concurrent recordings (ZIPs, MP4s, documents all downloading concurrently)
-			const maxConcurrentRecordings = 12
-			Logger.Info("concurrent download mode", "recordings", len(urls), "workers", maxConcurrentRecordings)
-
-			var wg sync.WaitGroup
-			var successCount, failCount int32
-			var failedMu sync.Mutex
-			sem := make(chan struct{}, maxConcurrentRecordings)
-
-			for i, rawURL := range urls {
-				wg.Add(1)
-				go func(idx int, url string) {
-					defer wg.Done()
-
-					// Acquire semaphore
-					sem <- struct{}{}
-					defer func() { <-sem }()
-
-					Logger.Info(fmt.Sprintf("processing recording %d/%d", idx+1, len(urls)), "url", url)
-
-					// Create a short ID for progress logging
-					recordingID := fmt.Sprintf("%d/%d", idx+1, len(urls))
-
-					opts := downloader.Options{
-						OutputDir:  outputDir,
-						Session:    sessionFlag,
-						Log:        Logger,
-						Overwrite:  true,
-						MP4Box:     mp4boxRunner, // Subtitle embedding handled inside Download()
-						OnProgress: makeProgressCallback(recordingID, Logger),
-					}
-
-					ctx, cancel := context.WithTimeout(cmd.Context(), 30*time.Minute)
-					defer cancel()
-
-					result, err := dl.Download(ctx, url, opts)
-					if err != nil {
-						Logger.Error("failed to download recording", "url", url, "error", err)
-						atomic.AddInt32(&failCount, 1)
-						failedMu.Lock()
-						failedURLs = append(failedURLs, url)
-						failedMu.Unlock()
-						return
-					}
-
-					Logger.Info("download complete", "title", result.Title, "location", result.RootDir)
-					for _, w := range result.Warnings {
-						Logger.Warn(w)
-					}
-
-					msg := fmt.Sprintf("\033[32m✓\033[0m Saved recording \"%s\" to %s\n", result.Title, result.RootDir)
-					fmt.Fprint(cmd.OutOrStdout(), msg)
-					atomic.AddInt32(&successCount, 1)
-				}(i, rawURL)
+			ctx, cancel := context.WithTimeout(cmd.Context(), 30*time.Minute)
+			batch, batchErr := service.DownloadBatch(ctx, app.DownloadRequest{
+				URLs:        urls,
+				Concurrency: 12,
+				Options: downloader.Options{
+					OutputDir: outputDir,
+					Session:   sessionFlag,
+					Log:       Logger,
+					Overwrite: true,
+					MP4Box:    mp4boxRunner,
+				},
+				ProgressFor: func(index int, _ string) downloader.ProgressCallback {
+					return makeProgressCallback(fmt.Sprintf("%d/%d", index+1, len(urls)), Logger)
+				},
+			})
+			cancel()
+			for _, item := range batch.Items {
+				if item.Err != nil {
+					Logger.Error(
+						"failed to download recording",
+						"index", item.Index+1,
+						"error_type", fmt.Sprintf("%T", item.Err),
+					)
+					failed++
+					failedURLs = append(failedURLs, safeURLForLog(item.URL))
+					continue
+				}
+				Logger.Info("download complete", "title", item.Result.Title, "location", item.Result.RootDir)
+				for _, warning := range item.Result.Warnings {
+					Logger.Warn(warning)
+				}
+				fmt.Fprintf(
+					cmd.OutOrStdout(),
+					"\n\033[32m✓\033[0m Saved recording %q to %s\n",
+					item.Result.Title,
+					item.Result.RootDir,
+				)
+				successful++
 			}
-
-			wg.Wait()
-			successful = int(successCount)
-			failed = int(failCount)
+			if batchErr != nil {
+				Logger.Warn("one or more recordings failed in the batch", "failed_count", failed)
+			}
 		} else {
-			// Sequential processing (single URL or no overwrite flag)
+			// Sequential processing (single URL or interactive overwrite mode).
+			promptReader := bufio.NewReader(os.Stdin)
 			for i, rawURL := range urls {
-				Logger.Info(fmt.Sprintf("processing recording %d/%d", i+1, len(urls)), "url", rawURL)
-
-				// Create a short ID for progress logging
+				Logger.Info(
+					fmt.Sprintf("processing recording %d/%d", i+1, len(urls)),
+					"url", safeURLForLog(rawURL),
+				)
 				recordingID := fmt.Sprintf("%d/%d", i+1, len(urls))
-
 				opts := downloader.Options{
 					OutputDir:  outputDir,
 					Session:    sessionFlag,
 					Log:        Logger,
 					Overwrite:  overwriteFlag,
-					MP4Box:     mp4boxRunner, // Subtitle embedding handled inside Download()
+					MP4Box:     mp4boxRunner,
 					OnProgress: makeProgressCallback(recordingID, Logger),
 				}
-
 				ctx, cancel := context.WithTimeout(cmd.Context(), 30*time.Minute)
-				result, err := dl.Download(ctx, rawURL, opts)
-
-				// Handle directory exists error with prompt
-				if errors.Is(err, downloader.ErrDirectoryExists) && !overwriteFlag {
-					fmt.Fprintf(cmd.OutOrStdout(), "\033[1;33m⚠  Directory already exists.\033[0m Overwrite? [y/N]: ")
-					reader := bufio.NewReader(os.Stdin)
-					response, _ := reader.ReadString('\n')
-					response = strings.ToLower(strings.TrimSpace(response))
-					if response == "y" || response == "yes" {
-						opts.Overwrite = true
-						result, err = dl.Download(ctx, rawURL, opts)
-					} else {
-						Logger.Info("skipping recording", "url", rawURL)
-						cancel()
-						continue
-					}
-				}
-
+				result, skipped, err := downloadOneWithOverwrite(
+					ctx,
+					service,
+					rawURL,
+					opts,
+					promptReader,
+					cmd.OutOrStdout(),
+				)
 				cancel()
-
-				if err != nil {
-					Logger.Error("failed to download recording", "url", rawURL, "error", err)
-					failed++
-					failedURLs = append(failedURLs, rawURL)
+				if skipped {
+					Logger.Info("skipping recording", "url", safeURLForLog(rawURL))
 					continue
 				}
-
+				if err != nil {
+					Logger.Error(
+						"failed to download recording",
+						"url", safeURLForLog(rawURL),
+						"error_type", fmt.Sprintf("%T", err),
+					)
+					failed++
+					failedURLs = append(failedURLs, safeURLForLog(rawURL))
+					continue
+				}
 				Logger.Info("download complete", "title", result.Title, "location", result.RootDir)
-
 				if result.MP4Path != "" {
 					Logger.Info("video saved", "path", result.MP4Path)
 				}
 				if result.ZipPath != "" {
 					Logger.Debug("zip saved", "path", result.ZipPath)
 				}
-				for _, w := range result.Warnings {
-					Logger.Warn(w)
+				for _, warning := range result.Warnings {
+					Logger.Warn(warning)
 				}
-
-				msg := fmt.Sprintf("\n\033[32m✓\033[0m Saved recording \"%s\" to %s\n", result.Title, result.RootDir)
-				fmt.Fprint(cmd.OutOrStdout(), msg)
+				fmt.Fprintf(
+					cmd.OutOrStdout(),
+					"\n\033[32m✓\033[0m Saved recording %q to %s\n",
+					result.Title,
+					result.RootDir,
+				)
 				successful++
 			}
 		}
-
 		batchDuration := time.Since(batchStartTime)
 
 		// Print summary
@@ -367,6 +352,72 @@ Examples:
 
 		return nil
 	},
+}
+
+type downloadBatchRunner interface {
+	DownloadBatch(context.Context, app.DownloadRequest) (app.DownloadBatchResult, error)
+}
+
+// downloadOneWithOverwrite keeps terminal prompting in the CLI while routing
+// both the initial attempt and an approved overwrite retry through the service.
+func downloadOneWithOverwrite(
+	ctx context.Context,
+	service downloadBatchRunner,
+	rawURL string,
+	options downloader.Options,
+	reader *bufio.Reader,
+	output io.Writer,
+) (downloader.Result, bool, error) {
+	batch, err := service.DownloadBatch(ctx, app.DownloadRequest{
+		URLs: []string{rawURL}, Options: options, Concurrency: 1,
+	})
+	var result downloader.Result
+	if len(batch.Items) > 0 {
+		result = batch.Items[0].Result
+	}
+	if !errors.Is(err, downloader.ErrDirectoryExists) || options.Overwrite {
+		return result, false, err
+	}
+
+	_, writeErr := fmt.Fprint(
+		output,
+		"\033[1;33m⚠  Directory already exists.\033[0m Overwrite? [y/N]: ",
+	)
+	if writeErr != nil {
+		return downloader.Result{}, false, writeErr
+	}
+	response, readErr := reader.ReadString('\n')
+	if readErr != nil && !errors.Is(readErr, io.EOF) {
+		return downloader.Result{}, false, readErr
+	}
+	response = strings.ToLower(strings.TrimSpace(response))
+	if response != "y" && response != "yes" {
+		return downloader.Result{}, true, nil
+	}
+
+	options.Overwrite = true
+	batch, err = service.DownloadBatch(ctx, app.DownloadRequest{
+		URLs: []string{rawURL}, Options: options, Concurrency: 1,
+	})
+	if len(batch.Items) > 0 {
+		result = batch.Items[0].Result
+	}
+	return result, false, err
+}
+
+// safeURLForLog removes userinfo, query values and fragments before a URL
+// is written to logs or terminal summaries. Invalid URLs are fully redacted.
+func safeURLForLog(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
+		return "[redacted URL]"
+	}
+	parsed.User = nil
+	parsed.RawQuery = ""
+	parsed.ForceQuery = false
+	parsed.Fragment = ""
+	parsed.RawFragment = ""
+	return parsed.String()
 }
 
 // readURLsFromFile reads URLs from a text file, one per line.

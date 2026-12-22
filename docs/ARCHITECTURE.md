@@ -86,3 +86,17 @@ Stabilize the existing downloader and add tests first. Then add inspection, medi
 The pure `recording.BuildProcessingPlan` remains responsible only for evidence-backed strategy selection. Actual process execution lives in the separate `internal/media` package. `media.Process` accepts an argument-builder callback and explicit output expectations, resolves FFmpeg, executes it shell-free with cancellation/time/output bounds, then calls `recording.InspectMedia` to validate the temporary output before publication. Typed validation errors carry stable reason codes. The package does not infer a processing strategy or inspect XML timing evidence.
 
 The output lifecycle uses a unique sibling temporary file so promotion stays on the destination filesystem. Unix and Windows promotion implementations enforce explicit overwrite semantics. A failed process, failed validation or cancellation must leave a pre-existing destination untouched.
+
+
+## Application services — Sprint 6, Issue #24 (in progress)
+
+The initial `internal/app.DownloadService` boundary accepts the existing downloader capability through an interface, exposes typed batch request/result values, preserves per-input result order, applies a bounded worker count and returns an aggregate error when any item fails. It performs no terminal I/O and has no Cobra dependency. The current `download` command delegates both concurrent batches and sequential/interactive downloads through this service. Cobra retains URL/flag parsing, progress presentation and overwrite prompting. The service does not coordinate persisted `internal/jobs` records yet. The application service does not yet coordinate persisted `internal/jobs` records.
+ 
+
+### CLI boundary update — Issue #24
+
+The download command now routes both sequential and concurrent acquisition through `internal/app.DownloadService`. Cobra owns progress presentation, output, URL/flag parsing and interactive overwrite decisions. The overwrite prompt/retry is isolated in a CLI helper that invokes the service for both attempts. CLI URL diagnostics strip userinfo, query strings and fragments; errors are logged by type to avoid echoing signed request URLs. The application service returns stable per-input outcomes and aggregate errors, and supplies independent progress callbacks per recording.
+
+### Signed URL diagnostics
+
+The CLI strips URL userinfo, query strings and fragments from URL diagnostics. Since HTTP client error strings can themselves contain the full signed request URL, downloader and pool error logs record the error type rather than the raw message. The downloader still returns the original error to its caller for programmatic classification; the CLI reports safe error types and sanitized URL summaries.

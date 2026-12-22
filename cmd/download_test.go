@@ -1,10 +1,18 @@
 package cmd
 
 import (
+	"bufio"
+	"bytes"
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
+
+	"github.com/amirali4602/ACDownloader/internal/app"
+	"github.com/amirali4602/ACDownloader/internal/downloader"
 )
 
 // infoRecorder captures Info messages logged by the progress callback.
@@ -139,5 +147,169 @@ func TestMakeProgressCallback(t *testing.T) {
 		if len(keyvals) != 2 || keyvals[0] != "recording" || keyvals[1] != "1/2" {
 			t.Fatalf("message %d keyvals = %v, want [recording 1/2]", i, keyvals)
 		}
+	}
+}
+
+func TestSafeURLForLogRedactsCredentialsAndSignedQuery(t *testing.T) {
+	got := safeURLForLog(
+		"https://user:password@example.com/recording/?token=secret&signature=private#fragment",
+	)
+	want := "https://example.com/recording/"
+	if got != want {
+		t.Fatalf("safeURLForLog() = %q, want %q", got, want)
+	}
+}
+
+func TestSafeURLForLogRedactsInvalidOrRelativeURLs(t *testing.T) {
+	for _, raw := range []string{"not a URL", "/relative/path", ""} {
+		if got := safeURLForLog(raw); got != "[redacted URL]" {
+			t.Errorf("safeURLForLog(%q) = %q, want fully redacted URL", raw, got)
+		}
+	}
+}
+
+func TestDownloadCommandRetainsPublicFlags(t *testing.T) {
+	tests := []struct {
+		name      string
+		shorthand string
+	}{
+		{name: "output", shorthand: "o"},
+		{name: "session"},
+		{name: "file", shorthand: "f"},
+		{name: "overwrite", shorthand: "y"},
+	}
+	for _, tt := range tests {
+		flag := downloadCmd.Flags().Lookup(tt.name)
+		if flag == nil {
+			t.Errorf("download command is missing --%s", tt.name)
+			continue
+		}
+		if flag.Shorthand != tt.shorthand {
+			t.Errorf("--%s shorthand = %q, want %q", tt.name, flag.Shorthand, tt.shorthand)
+		}
+	}
+	if downloadCmd.Args == nil {
+		t.Fatal("download command must retain argument validation")
+	}
+}
+
+type fakeDownloadBatchRunner struct {
+	responses []struct {
+		result app.DownloadBatchResult
+		err    error
+	}
+	requests []app.DownloadRequest
+}
+
+func (f *fakeDownloadBatchRunner) DownloadBatch(
+	_ context.Context,
+	request app.DownloadRequest,
+) (app.DownloadBatchResult, error) {
+	f.requests = append(f.requests, request)
+	response := f.responses[0]
+	f.responses = f.responses[1:]
+	return response.result, response.err
+}
+
+func TestDownloadOneWithOverwriteDeclined(t *testing.T) {
+	runner := &fakeDownloadBatchRunner{
+		responses: []struct {
+			result app.DownloadBatchResult
+			err    error
+		}{{
+			result: app.DownloadBatchResult{},
+			err:    downloader.ErrDirectoryExists,
+		}},
+	}
+	var output bytes.Buffer
+	result, skipped, err := downloadOneWithOverwrite(
+		context.Background(),
+		runner,
+		"https://example.com/recording",
+		downloader.Options{},
+		bufio.NewReader(strings.NewReader("n\n")),
+		&output,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !skipped {
+		t.Fatal("expected declined overwrite to skip the recording")
+	}
+	if result.Title != "" || result.RootDir != "" {
+		t.Fatalf("result = %#v, want empty result", result)
+	}
+	if len(runner.requests) != 1 {
+		t.Fatalf("got %d attempts, want 1", len(runner.requests))
+	}
+	if !strings.Contains(output.String(), "Overwrite?") {
+		t.Fatalf("overwrite prompt missing from output: %q", output.String())
+	}
+}
+
+func TestDownloadOneWithOverwriteAccepted(t *testing.T) {
+	want := downloader.Result{Title: "lecture"}
+	runner := &fakeDownloadBatchRunner{
+		responses: []struct {
+			result app.DownloadBatchResult
+			err    error
+		}{
+			{err: downloader.ErrDirectoryExists},
+			{result: app.DownloadBatchResult{Items: []app.DownloadItemResult{{Result: want}}}},
+		},
+	}
+	var output bytes.Buffer
+	got, skipped, err := downloadOneWithOverwrite(
+		context.Background(),
+		runner,
+		"https://example.com/recording",
+		downloader.Options{},
+		bufio.NewReader(strings.NewReader("yes\n")),
+		&output,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if skipped {
+		t.Fatal("accepted overwrite must not skip the recording")
+	}
+	if got.Title != want.Title {
+		t.Fatalf("result title = %q, want %q", got.Title, want.Title)
+	}
+	if len(runner.requests) != 2 {
+		t.Fatalf("got %d attempts, want 2", len(runner.requests))
+	}
+	if runner.requests[0].Options.Overwrite {
+		t.Fatal("initial attempt must not force overwrite")
+	}
+	if !runner.requests[1].Options.Overwrite {
+		t.Fatal("approved retry must enable overwrite")
+	}
+}
+
+func TestDownloadOneWithOverwriteDoesNotPromptWhenAlreadyEnabled(t *testing.T) {
+	runner := &fakeDownloadBatchRunner{
+		responses: []struct {
+			result app.DownloadBatchResult
+			err    error
+		}{{err: downloader.ErrDirectoryExists}},
+	}
+	var output bytes.Buffer
+	_, skipped, err := downloadOneWithOverwrite(
+		context.Background(),
+		runner,
+		"https://example.com/recording",
+		downloader.Options{Overwrite: true},
+		bufio.NewReader(strings.NewReader("")),
+		&output,
+	)
+	if !errors.Is(err, downloader.ErrDirectoryExists) {
+		t.Fatalf("got %v, want ErrDirectoryExists", err)
+	}
+	if skipped {
+		t.Fatal("overwrite-enabled failure must not be reported as a skip")
+	}
+	if output.Len() != 0 {
+		t.Fatalf("unexpected prompt output: %q", output.String())
 	}
 }

@@ -1,0 +1,89 @@
+# Sprint 6 — Shared application services and CLI workflows
+
+**Status:** In progress — Issue #24.
+
+## Sprint objective
+
+Expose the downloader through reusable application services shared by CLI and the future desktop GUI. Complete the CLI workflows on top of that service boundary without putting business logic in Cobra commands.
+
+## First task — Issue #24
+
+[Introduce shared application services and make download CLI a thin adapter](https://github.com/amirali4602/ACDownloader/issues/24).
+
+Branch: `feat/sprint-06-app-download-service`.
+
+### Planned scope
+
+- Add an injectable `internal/app` download service and typed request/result boundary.
+- Move download orchestration out of `cmd/download.go` while preserving current command compatibility. (The first extraction now routes sequential and concurrent download execution through the service.)
+- Keep terminal output, progress presentation and interactive overwrite prompts in `cmd`.
+- Propagate cancellation and retain bounded concurrency, per-recording outcomes and aggregate failure reporting.
+- Test with deterministic fake downloaders; no private recording or Adobe Connect credentials in CI.
+
+### Out of scope for Issue #24
+
+New inspect/process/retry subcommands, configuration format, GUI, and any FLV/F4V reconstruction.
+
+## Acceptance and validation
+
+- Cobra delegates acquisition to `internal/app`; application service has no Cobra dependency or terminal I/O.
+- Existing download flags remain compatible.
+- Cancellation reaches active downloads; batch results preserve one outcome per input and report aggregate failure.
+- Tests cover validation, single/batch behavior, cancellation, partial failure and overwrite semantics owned by the service.
+- GitHub Actions validates Linux tests/race, Windows runtime, Windows cross-compilation, vet/build, dependency/license checks and lint on the exact PR head SHA.
+- Update project state, handoff, roadmap, architecture and testing docs before completion.
+
+## Safety
+
+No auth/access-control/DRM bypass. Do not log or persist session credentials or signed query values. Do not infer FLV/F4V ordering, clock mapping, stream identity or synchronization. Do not merge without explicit user approval.
+
+## Baseline
+
+Sprint 5 merge SHA: `890a3c1ef1cf73cab89ac028ecbbc413dec20214`.
+
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397963).
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51038397899).
+
+
+## Implementation progress — PR #25 (draft)
+
+- Added `internal/app.DownloadService` with an injectable `RecordingDownloader` interface, bounded worker count, stable input-order results, per-item errors and aggregate failure reporting.
+- Context cancellation is propagated to active downloads; inputs not started after cancellation receive explicit cancelled outcomes.
+- Updated `cmd/download.go` so both concurrent and sequential download execution delegate to the application service. Cobra retains terminal output and interactive overwrite prompting.
+- Deterministic tests cover empty input, mixed outcomes, cancellation and worker concurrency limits.
+- [Draft PR #25](https://github.com/amirali4602/ACDownloader/pull/25) is intentionally not ready for review yet. Command-level regression coverage and exact-head CI validation remain.
+
+
+## Additional implementation — CLI compatibility and URL safety
+
+- Extracted the interactive overwrite prompt/retry into a CLI helper; both attempts use the shared application service and terminal I/O remains in the CLI layer.
+- Added tests for accepted/declined overwrite, existing overwrite flag behavior, command flags and shorthands, URL-file parsing and signed URL redaction.
+- CLI log and failure-summary URLs now omit userinfo, query values and fragments. Error details are logged as error types rather than raw messages that might contain signed request URLs.
+- Latest work is in draft PR #25; verify CI on its exact current head SHA before considering it ready.
+
+## Latest validation evidence — 2026-12-22
+
+Validated head: `22c312fc8a4efbed46765bb3efb72d9253dbdfda`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194786): Linux/race tests, module tidy, dependency/license checks, Windows cross-compilation, vet, build and Windows downloader runtime.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194844) on the same exact head.
+- The active-download cancellation test and blank URL validation test are included in this validated revision.
+- PR #25 remains draft pending final review against every Issue #24 acceptance criterion; no merge has been performed.
+
+## Security review and latest CI — 2026-12-22
+
+- Sanitized URL fields in CLI diagnostics and stopped logging raw HTTP error strings in downloader/pool paths, because those errors can include signed request URLs.
+- Added synthetic HTTP-client tests for direct downloader and worker-pool log redaction.
+- Latest validated head: `410ee833980821753c95a8e364e35378b906f117`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044091217) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044090645) on that exact SHA.
+- PR #25 remains draft pending final review against Issue #24; it has not been merged.
+
+## Final current-head CI evidence — 2026-12-22
+
+Current PR #25 head: `c2b36a591945a3f3a3f48de27730165a373171f6`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597961).
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597875).
+Both passed on the exact same SHA, including Windows runtime tests, Linux/race tests, cross-compilation, vet and build. PR #25 remains draft pending final review against Issue #24; no merge has occurred.
+
+## Review handoff
+
+PR #25 is ready for review and remains unmerged. The implementation head `835e30081a8371e8ebc7a2bf44d68ce567015b6d` passed Go quality gates (run 51045002513) and lint (run 51045002475). This report was updated after marking the PR ready; refresh and validate the resulting documentation commit before merge. Explicit user approval is required to merge.

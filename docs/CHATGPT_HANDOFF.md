@@ -209,3 +209,67 @@ The current implementation uses validator-gated HTTP Range/If-Range requests, a 
 
 
 - Final PR head `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388), [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335). Race tests, Windows runtime, Windows cross-compilation, dependency/license checks, vet and build passed. PR #23 is ready for review; do not merge without explicit approval.
+
+## Authoritative continuation — 2026-12-22, Sprint 6 / PR #25
+
+Sprint 5 is complete: PR #23 / Issue #22 merged into main at `890a3c1ef1cf73cab89ac028ecbbc413dec20214`. Post-merge Go quality gates run 51038397963 and lint run 51038397899 passed on that exact SHA.
+
+Continue Sprint 6 Issue #24: https://github.com/amirali4602/ACDownloader/issues/24
+Draft PR #25: https://github.com/amirali4602/ACDownloader/pull/25
+Branch: `feat/sprint-06-app-download-service`.
+Last known head: `128181245bcfba3f3cfc7ccb5e69bf62e87046b2` — refresh live state first.
+
+Implemented: injectable `internal/app.DownloadService`; bounded batch concurrency; stable per-item outcomes; aggregate failures; context cancellation; blank URL validation; independent progress callbacks; CLI sequential and concurrent downloads routed through the service; CLI-owned interactive overwrite prompt and retry; URL redaction for userinfo, signed query values and fragments; deterministic service and CLI regression tests.
+
+Latest exact-head CI at last check:
+- Go quality gates: run 51042468433 — queued/in progress.
+- Lint: run 51042468438 — queued/in progress.
+
+Next steps: refresh latest PR head and workflow runs; inspect every job and failure log; fix issues; verify Linux/race, Windows runtime, Windows cross-compilation, vet/build, dependency/license checks and lint on the exact final head. Review command compatibility, URL-file behavior, overwrite prompt acceptance/decline and failure exit behavior. Update docs after validation. Keep PR #25 draft until complete. Never merge without explicit approval.
+
+### Safety requirements
+
+No authentication/access-control/DRM bypass. Do not log or persist credentials, session tokens or signed query values. Do not infer FLV/F4V ordering, stream identity, clock mapping or synchronization. Preserve upstream MIT license and copyright.
+
+### Next-chat prompt
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader. First refresh live GitHub state: main SHA, Issue #24, PR #25, branch head and Actions. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/RETRY_AND_JOB_LIFECYCLE.md, docs/sprint-reports/sprint-05.md and docs/sprint-reports/sprint-06.md. Sprint 5 is complete at main SHA `890a3c1ef1cf73cab89ac028ecbbc413dec20214`; Go quality gates run 51038397963 and lint run 51038397899 passed on that exact SHA. Continue Sprint 6 Issue #24 in draft PR #25 on branch `feat/sprint-06-app-download-service`. Last known head `128181245bcfba3f3cfc7ccb5e69bf62e87046b2`; refresh before acting. Current implementation adds `internal/app.DownloadService` with bounded concurrency, per-input results, aggregate errors, cancellation, blank URL validation and independent progress callbacks. Both sequential and concurrent CLI acquisition use the service. Cobra owns prompts/presentation; overwrite retry is covered by tests. CLI diagnostics redact URL userinfo, query and fragment. Latest exact-head CI runs 51042468433 and 51042468438 were queued/in progress at last check. Diagnose/fix all CI failures, add any missing regression tests, and verify exact final-head checks. Do not mark Issue #24 complete until acceptance criteria pass. Never merge without my explicit approval. Preserve Adobe Connect access-control and credential safety, upstream MIT attribution, and never infer FLV/F4V ordering or synchronization. Update the handoff and provide another continuation prompt at the end of every session.
+
+## Latest exact-head validation — 2026-12-22
+
+PR #25 latest validated head: `22c312fc8a4efbed46765bb3efb72d9253dbdfda`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194786), including Linux/race tests, module tidy, dependency/license checks, Windows cross-compilation, vet/build and Windows downloader runtime.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51043194844) on the same SHA.
+- Added active cancellation coverage and blank recording URL validation. The CLI regression suite covers flags, URL file parsing, overwrite acceptance/decline and URL redaction.
+- PR #25 is still draft. Next: review the full diff against Issue #24 acceptance criteria, confirm no CLI behavior regression, then update PR description and mark ready only if all criteria are satisfied. Do not merge without explicit user approval.
+
+### Updated next-chat prompt
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader. Refresh live GitHub state first. Sprint 5 is complete at main SHA `890a3c1ef1cf73cab89ac028ecbbc413dec20214`; Sprint 6 Issue #24 is in draft PR #25 on `feat/sprint-06-app-download-service`. Last validated PR head `22c312fc8a4efbed46765bb3efb72d9253dbdfda`: Go quality gates run 51043194786 and lint run 51043194844 both passed on that exact SHA. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/sprint-reports/sprint-05.md and docs/sprint-reports/sprint-06.md. Review PR #25's full diff against Issue #24 acceptance criteria, verify CLI compatibility and safe diagnostics, and identify any remaining gaps. Current implementation includes an injectable shared download service, bounded batch execution, stable per-item results, aggregate errors, cancellation, blank URL validation, per-item progress callbacks, sequential/concurrent CLI delegation, interactive overwrite tests, URL-file/flag tests and signed URL redaction. Keep the PR draft until acceptance is complete. Never merge without my explicit approval. Preserve Adobe Connect auth/credential safety and never infer FLV/F4V ordering or synchronization. Update docs and provide another continuation prompt at the end.
+
+## Security/logging review and latest validation — 2026-12-22
+
+Latest PR #25 validated head: `410ee833980821753c95a8e364e35378b906f117`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044091217): Linux/race tests, module tidy, dependency/license checks, Windows cross-compilation, vet/build and Windows downloader runtime.
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044090645) on the exact same SHA.
+- Security review identified that HTTP client errors may contain signed URLs. Downloader and worker-pool logs now record error types instead of raw error strings. New tests verify query-value redaction for both direct downloader and pool paths.
+- PR #25 remains draft. The next task is final diff/acceptance review, then mark ready only if every Issue #24 criterion is satisfied. Never merge without explicit user approval.
+
+### Next-chat prompt
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader. Refresh live GitHub state first. Sprint 5 is complete at main SHA `890a3c1ef1cf73cab89ac028ecbbc413dec20214`. Continue Sprint 6 Issue #24 in draft PR #25 on branch `feat/sprint-06-app-download-service`. Last validated PR head: `410ee833980821753c95a8e364e35378b906f117`; Go quality gates run 51044091217 and lint run 51044090645 both passed on that exact SHA. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/sprint-reports/sprint-05.md and docs/sprint-reports/sprint-06.md. Review the full PR diff against Issue #24 acceptance criteria. Current work includes shared injectable download service, bounded concurrency, stable per-item results, aggregate errors, cancellation, blank URL validation, independent progress callbacks, sequential and concurrent CLI delegation, interactive overwrite handling, URL-file/flag regression tests, URL redaction, and downloader/pool error-log sanitization tests. Ensure no credentials or signed URL query values can appear in logs. Keep the PR draft until final review is complete. Never merge without my explicit approval. Preserve Adobe Connect access-control safety, upstream MIT attribution, and never infer FLV/F4V ordering or synchronization. Update docs and provide a continuation prompt at the end.
+
+## Current exact-head CI — 2026-12-22
+
+Current PR #25 head: `c2b36a591945a3f3a3f48de27730165a373171f6`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597961).
+- [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597875).
+Both workflows passed on the exact same head. PR #25 is still draft. Continue with a final review against every Issue #24 acceptance criterion; do not merge without explicit approval.
+
+### Current next-chat prompt
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader. Refresh live GitHub state first. Sprint 5 is complete at main SHA `890a3c1ef1cf73cab89ac028ecbbc413dec20214`. Sprint 6 Issue #24 is implemented in draft PR #25 on branch `feat/sprint-06-app-download-service`. Current exact PR head `c2b36a591945a3f3a3f48de27730165a373171f6`: Go quality gates run 51044597961 and lint run 51044597875 both passed on that exact SHA. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/sprint-reports/sprint-05.md and docs/sprint-reports/sprint-06.md. Review the complete PR #25 diff against Issue #24 acceptance criteria. The implementation includes shared injectable download service, bounded concurrency, stable per-item outcomes, aggregate errors, cancellation, blank URL validation, independent progress callbacks, sequential/concurrent CLI delegation, overwrite prompt/retry, public flags/URL-file tests, CLI URL redaction, and downloader/pool error-log sanitization tests. Keep PR draft until final review confirms every acceptance criterion. Never merge without my explicit approval. Preserve Adobe Connect access-control and credential safety, upstream MIT attribution, and never infer FLV/F4V ordering or synchronization. Update handoff and provide a continuation prompt at the end of each session.
+
+## PR #25 review state
+
+PR #25 has been marked **ready for review** and remains open/unmerged. Code head `835e30081a8371e8ebc7a2bf44d68ce567015b6d` passed Go quality gates (run 51045002513) and lint (run 51045002475) on that exact SHA. The next chat should refresh the live head and Actions after these documentation commits. Await explicit user approval before merging; do not merge automatically.

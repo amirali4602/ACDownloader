@@ -195,7 +195,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 		title = sanitize(pageInfo.Title)
 	}
 	if pageErr != nil {
-		log(logger, "fetch page info error", "error", pageErr)
+		log(logger, "fetch page info error", "error_type", fmt.Sprintf("%T", pageErr))
 		// Check if this is an authentication error
 		if errors.Is(pageErr, ErrAuthRequired) {
 			// Clean up temp zip if it exists
@@ -262,7 +262,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 					OnProgress: opts.OnProgress,
 					Overwrite:  opts.Overwrite,
 				}, logger); err != nil {
-					log(logger, "video src download failed", "error", err)
+					log(logger, "video src download failed", "error_type", fmt.Sprintf("%T", err))
 					resultCh <- DownloadResult{Err: err}
 				} else {
 					resultCh <- DownloadResult{Path: dest}
@@ -288,7 +288,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 			result.Warnings = append(result.Warnings, "ZIP response was invalid")
 			log(logger, "zip invalid", "url", redactURL(zipURL))
 		} else {
-			log(logger, "zip download failed", "error", zipDownloadErr)
+			log(logger, "zip download failed", "error_type", fmt.Sprintf("%T", zipDownloadErr))
 		}
 		zipErr = zipDownloadErr
 		os.Remove(tempZipPath)
@@ -402,7 +402,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 		mp4DownloadErr = mp4Res.Err
 		mp4DownloadedPath = mp4Res.Path
 		if mp4DownloadErr != nil {
-			log(logger, "video src download failed", "error", mp4DownloadErr)
+			log(logger, "video src download failed", "error_type", fmt.Sprintf("%T", mp4DownloadErr))
 			os.Remove(tempMP4Path)
 		}
 	}
@@ -447,7 +447,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 		// CAS URLs expire, so refresh the page immediately before using one.
 		if pageInfo.CASCaptionURL != "" {
 			if fresh, err := d.fetchPageInfo(ctx, rawURL, session, logger); err != nil {
-				log(logger, "caption URL refresh failed", "error", err)
+				log(logger, "caption URL refresh failed", "error_type", fmt.Sprintf("%T", err))
 			} else if fresh.CASCaptionURL != "" && fresh.VTTPath != "" {
 				captionInfo = fresh
 				captionCookies = mergeCookies(session, fresh.Cookies)
@@ -459,7 +459,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 			var err error
 			vttURL, err = resolveCASCaptionURL(captionInfo.CASCaptionURL, captionInfo.VTTPath)
 			if err != nil {
-				log(logger, "CAS caption URL resolution failed", "error", err)
+				log(logger, "CAS caption URL resolution failed", "error_type", fmt.Sprintf("%T", err))
 				vttURL = ""
 			}
 		}
@@ -473,7 +473,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 				Kind:      fileKindBinary,
 				Overwrite: opts.Overwrite,
 			}, logger); err != nil {
-				log(logger, "vtt download failed", "error", err)
+				log(logger, "vtt download failed", "error_type", fmt.Sprintf("%T", err))
 				vttPath = ""
 			} else {
 				log(logger, "vtt downloaded", "path", redactURL(vttPath))
@@ -874,7 +874,12 @@ func (d *Downloader) downloadDocuments(
 					Kind:      fileKindBinary,
 					Overwrite: overwriteExisting,
 				}, logger); err != nil {
-					log(logger, "document download failed", "name", job.Doc.Name, "error", err)
+					log(
+						logger,
+						"document download failed",
+						"name", job.Doc.Name,
+						"error_type", fmt.Sprintf("%T", err),
+					)
 					results <- false
 					continue
 				}
