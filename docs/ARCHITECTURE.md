@@ -125,3 +125,8 @@ Draft PR #28 adds `internal/app.ValidateService` and a `validate` Cobra command.
 Before probing the selected candidate, the service normalizes its relative path and uses `Lstat` on each path component to reject symlinks, missing components and non-regular files. It delegates content checks to `media.ValidateOutput`, which uses FFprobe and checks container, positive finite duration and exact stream-type counts. The command emits a versioned JSON report with relative paths and stable diagnostics. Incomplete inspection does not emit a placeholder processing plan.
 
 This boundary is read-only: it does not invoke FFmpeg, alter assets, extract archives or publish outputs. It does not choose among multiple MP4s and does not enable FLV/F4V reconstruction.
+
+
+### Candidate path preflight refinement — Issue #28
+
+The validation service normalizes the caller-supplied relative candidate path and checks the recording root and each path component with `Lstat` before running inspection. This ensures missing candidates, non-regular files, symlinks and path escapes receive a safe `unsafe_candidate_path` diagnostic rather than being hidden behind a later plan failure. After the current processing plan authorizes the single candidate, the path is checked again immediately before FFprobe validation. This is still a read-only workflow.
