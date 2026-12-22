@@ -109,13 +109,13 @@ The merged read-only `inspect` CLI is backed by `internal/app.InspectService`. I
 [Issue #28 — plan-gated validation for existing local media assets](https://github.com/amirali4602/ACDownloader/issues/28) is scoped. It will add a non-destructive validation command/service for an existing, plan-authorized MP4 using FFprobe and explicit expectations. Ambiguous candidates and unsafe paths must be rejected. No FFmpeg execution, remuxing, transcoding, output publication or FLV/F4V reconstruction is in scope. Broader processing workflows require a separate evidence-backed design.
 
 
-## Issue #28 implementation — draft PR #28
+## Issue #28 implementation — PR #28 ready for review
 
-[Issue #28](https://github.com/amirali4602/ACDownloader/issues/28) is in progress in draft [PR #28](https://github.com/amirali4602/ACDownloader/pull/28), branch `feat/sprint-06-plan-gated-validation`. It adds a plan-gated, read-only `validate` CLI and `internal/app.ValidateService` for one existing MP4. The service rebuilds the inspection plan, requires one authorized candidate and explicit container/stream expectations, rejects unsafe paths, and uses FFprobe-backed validation. It does not invoke FFmpeg or modify source files.
+[Issue #28](https://github.com/amirali4602/ACDownloader/issues/28) is in progress in [PR #28](https://github.com/amirali4602/ACDownloader/pull/28), branch `feat/sprint-06-plan-gated-validation`. It adds a plan-gated, read-only `validate` CLI and `internal/app.ValidateService` for one existing MP4. The service rebuilds the inspection plan, requires one authorized candidate and explicit container/stream expectations, rejects unsafe paths, and uses FFprobe-backed validation. It does not invoke FFmpeg or modify source files.
 
-Implementation head `0685b161c473c6bbcdea04af34ea2cd1cce4d7f2` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51087091333) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51087091182) on that exact SHA before this docs refresh. PR #28 remains draft and unmerged.
+Implementation head `0685b161c473c6bbcdea04af34ea2cd1cce4d7f2` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51087091333) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51087091182) on that exact SHA before this docs refresh. PR #28 is ready for review and remains unmerged.
 
 
 ### Issue #28 exact-head validation checkpoint
 
-Implementation head `13d4929af4dac71821b9c6d91b47336733c03abb` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51088606867) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51088606880). Candidate path preflight and a service-level symlink regression test were added. PR #28 remains draft/open/unmerged. Recheck CI on the final head after this docs sync.
+Implementation head `13d4929af4dac71821b9c6d91b47336733c03abb` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51088606867) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51088606880). Candidate path preflight and a service-level symlink regression test were added. PR #28 is ready for review, open and unmerged. Recheck CI on the final head after this docs sync.
