@@ -146,7 +146,7 @@ func (s *ValidateService) Validate(ctx context.Context, request ValidateRequest)
 
 func validateExpectation(expected media.OutputExpectation) error {
 	container := strings.ToLower(strings.TrimSpace(expected.Container))
-	if container != "mp4" && container != "mkv" && container != "matroska" {
+	if container != "mp4" {
 		return errors.New("an explicit supported container expectation is required")
 	}
 	if len(expected.StreamCounts) == 0 {
