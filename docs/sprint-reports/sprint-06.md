@@ -87,3 +87,12 @@ Both passed on the exact same SHA, including Windows runtime tests, Linux/race t
 ## Review handoff
 
 PR #25 is ready for review and remains unmerged. The implementation head `835e30081a8371e8ebc7a2bf44d68ce567015b6d` passed Go quality gates (run 51045002513) and lint (run 51045002475). This report was updated after marking the PR ready; refresh and validate the resulting documentation commit before merge. Explicit user approval is required to merge.
+
+
+## Issue #24 completed — PR #25 merged (2026-12-22)
+
+PR #25 merged into `main` as `a507b975e559f62941d615b9a1c390510b9da1a4`; Issue #24 is closed. Post-merge [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51060496361) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51060496340) passed on the exact merge commit. The shared injectable `internal/app.DownloadService` now handles bounded batch acquisition, stable per-input results, cancellation, aggregate errors and progress callback isolation; Cobra retains presentation and interactive overwrite behavior.
+
+## Next task — Issue #26 / draft PR #27
+
+[Issue #26](https://github.com/amirali4602/ACDownloader/issues/26) adds a read-only local inspection workflow. Draft [PR #27](https://github.com/amirali4602/ACDownloader/pull/27) on `feat/sprint-06-read-only-inspect` adds `internal/app.InspectService` and `adobeconnectdl inspect <recording-directory>`. It composes existing manifest, XML, FFprobe, correlation and processing-plan primitives and emits versioned JSON with safe diagnostics. Exact-head CI and full acceptance review remain pending. No FFmpeg processing, reconstruction, archive extraction or output promotion is included.
