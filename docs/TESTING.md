@@ -35,3 +35,10 @@ The `internal/media` package runs FFmpeg with `exec.CommandContext` and an argum
 Each operation writes to a uniquely named temporary sibling file whose final extension is retained for FFmpeg muxer selection. The file is independently inspected through `recording.InspectMedia` and checked against an explicit `OutputExpectation`: container, exact stream-type counts and duration bounds. Only a validated regular, non-empty output is atomically promoted. Overwrite must be explicitly enabled. Failed, cancelled or invalid operations remove the temporary file and preserve a pre-existing destination.
 
 Fake-process tests cover argument boundaries, process failure, missing executable, timeout, cancellation, stdout/stderr bounds, malformed FFprobe output, container/stream/duration validation, empty output, cleanup and explicit overwrite. The Windows runtime job executes both `internal/downloader` and `internal/media` tests. CI remains the authoritative Go 1.25 test environment; local toolchain availability is not a substitute for recorded workflow evidence.
+
+
+## Sprint 5 — job lifecycle and persistence
+
+The `internal/jobs` package adds tests for versioned job validation, state transitions, secret-stripped recording URLs, persistent store round-trips, corrupt/unsupported state, Retry-After seconds/date parsing, transient-only retry decisions, batch continuation, bounded queue rejection, cancellation, processing retry without repeated acquisition, and resuming a persisted job while skipping a completed acquisition stage.
+
+Cross-platform validation must include `go test -race ./...`, Windows cross-compilation, Windows runtime tests for `internal/jobs` and the existing downloader/media packages, `go vet ./...`, `go build ./...` and lint. Record exact commit SHA and GitHub Actions run links. Do not mark Sprint 5 complete until all checks pass on the final PR head.
