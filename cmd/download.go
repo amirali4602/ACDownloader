@@ -237,7 +237,11 @@ Examples:
 			cancel()
 			for _, item := range batch.Items {
 				if item.Err != nil {
-					Logger.Error("failed to download recording", "index", item.Index+1, "error_type", fmt.Sprintf("%T", item.Err))
+					Logger.Error(
+						"failed to download recording",
+						"index", item.Index+1,
+						"error_type", fmt.Sprintf("%T", item.Err),
+					)
 					failed++
 					failedURLs = append(failedURLs, safeURLForLog(item.URL))
 					continue
@@ -261,7 +265,10 @@ Examples:
 			// Sequential processing (single URL or interactive overwrite mode).
 			promptReader := bufio.NewReader(os.Stdin)
 			for i, rawURL := range urls {
-				Logger.Info(fmt.Sprintf("processing recording %d/%d", i+1, len(urls)), "url", safeURLForLog(rawURL))
+				Logger.Info(
+					fmt.Sprintf("processing recording %d/%d", i+1, len(urls)),
+					"url", safeURLForLog(rawURL),
+				)
 				recordingID := fmt.Sprintf("%d/%d", i+1, len(urls))
 				opts := downloader.Options{
 					OutputDir:  outputDir,
@@ -286,7 +293,11 @@ Examples:
 					continue
 				}
 				if err != nil {
-					Logger.Error("failed to download recording", "url", safeURLForLog(rawURL), "error_type", fmt.Sprintf("%T", err))
+					Logger.Error(
+						"failed to download recording",
+						"url", safeURLForLog(rawURL),
+						"error_type", fmt.Sprintf("%T", err),
+					)
 					failed++
 					failedURLs = append(failedURLs, safeURLForLog(rawURL))
 					continue
