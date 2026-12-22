@@ -226,3 +226,19 @@ func TestCoordinatorRejectsDuplicateAndQueueOverflow(t *testing.T) {
 	<-firstResult
 	<-secondResult
 }
+
+func TestCoordinatorStopDrainsAcceptedJobs(t *testing.T) {
+	executor := &fakeExecutor{}
+	coordinator, _ := testCoordinator(t, executor, 2, 4)
+	results := make([]<-chan Result, 3)
+	for i := range results {
+		results[i] = coordinator.Submit(context.Background(), newTestJob(t))
+	}
+	coordinator.Stop()
+	for _, result := range results {
+		got := <-result
+		if got.Err != nil || !got.Job.Complete() {
+			t.Fatalf("accepted job was not drained during shutdown: %+v", got)
+		}
+	}
+}
