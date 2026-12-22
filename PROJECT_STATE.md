@@ -311,3 +311,7 @@ Current PR #25 head: `c2b36a591945a3f3a3f48de27730165a373171f6`.
 - [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597961) on the exact head, including Linux tests/race, module tidy, dependency/license report, Windows cross-compilation, vet/build and Windows downloader runtime.
 - [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51044597875) on the exact same head.
 - PR #25 remains draft and unmerged; final review against Issue #24 remains before marking ready.
+
+## PR #25 review state — 2026-12-22
+
+PR #25 is now **ready for review** (not draft), remains open and unmerged, and targets `main`. The implementation code was validated at `835e30081a8371e8ebc7a2bf44d68ce567015b6d`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51045002513) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51045002475) on that exact SHA. No merge has been performed. Do not merge without explicit user approval.
