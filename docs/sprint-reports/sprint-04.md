@@ -1,14 +1,15 @@
 # Sprint 4 — Media processing plan and MP4/MKV validation
 
-**Status:** Implementation complete; [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) is open and ready for review. Do not merge without explicit user approval.
+**Status:** Issue #17 implementation merged; Sprint 4 continues with safe media execution and validated output lifecycle.
 
 ## Baseline
 
 - Sprint 0 through Sprint 3 are complete.
 - Sprint 3 PR #16 merged into `main` as `c3de48019be40bbfb81da298ce31911228308628`.
 - Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040706) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040541); Windows downloader runtime passed.
-- Active branch: `feat/sprint-04-media-planning`.
-- Issue #17: https://github.com/amirali4602/ACDownloader/issues/17.
+- [Issue #17](https://github.com/amirali4602/ACDownloader/issues/17) / [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) merged on 2026-12-22.
+- Merge commit: `34f25746027b927d913f09e141c94a1d3d16c798`.
+- PR head: `b689e79930aea67430abfea4f38cd22e643ea51a`; validated implementation revision: `369c257ef465eb8c0b720557637ef606c2714003`.
 
 ## Objective
 
@@ -54,8 +55,8 @@ Final implementation revision: `369c257ef465eb8c0b720557637ef606c2714003`.
 - [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50763192868).
 - `internal/recording` coverage: 89.4%.
 
-The PR is open and ready for review. Actual MP4/MKV processing, reconstruction, output validation and output promotion remain out of scope for Issue #17.
+PR #17 is merged. Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50998342324) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50998342294). Actual FFmpeg execution, media reconstruction, output validation and output promotion remain future work.
 
 ## Acceptance
 
-Issue #17 is complete only when the processing planner is deterministic, provenance-preserving, conservative about unsupported media, covered by table-driven tests, documented, and validated by Go quality gates and lint. Do not merge without explicit user approval.
+Issue #17 is complete and merged: the processing planner is deterministic, provenance-preserving, conservative about unsupported media, covered by table-driven tests, documented, and validated by Go quality gates and lint. Sprint 4 remains in progress until safe execution and validated output lifecycle work is completed. Segment reconstruction remains blocked without authoritative evidence.

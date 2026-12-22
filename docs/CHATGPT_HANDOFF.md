@@ -107,18 +107,23 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 - Final implementation CI passed: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50757006369) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50757006380). Post-merge CI also passed on merge commit: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50759040706), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50759040541). Windows downloader runtime passed.
 - No timeline reconstruction, FLV parsing/concatenation, remux/transcode or FFmpeg invocation was added.
 
-## Sprint 4 — Media processing plan and MP4/MKV validation (in progress)
+## Sprint 4 — Media processing plan and output validation (in progress)
 
-### Active Issue #17 — evidence-driven media processing planner
-- Issue: [#17 — Build evidence-driven media processing planner](https://github.com/amirali4602/ACDownloader/issues/17).
-- Branch: `feat/sprint-04-media-planning`, based on merge commit `c3de48019be40bbfb81da298ce31911228308628`.
-- [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) is open and ready for review; do not merge without explicit user approval.
-- Implemented `internal/recording.BuildProcessingPlan` with typed versioned plan/status/strategy/reason/validation models and indexed evidence references. It consumes an existing manifest, per-media FFprobe reports and evidence-correlation report; no process or filesystem calls.
-- One MP4 candidate is selected only for validation/preservation; multiple MP4 candidates remain ambiguous. FLV/F4V-only media is blocked with explicit ordering, clock-mapping and synchronization reasons. Filenames, manifest order, file size and timestamp magnitude are not used to infer sequencing.
-- It rejects unsupported schemas, unsafe/duplicate/mismatched provenance, missing inspection reports and malformed correlation references. Tests cover strategy cases, validation failures, evidence references and deterministic ordering.
-- CI on implementation revision `369c257ef465eb8c0b720557637ef606c2714003`: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50763192928) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50763192868); Windows downloader runtime passed. `internal/recording` coverage: 89.4%.
-- No FFmpeg execution, media mutation, reconstruction, archive extraction, downloading, CLI/UI, persistence or output promotion was added.
+### Completed Issue #17 — evidence-driven media processing planner
+- [Issue #17](https://github.com/amirali4602/ACDownloader/issues/17) and [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) merged on 2026-12-22.
+- Merge commit / current `main` baseline at merge: `34f25746027b927d913f09e141c94a1d3d16c798`.
+- PR head: `b689e79930aea67430abfea4f38cd22e643ea51a`; CI-validated implementation revision: `369c257ef465eb8c0b720557637ef606c2714003`.
+- Post-merge Go quality gates passed: https://github.com/amirali4602/ACDownloader/actions/runs/50998342324. Post-merge lint passed: https://github.com/amirali4602/ACDownloader/actions/runs/50998342294.
+- `internal/recording.BuildProcessingPlan` emits a deterministic versioned plan with provenance/evidence references. One MP4 is selected only for validation/preservation; multiple MP4 candidates remain ambiguous; FLV/F4V-only reconstruction is blocked when authoritative ordering, clock mapping and synchronization evidence are absent.
+- No FFmpeg execution, media reconstruction, source mutation or output promotion was introduced.
 
+### Next implementation task
+Build the safe media execution and output-validation foundation in a focused issue/PR:
+- Add a shell-free, bounded, cancellable FFmpeg process adapter with explicit executable resolution, argument construction, timeout and output limits, and safe diagnostics (no raw secrets or unbounded stderr).
+- Add output validation using FFprobe: parseable container, expected stream types/counts, non-zero/plausible duration, and integrity checks appropriate to the chosen operation.
+- Write to a unique temporary sibling path; validate before atomic promotion; preserve an existing output on every failure; support explicit overwrite only.
+- Keep execution separate from the pure processing planner and do not enable FLV/F4V reconstruction. Never infer ordering or synchronization from filenames, archive order, file size or timestamp magnitude.
+- Test with fake child processes and small generated media fixtures; document platform-specific atomicity and external FFmpeg installation/licensing assumptions.
 
 ## Product behavior requirements to preserve
 
@@ -164,10 +169,4 @@ Latest validated code revision `139b80db11ae4de884a26e5a69fa11148b843057`: [Test
 
 Refresh live GitHub state before acting. Sprint 0, 1, 2 and 3 are complete. PR #16 / Issue #16 merged into `main` as `c3de48019be40bbfb81da298ce31911228308628`. Post-merge Go quality gates passed at https://github.com/amirali4602/ACDownloader/actions/runs/50759040706 and lint passed at https://github.com/amirali4602/ACDownloader/actions/runs/50759040541; the Windows downloader runtime job passed.
 
-Continue Sprint 4 Issue #17: https://github.com/amirali4602/ACDownloader/issues/17
-PR #17: https://github.com/amirali4602/ACDownloader/pull/17
-Branch: `feat/sprint-04-media-planning`
-Latest CI-validated implementation revision: `369c257ef465eb8c0b720557637ef606c2714003`
-CI: Go quality gates https://github.com/amirali4602/ACDownloader/actions/runs/50763192928 and Lint https://github.com/amirali4602/ACDownloader/actions/runs/50763192868 both passed.
-
-Read `PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md` and `docs/sprint-reports/sprint-04.md`. Issue #17 is implemented and PR #17 is ready for review, not merged. The planner selects one MP4 only for validation/preservation, leaves multiple MP4 candidates ambiguous, and blocks FLV/F4V reconstruction without authoritative ordering/timing/synchronization evidence. It preserves evidence references and makes no FFmpeg invocation or media changes. After review, wait for explicit user approval before merging. Following merge, proceed with MP4/MKV output validation. Keep docs synchronized and provide a continuation prompt at the end of each session.
+Sprint 4 Issue #17 / PR #17 is merged into `main` as `34f25746027b927d913f09e141c94a1d3d16c798`. Post-merge Go quality gates passed (run 50998342324) and lint passed (run 50998342294). Read `PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md` and `docs/sprint-reports/sprint-04.md`. Next, create/implement the focused safe FFmpeg execution and validated MP4/MKV output task. Keep FFmpeg execution bounded, cancellable and shell-free; validate with FFprobe before atomic promotion; preserve previous outputs on failure. Do not infer FLV/F4V segment ordering or synchronization from filenames, archive order, file size or timestamp magnitude. Keep docs synchronized and provide a continuation prompt at the end of each session.

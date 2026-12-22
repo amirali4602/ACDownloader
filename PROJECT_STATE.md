@@ -10,7 +10,7 @@
 - Default branch: `main`
 - Sprint 0 baseline PR: [#1 — merged](https://github.com/amirali4602/ACDownloader/pull/1)
 - Sprint 0 completion PR: [#8 — CI, dependency cleanup and distribution safety](https://github.com/amirali4602/ACDownloader/pull/8)
-- Latest product merge: [PR #16](https://github.com/amirali4602/ACDownloader/pull/16) merged into `main` as `c3de48019be40bbfb81da298ce31911228308628` (2026-12-21).
+- Latest product merge: [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) merged into `main` as `34f25746027b927d913f09e141c94a1d3d16c798` (2026-12-22).
 - Sprint 0 status: **Complete; PR #8 merged into `main` as `7994f237f1e735fb2eae1a722de496da3afc39ae`.**
 - Sprint 1 Issue #5: **Complete; PR #9 merged into `main` as `aa577351b4376d879b2aace2dff0a5dc6803d1be`.** Test/quality gates and lint passed on PR head `c68812e`.
 - Sprint 1 Issue #6: complete; [PR #10 merged](https://github.com/amirali4602/ACDownloader/pull/10) as `3be3c45c1684ecfec41ade57ba86e4e55b1fe7d0`; Issue #6 closed.
@@ -219,10 +219,14 @@ The transfer layer does not yet implement automatic retry scheduling or byte-ran
 - At each sprint end, update this file, the handoff and the sprint report, then provide a continuation prompt.
 - Do not merge PRs, publish releases or start a new sprint without satisfying the acceptance gate and obtaining user approval.
 
+## Sprint 4 — Media processing plan and output validation (in progress)
+
+- [Issue #17](https://github.com/amirali4602/ACDownloader/issues/17) / [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) merged on 2026-12-22 into `main` as `34f25746027b927d913f09e141c94a1d3d16c798`.
+- PR #17 head: `b689e79930aea67430abfea4f38cd22e643ea51a`; implementation revision validated by its PR CI: `369c257ef465eb8c0b720557637ef606c2714003`.
+- Post-merge CI on `main` merge commit: [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50998342324) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50998342294). Both runs completed successfully.
+- `internal/recording.BuildProcessingPlan` is now merged. One MP4 candidate is selected only for validation/preservation; multiple MP4s remain ambiguous; FLV/F4V reconstruction remains blocked without authoritative ordering, clock mapping and synchronization evidence. The planner does not invoke FFmpeg or modify files.
+- Next implementation boundary: build a bounded, cancellable, shell-free FFmpeg process adapter and a validated output lifecycle (FFprobe checks for readable container, expected streams and non-zero/plausible duration; temporary output and atomic promotion; preserve prior output on failure). This infrastructure must not enable heuristic FLV/F4V reconstruction. Keep reconstruction disabled until authoritative segment ordering/timing/synchronization evidence exists.
+
 ## Current next action
 
-Sprint 0, Sprint 1, Sprint 2 and Sprint 3 are complete. PR #16 / Issue #16 merged on 2026-12-21 as `c3de48019be40bbfb81da298ce31911228308628`. Post-merge [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040706) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/50759040541); the Windows downloader runtime job passed.
-
-Sprint 4 Issue #17 — [Build evidence-driven media processing planner](https://github.com/amirali4602/ACDownloader/issues/17) — is implemented on branch `feat/sprint-04-media-planning`. [PR #17](https://github.com/amirali4602/ACDownloader/pull/17) is open and ready for review, not merged. Latest CI-validated implementation revision: `369c257ef465eb8c0b720557637ef606c2714003`; [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/50763192928) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/50763192868) passed. `internal/recording.BuildProcessingPlan` selects one MP4 only for validation/preservation, leaves multiple MP4 candidates ambiguous, and blocks FLV/F4V reconstruction without authoritative ordering/timing/synchronization evidence. It requires inspection reports and preserves evidence references. No FFmpeg execution or media mutation is implemented.
-
-Next: review PR #17 and wait for explicit user approval before merging. After merge, refresh main and continue with the remaining MP4/MKV output-validation work. Always refresh live GitHub state before making changes and provide a continuation prompt at the end of each work session.
+Sprint 0 through Sprint 3 are complete. Sprint 4 Issue #17 is merged as described above. Refresh live GitHub state, then implement the next focused task for safe FFmpeg execution and validated MP4/MKV output. Keep the process runner separate from strategy selection; do not claim a valid output based on extension or process exit code alone. Never infer segment order or synchronization from filenames, archive order, file size or timestamp magnitude. Always update project state, handoff and sprint report at each milestone, and provide a continuation prompt at the end of each work session.
