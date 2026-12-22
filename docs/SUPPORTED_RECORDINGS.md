@@ -131,3 +131,6 @@ Issue #28 will add plan-gated validation of an existing local MP4. It does not e
 Draft PR #28 adds a `validate` CLI workflow for an existing MP4 only when the current inspection plan authorizes exactly one candidate. Container and stream-count expectations must be explicit. FFprobe verifies the actual container, positive finite duration and exact stream-type counts; an extension, manifest classification or file size is not sufficient. The command is read-only and emits safe versioned JSON diagnostics.
 
 Multiple MP4 candidates remain ambiguous. FLV/F4V-only inputs remain blocked from reconstruction. This workflow does not invoke FFmpeg, remux, transcode, extract archives or publish outputs.
+
+
+Issue #28 candidate preflight also rejects missing, non-regular, symlinked and path-escaping candidates before inspection, then rechecks the authorized MP4 before FFprobe. The workflow remains validation-only and read-only.
