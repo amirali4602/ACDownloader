@@ -65,7 +65,8 @@ func TestDownloadBatchPreservesInputOrderAndResults(t *testing.T) {
 
 func TestDownloadBatchRejectsEmptyInput(t *testing.T) {
 	service, _ := NewDownloadService(&fakeRecordingDownloader{})
-	if _, err := service.DownloadBatch(context.Background(), DownloadRequest{}); !errors.Is(err, ErrNoDownloadURLs) {
+	_, err := service.DownloadBatch(context.Background(), DownloadRequest{})
+	if !errors.Is(err, ErrNoDownloadURLs) {
 		t.Fatalf("got %v, want ErrNoDownloadURLs", err)
 	}
 }
