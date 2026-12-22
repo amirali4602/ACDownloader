@@ -105,7 +105,7 @@ func Process(
 	destination string,
 	expected OutputExpectation,
 	overwrite bool,
-	buildArgs func(outputPath string) []string,
+	buildArgs func() []string,
 ) (OutputValidation, error) {
 	if ctx == nil {
 		ctx = context.Background()
@@ -153,10 +153,7 @@ func Process(
 	if err != nil {
 		return OutputValidation{}, err
 	}
-	args := buildArgs(temporaryPath)
-	if len(args) == 0 {
-		return OutputValidation{}, ErrInvalidRequest
-	}
+	args := buildArgs()
 	timeout := options.Timeout
 	if timeout <= 0 {
 		timeout = defaultTimeout
@@ -174,6 +171,7 @@ func Process(
 	commandContext, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	args = append([]string{"-nostdin", "-y"}, args...)
+	args = append(args, temporaryPath)
 	command := exec.CommandContext(commandContext, executable, args...)
 	stdout := &boundedOutput{limit: limit}
 	stderr := &boundedOutput{limit: limit}
