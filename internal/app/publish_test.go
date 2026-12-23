@@ -90,7 +90,9 @@ func TestPublishMP4UsesFreshPlanAndPublishesBytePreservingCopy(t *testing.T) {
 
 func TestPublishMP4BlocksAmbiguousAndIncompleteEvidence(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
-	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	payload := `{"format":{"format_name":"mp4","duration":"12.5"},` +
+		`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+	t.Setenv(inspectHelperOutput, payload)
 	for _, test := range []struct {
 		name     string
 		files    []string
