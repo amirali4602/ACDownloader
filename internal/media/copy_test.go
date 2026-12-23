@@ -236,7 +236,7 @@ func TestPublishValidatedCopyRejectsSourceMutationDuringCopy(t *testing.T) {
 					mutated <- err
 					return
 				}
-				if info.Size() == 0 {
+				if info.Size() == 0 || info.Size() >= sourceSize {
 					continue
 				}
 				file, err := os.OpenFile(source, os.O_WRONLY, 0)
@@ -261,6 +261,10 @@ func TestPublishValidatedCopyRejectsSourceMutationDuringCopy(t *testing.T) {
 	}
 	if _, err := os.Stat(destination); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("output was published after source mutation: %v", err)
+	}
+	entries, err := os.ReadDir(destinationDir)
+	if err != nil || len(entries) != 0 {
+		t.Fatalf("temporary output leaked after source mutation: %v, %v", entries, err)
 	}
 }
 
