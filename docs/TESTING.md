@@ -145,7 +145,7 @@ Run Linux unit/race tests, Windows downloader/media/jobs runtime tests, Windows 
 
 ## Post-merge validation — PR #33 / Issue #32 (2026-12-23)
 
-PR #33 merged as `c46dbf663af2035422eced32b23baeead89962af`. Post-merge lint passed on that exact SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). Go quality gates [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) were still running at the last checkpoint; the Windows downloader runtime job passed. Refresh the workflow and confirm the Linux tests, Windows cross-compilation, vet and build jobs before marking the merge fully validated.
+PR #33 merged as `c46dbf663af2035422eced32b23baeead89962af`. Post-merge lint passed on that exact SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). Go quality gates [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) passed on the exact merge SHA, including Linux tests, Windows downloader runtime, Windows cross-compilation, module/license checks, vet and build. The subsequent docs-only commit triggered separate CI; refresh against the current main SHA.
 
 The persistent job-history tests cover acquisition success/failure/cancellation, failure to persist before network work, same-ID overwrite retry, URL mismatch rejection, batch partial failure, newest-first history, CLI JSON output and URL-secret redaction.
 

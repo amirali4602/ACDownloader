@@ -198,7 +198,7 @@ Delivered:
 - Add the `--jobs-dir` override and per-user default store path.
 - Test success, failure, cancellation, persistence failure, retry identity, batch partial failure, history ordering and redaction.
 
-Post-merge lint passed on exact merge SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). Go quality gates [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) were still running at the last checkpoint; Windows downloader runtime passed. Refresh the workflow before recording its final result.
+Post-merge lint passed on exact merge SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). Go quality gates [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) passed on the exact merge SHA, including Linux tests, Windows downloader runtime, Windows cross-compilation, module/license checks, vet and build. The subsequent docs-only commit triggered separate CI; refresh against the current main SHA.
 
 ## Sprint 7 proposal — Issue #34
 

@@ -429,7 +429,7 @@ Refresh live `main` SHA, open issues/PRs, Issue #34 state, and GitHub Actions fo
 - [PR #33](https://github.com/amirali4602/ACDownloader/pull/33) / Issue #32: persistent CLI acquisition job history.
 - PR #33 merged as `c46dbf663af2035422eced32b23baeead89962af`; Issue #32 is closed.
 - Post-merge lint passed: https://github.com/amirali4602/ACDownloader/actions/runs/51359098494.
-- Post-merge Go quality gates: https://github.com/amirali4602/ACDownloader/actions/runs/51359098479. At the last checkpoint Windows downloader runtime passed and Linux tests had passed; Windows cross-compilation was running. Refresh and record the final exact-SHA conclusion.
+- Post-merge Go quality gates: https://github.com/amirali4602/ACDownloader/actions/runs/51359098479. Both post-merge workflows passed on the exact merge SHA: Go quality gates (including Linux tests, Windows downloader runtime, Windows cross-compilation, module/license checks, vet and build) and lint. The later docs-only main commit triggered separate CI; refresh against the current main SHA.
 
 ### Next proposed task
 [Issue #34 — Wails desktop shell with read-only job history](https://github.com/amirali4602/ACDownloader/issues/34).

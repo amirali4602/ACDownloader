@@ -420,10 +420,10 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 
 ## Authoritative current status — 2026-12-23
 
-- Current `main`: `c46dbf663af2035422eced32b23baeead89962af`.
+- Current `main` at this documentation checkpoint: `f3fae56321709daeeaf57f5a455a0bc8219b0ef3` (documentation-only commit after the verified PR #33 merge).
 - [PR #33](https://github.com/amirali4602/ACDownloader/pull/33) merged as `c46dbf663af2035422eced32b23baeead89962af`; [Issue #32](https://github.com/amirali4602/ACDownloader/issues/32) is closed.
 - PR #33 adds persistent CLI acquisition history through the existing JSON store, `jobs list` / `jobs show`, sanitized URL persistence, stable error codes, and reuse of the job ID for an interactive overwrite retry. Processing remains pending after acquisition.
-- Post-merge Lint passed on the exact merge SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). The Go quality-gates workflow [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) was still running at this checkpoint; Windows downloader runtime passed. Refresh before recording its final conclusion.
+- Post-merge Lint passed on the exact merge SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). The Go quality-gates workflow [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) passed on the exact merge SHA, including Linux tests, Windows downloader runtime, Windows cross-compilation, module/license checks, `go vet` and `go build`. The subsequent docs-only commit triggered its own CI runs; refresh those against the current main SHA.
 - Live repository check: no open pull requests and no other open issues before creating the next task.
 - [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is the proposed first Sprint 7 vertical slice: Wails desktop shell with a read-only persistent job-history screen. No implementation branch or PR has been started. Agree the scope before implementation.
 - README, architecture, roadmap, testing, supported-recordings, project state and handoff now need to reflect this authoritative state; older historical checkpoints below are retained as history and must not override this section.
