@@ -20,7 +20,7 @@ Deliver a first Wails + React/TypeScript desktop vertical slice that reuses the 
 
 - Branch: `feat/sprint-07-wails-job-history`.
 - [Draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35) implements [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34).
-- Current PR head: `76629bf625874755e1e45310f47bacedde4ed2b2`.
+- Last fully validated implementation checkpoint: `76629bf625874755e1e45310f47bacedde4ed2b2`; subsequent commits in this branch are documentation-only synchronization.
 - All three workflows passed on exact PR head `76629bf625874755e1e45310f47bacedde4ed2b2`: [Desktop](https://github.com/amirali4602/ACDownloader/actions/runs/51368701288), [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51368701230), and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51368701193). The native Windows binary compiled successfully. An interactive GUI startup smoke test remains a manual acceptance check.
 - The Desktop workflow passed frontend behavior tests, TypeScript/Vite production build, Go adapter race tests, `go vet`, Go dependency license reporting and native Windows compilation. Interactive GUI startup/visual smoke test remains manual.
 
