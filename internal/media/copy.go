@@ -26,8 +26,8 @@ var (
 )
 
 type CopyResult struct {
-	SHA256          string
-	SizeBytes       int64
+	SHA256           string
+	SizeBytes        int64
 	SourceValidation OutputValidation
 	OutputValidation OutputValidation
 }
