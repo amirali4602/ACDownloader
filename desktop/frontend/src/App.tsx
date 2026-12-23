@@ -57,7 +57,7 @@ export default function App() {
       }
       const nextSelectedID = nextJobs.some((job) => job.id === selectedID)
         ? selectedID
-        : nextJobs[0].ID
+        : nextJobs[0].id
       await loadDetails(nextSelectedID)
     } catch {
       setJobs([])
