@@ -399,3 +399,20 @@ Sprint 6 Issue #30 / PR #31 is merged. Merge commit and current main at the last
 Post-merge Lint passed on exact merge SHA: https://github.com/amirali4602/ACDownloader/actions/runs/51349963219. Go quality gates run 51349963195: Windows downloader runtime passed and Linux tests completed successfully; Windows cross-compilation was still in progress at the last checkpoint. Refresh the run and record final conclusion against exact SHA before claiming all gates passed.
 
 The live open-issue list was empty after Issue #30 closed. Inspect roadmap and current repository state, then propose a narrowly scoped next issue. Do not start a new sprint or create implementation work until its objective and acceptance criteria are clear and approved. Preserve all invariants: never infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization; no reconstruction without authoritative evidence; never merge a PR without explicit user approval. Use GitHub Actions for validation and verify exact SHAs. Keep documentation synchronized and leave a new continuation prompt.
+
+
+## Current continuation prompt — Issue #32 / PR #33 (2026-12-23)
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+First refresh live GitHub state: main SHA, PR #33 state/draft/head, Issue #32 state, open issues/PRs, and GitHub Actions for the exact current PR head. Read `PROJECT_STATE.md`, `docs/CHATGPT_HANDOFF.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/RETRY_AND_JOB_LIFECYCLE.md`, `docs/SUPPORTED_RECORDINGS.md`, and `docs/sprint-reports/sprint-06.md`.
+
+Sprint 6 PR #31 / Issue #30 is merged. Merge SHA: `33614e4b8f27210a5d20e8a64faef2f57ad371f0`. Post-merge Go quality gates and lint passed on that exact SHA: https://github.com/amirali4602/ACDownloader/actions/runs/51349963195 and https://github.com/amirali4602/ACDownloader/actions/runs/51349963219.
+
+Current task: [Issue #32](https://github.com/amirali4602/ACDownloader/issues/32), [PR #33](https://github.com/amirali4602/ACDownloader/pull/33), branch `feat/sprint-06-persistent-cli-job-history`. Latest code head at the last checkpoint: `6e47d17454b88a187f944c90f177c7e0d102a120`. The branch connects the existing `internal/jobs` store to the application download service, persists acquisition lifecycle before/after each attempted download, and adds `adobeconnectdl jobs list` and `adobeconnectdl jobs show <job-id>`. The root `--jobs-dir` flag overrides the default per-user config directory. URLs are sanitized before persistence; only stable error codes are stored. Processing remains pending after acquisition success.
+
+Interactive overwrite retries reuse the original persisted job ID, and the retry URL must match the stored sanitized URL. A declined overwrite is recorded as cancelled. Batch result/input association is retained. Tests cover success, failure, cancellation, initial persistence failure, retry identity, mismatched retry URLs, batch partial failure, deterministic history, and secret redaction.
+
+PR #33 is open, ready for review, and unmerged. Refresh exact-head Go quality gates and lint after the documentation commit; prior lint failures were formatting/typecheck issues that have been corrected in later commits. Do not mark ready until both workflows pass on the same latest head. Never merge without explicit user approval.
+
+Out of scope: new retry/resume scheduling, processing execution, SQLite, GUI, or media reconstruction. Preserve all evidence rules: do not infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization. Update all project docs and leave a new continuation prompt after substantial work.

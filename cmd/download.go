@@ -211,7 +211,11 @@ Examples:
 		defer pool.Stop()
 
 		dl := downloader.NewWithPool(client, pool)
-		service, err := app.NewDownloadService(dl)
+		store, err := openJobsStore()
+		if err != nil {
+			return errors.New("could not initialize job history")
+		}
+		service, err := app.NewTrackedDownloadService(dl, store, nil)
 		if err != nil {
 			return err
 		}
@@ -239,6 +243,7 @@ Examples:
 				if item.Err != nil {
 					Logger.Error(
 						"failed to download recording",
+						"job_id", item.JobID,
 						"index", item.Index+1,
 						"error_type", fmt.Sprintf("%T", item.Err),
 					)
@@ -246,7 +251,12 @@ Examples:
 					failedURLs = append(failedURLs, safeURLForLog(item.URL))
 					continue
 				}
-				Logger.Info("download complete", "title", item.Result.Title, "location", item.Result.RootDir)
+				Logger.Info(
+					"download complete",
+					"job_id", item.JobID,
+					"title", item.Result.Title,
+					"location", item.Result.RootDir,
+				)
 				for _, warning := range item.Result.Warnings {
 					Logger.Warn(warning)
 				}
@@ -396,8 +406,12 @@ func downloadOneWithOverwrite(
 	}
 
 	options.Overwrite = true
+	jobIDs := []string(nil)
+	if len(batch.Items) > 0 && batch.Items[0].JobID != "" {
+		jobIDs = []string{batch.Items[0].JobID}
+	}
 	batch, err = service.DownloadBatch(ctx, app.DownloadRequest{
-		URLs: []string{rawURL}, Options: options, Concurrency: 1,
+		URLs: []string{rawURL}, JobIDs: jobIDs, Options: options, Concurrency: 1,
 	})
 	if len(batch.Items) > 0 {
 		result = batch.Items[0].Result

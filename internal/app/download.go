@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/amirali4602/ACDownloader/internal/downloader"
+	"github.com/amirali4602/ACDownloader/internal/jobs"
 )
 
 var (
@@ -26,6 +28,14 @@ type RecordingDownloader interface {
 // terminal I/O and does not depend on Cobra.
 type DownloadService struct {
 	downloader RecordingDownloader
+	jobStore   JobPersister
+	now        func() time.Time
+}
+
+// JobPersister is the persistence boundary required for tracked acquisition.
+type JobPersister interface {
+	Save(context.Context, jobs.Job) error
+	Load(context.Context, string) (jobs.Job, error)
 }
 
 // NewDownloadService creates a service backed by the supplied downloader.
@@ -36,9 +46,26 @@ func NewDownloadService(d RecordingDownloader) (*DownloadService, error) {
 	return &DownloadService{downloader: d}, nil
 }
 
+// NewTrackedDownloadService creates a download service that persists acquisition
+// lifecycle records before and after each attempted download.
+func NewTrackedDownloadService(
+	d RecordingDownloader,
+	store JobPersister,
+	now func() time.Time,
+) (*DownloadService, error) {
+	if d == nil || store == nil {
+		return nil, errors.New("recording downloader and job store are required")
+	}
+	if now == nil {
+		now = time.Now
+	}
+	return &DownloadService{downloader: d, jobStore: store, now: now}, nil
+}
+
 // DownloadRequest describes one batch. URLs are kept in input order in Items.
 type DownloadRequest struct {
 	URLs        []string
+	JobIDs      []string
 	Options     downloader.Options
 	Concurrency int
 	ProgressFor func(index int, url string) downloader.ProgressCallback
@@ -46,6 +73,7 @@ type DownloadRequest struct {
 
 // DownloadItemResult preserves the input index and URL alongside its outcome.
 type DownloadItemResult struct {
+	JobID  string
 	Index  int
 	URL    string
 	Result downloader.Result
@@ -97,7 +125,15 @@ func (s *DownloadService) DownloadBatch(
 					if request.ProgressFor != nil {
 						options.OnProgress = request.ProgressFor(index, item.URL)
 					}
-					item.Result, item.Err = s.downloader.Download(ctx, item.URL, options)
+					if s.jobStore != nil {
+						var jobID string
+						if index < len(request.JobIDs) {
+							jobID = request.JobIDs[index]
+						}
+						item = s.downloadTracked(ctx, item, options, jobID)
+					} else {
+						item.Result, item.Err = s.downloader.Download(ctx, item.URL, options)
+					}
 				}
 				result.Items[index] = item
 			}
@@ -130,4 +166,86 @@ dispatch:
 		return result, errors.Join(append([]error{ErrBatchFailed}, failures...)...)
 	}
 	return result, nil
+}
+
+func (s *DownloadService) downloadTracked(
+	ctx context.Context,
+	item DownloadItemResult,
+	options downloader.Options,
+	jobID string,
+) DownloadItemResult {
+	var job jobs.Job
+	var err error
+	if jobID == "" {
+		job, err = jobs.New(item.URL, "", "", "", s.now())
+		if err != nil {
+			item.Err = err
+			return item
+		}
+		item.JobID = job.ID
+	} else {
+		job, err = s.jobStore.Load(context.Background(), jobID)
+		if err != nil || job.RecordingURL == "" {
+			item.Err = errors.New("could not resume persisted download attempt")
+			return item
+		}
+		candidate, candidateErr := jobs.New(item.URL, "", "", "", s.now())
+		if candidateErr != nil || candidate.RecordingURL != job.RecordingURL {
+			item.Err = errors.New("download retry URL does not match persisted job")
+			return item
+		}
+		item.JobID = job.ID
+		if job.Acquisition.Status == jobs.StatusFailed || job.Acquisition.Status == jobs.StatusCancelled {
+			if err := job.Transition(jobs.StageAcquisition, jobs.StatusPending, "", s.now()); err != nil {
+				item.Err = err
+				return item
+			}
+		}
+		if job.Acquisition.Status != jobs.StatusPending {
+			item.Err = errors.New("persisted download job is not retryable")
+			return item
+		}
+	}
+	if err := s.jobStore.Save(context.Background(), job); err != nil {
+		item.Err = fmt.Errorf("persist pending download job: %w", err)
+		return item
+	}
+	if err := job.Transition(jobs.StageAcquisition, jobs.StatusRunning, "", s.now()); err != nil {
+		item.Err = err
+		return item
+	}
+	if err := s.jobStore.Save(context.Background(), job); err != nil {
+		item.Err = fmt.Errorf("persist running download job: %w", err)
+		return item
+	}
+
+	item.Result, item.Err = s.downloader.Download(ctx, item.URL, options)
+	if item.Err == nil {
+		if strings.TrimSpace(item.Result.Title) != "" {
+			job.Name = item.Result.Title
+		}
+		job.AssetDir = item.Result.RootDir
+		job.OutputPath = item.Result.MP4Path
+		if err := job.Transition(jobs.StageAcquisition, jobs.StatusSucceeded, "", s.now()); err != nil {
+			item.Err = err
+		}
+	} else if errors.Is(item.Err, context.Canceled) ||
+		errors.Is(item.Err, context.DeadlineExceeded) ||
+		errors.Is(item.Err, downloader.ErrDirectoryExists) {
+		if err := job.Transition(jobs.StageAcquisition, jobs.StatusCancelled, "", s.now()); err != nil {
+			item.Err = errors.Join(item.Err, err)
+		}
+	} else {
+		code := "download_failed"
+		if jobs.IsTransient(item.Err) {
+			code = "transient_failure"
+		}
+		if err := job.Transition(jobs.StageAcquisition, jobs.StatusFailed, code, s.now()); err != nil {
+			item.Err = errors.Join(item.Err, err)
+		}
+	}
+	if err := s.jobStore.Save(context.Background(), job); err != nil {
+		item.Err = errors.Join(item.Err, fmt.Errorf("persist final download job state: %w", err))
+	}
+	return item
 }

@@ -84,17 +84,7 @@ The inherited upstream code is distributed under the MIT License. Preserve the o
 
 ## Local inspection workflow
 
-The Sprint 6 `adobeconnectdl inspect <recording-directory>` workflow is available. It produces a read-only, versioned JSON report of the local asset inventory, recognized XML evidence, FFprobe media facts, evidence correlation and processing plan. It does not download, extract, modify or reconstruct media. FLV/F4V-only recordings remain blocked from reconstruction unless authoritative ordering and synchronization evidence becomes available. The read-only `adobeconnectdl validate <recording-directory> <candidate-relative-path>` workflow is available. It validates one plan-authorized MP4 with explicit container and stream expectations using FFprobe; it does not invoke FFmpeg or modify source assets. Publishing a byte-preserving validated MP4 copy is tracked in [Issue #30](https://github.com/amirali4602/ACDownloader/issues/30).
-
-
-### Publish an existing MP4 (Issue #30 — in progress)
-
-A byte-preserving `publish-mp4` workflow is under development. It will require a fresh inspection plan authorizing one MP4 and explicit expectations, validate the source and staged copy with FFprobe, verify SHA-256/byte-count equality, then atomically publish a temporary copy. It does not remux, transcode or reconstruct FLV/F4V assets. This command is not available on `main` until the work is merged.
-
-
-### Publish an existing MP4 (PR #31 — under review)
-
-The `publish-mp4` command is being developed in [PR #31](https://github.com/amirali4602/ACDownloader/pull/31). It will publish a byte-preserving copy only when a fresh inspection plan authorizes one MP4, with explicit FFprobe expectations, digest/size verification and atomic output promotion. The code head passed Go quality gates and lint; the PR is ready for review but not merged, so this command is not available on `main` yet. No FFmpeg transformation or FLV/F4V reconstruction is involved.
+The Sprint 6 `adobeconnectdl inspect <recording-directory>` workflow is available. It produces a read-only, versioned JSON report of the local asset inventory, recognized XML evidence, FFprobe media facts, evidence correlation and processing plan. It does not download, extract, modify or reconstruct media. FLV/F4V-only recordings remain blocked from reconstruction unless authoritative ordering and synchronization evidence becomes available. The read-only `adobeconnectdl validate <recording-directory> <candidate-relative-path>` workflow is available. It validates one plan-authorized MP4 with explicit container and stream expectations using FFprobe; it does not invoke FFmpeg or modify source assets. The byte-preserving `adobeconnectdl publish-mp4` workflow is available; see [Issue #30](https://github.com/amirali4602/ACDownloader/issues/30) and [PR #31](https://github.com/amirali4602/ACDownloader/pull/31).
 
 
 ### Publish an existing MP4 (Sprint 6 — available)
@@ -102,3 +92,23 @@ The `publish-mp4` command is being developed in [PR #31](https://github.com/amir
 The `adobeconnectdl publish-mp4 <recording-directory> <candidate-relative-path> <destination>` command publishes a byte-preserving copy of an existing MP4 only when a fresh complete inspection plan authorizes exactly one candidate. It requires explicit FFprobe container and stream-count expectations, validates the source and staged copy, verifies SHA-256 and byte count, and atomically publishes through a temporary sibling. Existing destinations require explicit overwrite. Unsafe paths and symlinks fail closed.
 
 This command does not remux, transcode or reconstruct FLV/F4V assets. See [Issue #30](https://github.com/amirali4602/ACDownloader/issues/30) and [PR #31](https://github.com/amirali4602/ACDownloader/pull/31) for implementation history.
+
+## Persistent download job history (Issue #32 / PR #33)
+
+The CLI is being integrated with the existing persistent JSON job store. Each attempted download records acquisition state before and after the transfer. Processing remains pending after acquisition succeeds.
+
+Use the read-only history commands:
+
+```bash
+adobeconnectdl jobs list
+adobeconnectdl jobs show <job-id>
+```
+
+The store defaults to `os.UserConfigDir()/AdobeConnectDownloader/jobs`. Override it for portable use or testing with the root `--jobs-dir` flag:
+
+```bash
+adobeconnectdl --jobs-dir ./acdownloader-jobs jobs list
+adobeconnectdl --jobs-dir ./acdownloader-jobs download <recording-url>
+```
+
+Recording URL userinfo, query values and fragments are removed before persistence. Raw error messages are not stored. Interactive overwrite retries reuse the same job ID. PR #33 is open and ready for review; the feature is not available on main until merged.

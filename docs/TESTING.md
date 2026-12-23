@@ -135,3 +135,10 @@ Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](h
 The merged `publish-mp4` workflow is covered by media, application-service and CLI tests. Coverage includes source and staged FFprobe validation, byte-for-byte equality, SHA-256/byte-count reporting, bounded copy and cancellation, source mutation during validation/copy, temporary-file cleanup, destination collision and explicit overwrite, path traversal, symlink/non-regular paths, aliases, output-inside-source rejection, ambiguous candidates, incomplete evidence and sanitized deterministic reports.
 
 Post-merge validation must be checked against exact merge SHA `33614e4b8f27210a5d20e8a64faef2f57ad371f0`: [Go quality gates run 51349963195](https://github.com/amirali4602/ACDownloader/actions/runs/51349963195) and [Lint run 51349963219](https://github.com/amirali4602/ACDownloader/actions/runs/51349963219). At the last checkpoint Linux tests, Windows downloader runtime and lint had passed; Windows cross-compilation was still running.
+
+
+## Persistent CLI job history — Issue #32 / PR #33
+
+Coverage added for tracked acquisition success, failure with stable error codes, cancellation, initial persistence failure (download must not start), retry with the same job ID, rejection of a retry URL that differs from the stored sanitized URL, and batch partial failure with one persisted record per input. The history service test verifies newest-first ordering and retrieval. CLI tests verify `jobs list` and `jobs show <job-id>` JSON output and confirm query values/fragments are not exposed.
+
+Run Linux unit/race tests, Windows downloader/media/jobs runtime tests, Windows cross-compilation, module/license checks, `go vet ./...`, `go build ./...` and lint against the exact latest PR head.

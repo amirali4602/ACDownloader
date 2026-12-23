@@ -254,8 +254,16 @@ func TestDownloadOneWithOverwriteAccepted(t *testing.T) {
 			result app.DownloadBatchResult
 			err    error
 		}{
-			{err: downloader.ErrDirectoryExists},
-			{result: app.DownloadBatchResult{Items: []app.DownloadItemResult{{Result: want}}}},
+			{
+				result: app.DownloadBatchResult{
+					Items: []app.DownloadItemResult{{
+						JobID: "existing-job",
+						Err:   downloader.ErrDirectoryExists,
+					}},
+				},
+				err: downloader.ErrDirectoryExists,
+			},
+			{result: app.DownloadBatchResult{Items: []app.DownloadItemResult{{JobID: "existing-job", Result: want}}}},
 		},
 	}
 	var output bytes.Buffer
@@ -284,6 +292,10 @@ func TestDownloadOneWithOverwriteAccepted(t *testing.T) {
 	}
 	if !runner.requests[1].Options.Overwrite {
 		t.Fatal("approved retry must enable overwrite")
+	}
+	if len(runner.requests[1].JobIDs) != 1 ||
+		runner.requests[1].JobIDs[0] != "existing-job" {
+		t.Fatalf("approved retry did not reuse job identity: %#v", runner.requests[1].JobIDs)
 	}
 }
 

@@ -168,3 +168,19 @@ Delivered:
 Post-merge [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51349963219) passed on exact merge SHA. [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51349963195): Linux tests and Windows downloader runtime passed; Windows cross-compilation was still in progress at the last check. Refresh the workflow before recording its final conclusion.
 
 The workflow only copies and validates an existing MP4. No FFmpeg transformation, archive extraction or FLV/F4V reconstruction is enabled. No segment ordering, clock mapping, stream identity or synchronization is inferred.
+
+
+## Issue #32 — persistent CLI job history (2026-12-23)
+
+[Issue #32](https://github.com/amirali4602/ACDownloader/issues/32) is implemented in [PR #33](https://github.com/amirali4602/ACDownloader/pull/33), branch `feat/sprint-06-persistent-cli-job-history`.
+
+Delivered in the current draft:
+- The shared application download service persists one acquisition job per attempted recording using the existing JSON job store.
+- Job records are saved before acquisition and transition through running to succeeded, failed or cancelled. Processing remains pending after download.
+- Recording URLs are sanitized before persistence; stable error codes are stored instead of raw diagnostics.
+- Interactive overwrite retry reuses the original job ID and verifies the retry URL against the stored sanitized URL.
+- Read-only `jobs list` and `jobs show <job-id>` commands emit JSON through the application history service.
+- Default storage uses the platform user config directory; root `--jobs-dir` allows explicit override.
+- Tests cover success/failure/cancellation, persistence failure, retry identity and URL binding, partial batch failure, ordering, and secret redaction.
+
+PR #33 remains open, ready for review, and unmerged. Exact-head Go quality gates and lint must pass before review. No new retry scheduler, processing executor, SQLite backend, GUI or FLV/F4V reconstruction is included.

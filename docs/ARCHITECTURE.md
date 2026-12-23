@@ -164,3 +164,12 @@ The byte-preserving MP4 publication implementation is in [PR #31](https://github
 The merged `internal/media.PublishValidatedCopy`, `internal/app.PublishService` and `publish-mp4` CLI provide a byte-preserving publication path for one MP4 authorized by a freshly rebuilt, complete processing plan. The source and staged copy are independently checked with FFprobe against caller-supplied container and stream-count expectations. Bounded cancellable streaming writes to a unique temporary sibling; SHA-256 and byte-count checks bind the validated source to the staged bytes before atomic promotion. Existing destinations require explicit overwrite. Unsafe paths, symlinks, non-regular files, aliases and destinations inside the recording directory fail closed.
 
 This does not invoke FFmpeg or transform media. It does not enable FLV/F4V reconstruction or infer ordering, clock mapping, stream identity or synchronization.
+
+
+## CLI job-history integration — Issue #32 / PR #33
+
+The application download service can optionally persist acquisition lifecycle through the `JobPersister` boundary. The CLI uses the existing JSON `jobs.Store`, writing a pending record before acquisition, transitioning it to running, then recording succeeded, failed or cancelled. Processing is intentionally left pending after download. A retry of an interactive overwrite attempt supplies the original job ID; the service loads it, verifies that the retry URL sanitizes to the same stored URL, and advances the same record rather than creating a duplicate.
+
+`JobHistoryService` exposes read-only list/get operations. Listing is newest-first with job ID as a deterministic tie-breaker. Cobra adapters expose `jobs list` and `jobs show <job-id>`; JSON is emitted without raw URLs or diagnostic strings. The default store directory is under `os.UserConfigDir()/AdobeConnectDownloader/jobs`; root `--jobs-dir` supports explicit override.
+
+This integration does not introduce new retry scheduling, resume behavior, processing-stage execution or a new storage backend.

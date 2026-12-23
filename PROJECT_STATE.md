@@ -404,3 +404,16 @@ Latest docs checkpoint commit: `06fd19eb524bd7868e207272ab9d30adadfcefdd`. This 
 - This is not media transformation: no FFmpeg, remux, transcode, trim, concatenation, archive extraction or FLV/F4V reconstruction is enabled.
 - Post-merge Actions on exact merge SHA `33614e4b8f27210a5d20e8a64faef2f57ad371f0`: [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51349963219); Windows downloader runtime passed in [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51349963195). Linux test and Windows cross-compilation had completed/pending respectively at the documentation checkpoint; refresh the run before claiming the full quality-gate workflow passed.
 - Current live open-issue list was empty after closing Issue #30. Define the next bounded task from the roadmap before implementation; do not infer FLV/F4V ordering, clocks, stream identity or synchronization.
+
+
+## Current Sprint 6 checkpoint — Issue #32 / PR #33 (2026-12-23)
+
+The validated MP4 publication work is complete: [PR #31](https://github.com/amirali4602/ACDownloader/pull/31) merged as `33614e4b8f27210a5d20e8a64faef2f57ad371f0`; Issue #30 is closed. Post-merge Go quality gates and lint both passed on that exact merge SHA: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51349963195) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51349963219).
+
+The next task is [Issue #32](https://github.com/amirali4602/ACDownloader/issues/32), implemented in [PR #33](https://github.com/amirali4602/ACDownloader/pull/33), branch `feat/sprint-06-persistent-cli-job-history`. It connects the existing JSON job store to CLI downloads and adds read-only `jobs list` / `jobs show <job-id>` commands. Each attempted acquisition is persisted before network work, then records succeeded/failed/cancelled status. Processing remains pending; successful acquisition is not represented as a completed media-processing job. URLs are sanitized before persistence; stable error codes are stored instead of raw diagnostics. `--jobs-dir` overrides the per-user default store path.
+
+Interactive overwrite retries reuse the original job ID and are bound to the same sanitized recording URL. Declining overwrite leaves that attempt cancelled. Batch results preserve input order and each attempted recording has a separate job record.
+
+At this documentation checkpoint the PR head is `6e47d17454b88a187f944c90f177c7e0d102a120`. Refresh GitHub Actions for the exact latest PR head after this docs commit; do not claim checks passed until both Go quality gates and lint finish on the final head. PR #33 is open, ready for review, and unmerged. Issue #32 remains open. Never merge without explicit user approval.
+
+Scope exclusions: no new retry scheduler/resume policy, processing-stage executor, SQLite, GUI, or FLV/F4V reconstruction. Never infer segment order, clock mapping, stream identity or synchronization.

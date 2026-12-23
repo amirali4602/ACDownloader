@@ -12,6 +12,7 @@ import (
 
 var (
 	verboseFlag bool
+	jobsDirFlag string
 )
 
 // Logger is the global logger instance.
@@ -47,4 +48,10 @@ func init() {
 	rootCmd.SetVersionTemplate(fmt.Sprintf("adobeconnectdl %s\n", version.Short()))
 
 	rootCmd.PersistentFlags().BoolVarP(&verboseFlag, "verbose", "v", false, "Enable verbose debug output")
+	rootCmd.PersistentFlags().StringVar(
+		&jobsDirFlag,
+		"jobs-dir",
+		"",
+		"Directory for persistent job records (defaults to the user config directory)",
+	)
 }
