@@ -189,6 +189,11 @@ func (s *DownloadService) downloadTracked(
 			item.Err = errors.New("could not resume persisted download attempt")
 			return item
 		}
+		candidate, candidateErr := jobs.New(item.URL, "", "", "", s.now())
+		if candidateErr != nil || candidate.RecordingURL != job.RecordingURL {
+			item.Err = errors.New("download retry URL does not match persisted job")
+			return item
+		}
 		item.JobID = job.ID
 		if job.Acquisition.Status == jobs.StatusFailed || job.Acquisition.Status == jobs.StatusCancelled {
 			if err := job.Transition(jobs.StageAcquisition, jobs.StatusPending, "", s.now()); err != nil {
@@ -224,7 +229,9 @@ func (s *DownloadService) downloadTracked(
 		if err := job.Transition(jobs.StageAcquisition, jobs.StatusSucceeded, "", s.now()); err != nil {
 			item.Err = err
 		}
-	} else if errors.Is(item.Err, context.Canceled) || errors.Is(item.Err, context.DeadlineExceeded) {
+	} else if errors.Is(item.Err, context.Canceled) ||
+		errors.Is(item.Err, context.DeadlineExceeded) ||
+		errors.Is(item.Err, downloader.ErrDirectoryExists) {
 		if err := job.Transition(jobs.StageAcquisition, jobs.StatusCancelled, "", s.now()); err != nil {
 			item.Err = errors.Join(item.Err, err)
 		}
