@@ -124,3 +124,20 @@ The merged `adobeconnectdl inspect <recording-directory>` command emits a versio
 Post-merge Go quality gates and lint passed on merge SHA `e40ad3b052bea268265d48978c017bcddbc02cef`: [quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51083376864), [lint](https://github.com/amirali4602/ACDownloader/actions/runs/51083376846).
 
 Issue #28 will add plan-gated validation of an existing local MP4. It does not enable FFmpeg processing or FLV/F4V reconstruction.
+
+
+## Existing MP4 validation — Sprint 6, Issue #28 (ready for review)
+
+PR #28 adds a `validate` CLI workflow for an existing MP4 only when the current inspection plan authorizes exactly one candidate. Container and stream-count expectations must be explicit. FFprobe verifies the actual container, positive finite duration and exact stream-type counts; an extension, manifest classification or file size is not sufficient. The command is read-only and emits safe versioned JSON diagnostics.
+
+Multiple MP4 candidates remain ambiguous. FLV/F4V-only inputs remain blocked from reconstruction. This workflow does not invoke FFmpeg, remux, transcode, extract archives or publish outputs.
+
+
+Issue #28 candidate preflight also rejects missing, non-regular, symlinked and path-escaping candidates before inspection, then rechecks the authorized MP4 before FFprobe. The workflow remains validation-only and read-only.
+
+
+## PR #28 current verification checkpoint — 2026-12-22
+
+[PR #28](https://github.com/amirali4602/ACDownloader/pull/28) is open, ready for review (not draft), and unmerged on branch `feat/sprint-06-plan-gated-validation`. Current verified head: `7680ff7493763d78fdfc454c942784af7f36286d`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51089804136) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51089803919) on that exact SHA. The quality-gate run includes Linux race/unit tests, Windows downloader runtime, Windows cross-compilation, module/license checks, vet and build.
+
+The validation service/CLI remains read-only: it rebuilds the current inspection plan, accepts only the single plan-authorized MP4, requires explicit MP4 container and stream-count expectations, rejects ambiguous/mismatched candidates and unsafe paths, and validates with FFprobe. Tests cover source-byte and directory-entry preservation, symlink/path escape rejection, stream/container/duration checks, missing FFprobe, cancellation and safe versioned JSON diagnostics. No FFmpeg execution, remux, transcode, output promotion, archive extraction or FLV/F4V reconstruction is included. Never merge without explicit user approval.

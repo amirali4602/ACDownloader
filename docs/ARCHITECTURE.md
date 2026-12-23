@@ -116,3 +116,24 @@ Post-merge verification on `e40ad3b052bea268265d48978c017bcddbc02cef`: [Go quali
 ## Next boundary — plan-gated local media validation (Issue #28)
 
 The next application service/CLI task is validation-only. It may inspect an existing MP4 with FFprobe only when the processing plan authorizes that single candidate and all required expectations are explicit and defensible. It must not infer stream counts, duration, segment ordering, clocks or synchronization. It must not invoke FFmpeg, modify source files or publish outputs. Ambiguous candidates, stale evidence, symlinks and paths outside the recording root must fail closed.
+
+
+## Plan-gated local media validation — Sprint 6, Issue #28
+
+PR #28 adds `internal/app.ValidateService` and a `validate` Cobra command. The service rebuilds the current `InspectService` report and accepts only the single MP4 candidate authorized by `ProcessingPlanValidationRequired` / `validate_existing_mp4`. The user must supply an explicit MP4 container expectation and explicit stream-type counts; optional duration bounds are also explicit.
+
+Before probing the selected candidate, the service normalizes its relative path and uses `Lstat` on each path component to reject symlinks, missing components and non-regular files. It delegates content checks to `media.ValidateOutput`, which uses FFprobe and checks container, positive finite duration and exact stream-type counts. The command emits a versioned JSON report with relative paths and stable diagnostics. Incomplete inspection does not emit a placeholder processing plan.
+
+This boundary is read-only: it does not invoke FFmpeg, alter assets, extract archives or publish outputs. It does not choose among multiple MP4s and does not enable FLV/F4V reconstruction.
+
+
+### Candidate path preflight refinement — Issue #28
+
+The validation service normalizes the caller-supplied relative candidate path and checks the recording root and each path component with `Lstat` before running inspection. This ensures missing candidates, non-regular files, symlinks and path escapes receive a safe `unsafe_candidate_path` diagnostic rather than being hidden behind a later plan failure. After the current processing plan authorizes the single candidate, the path is checked again immediately before FFprobe validation. This is still a read-only workflow.
+
+
+## PR #28 current verification checkpoint — 2026-12-22
+
+[PR #28](https://github.com/amirali4602/ACDownloader/pull/28) is open, ready for review (not draft), and unmerged on branch `feat/sprint-06-plan-gated-validation`. Current verified head: `7680ff7493763d78fdfc454c942784af7f36286d`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51089804136) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51089803919) on that exact SHA. The quality-gate run includes Linux race/unit tests, Windows downloader runtime, Windows cross-compilation, module/license checks, vet and build.
+
+The validation service/CLI remains read-only: it rebuilds the current inspection plan, accepts only the single plan-authorized MP4, requires explicit MP4 container and stream-count expectations, rejects ambiguous/mismatched candidates and unsafe paths, and validates with FFprobe. Tests cover source-byte and directory-entry preservation, symlink/path escape rejection, stream/container/duration checks, missing FFprobe, cancellation and safe versioned JSON diagnostics. No FFmpeg execution, remux, transcode, output promotion, archive extraction or FLV/F4V reconstruction is included. Never merge without explicit user approval.

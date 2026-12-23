@@ -344,3 +344,28 @@ PR #25 is now **ready for review** (not draft), remains open and unmerged, and t
 - Next active task: [Issue #28 — plan-gated validation for existing local media assets](https://github.com/amirali4602/ACDownloader/issues/28). It is open. Scope is read-only validation of one plan-authorized MP4 candidate using FFprobe and explicit, defensible expectations. Reject ambiguous candidates, symlinks, path escapes and stale/incomplete evidence.
 - FFmpeg execution, remuxing, transcoding, output promotion and FLV/F4V reconstruction remain out of scope for Issue #28. Never infer segment order, clock mapping, stream identity or synchronization.
 - Never merge a PR without explicit user approval.
+
+
+## Sprint 6 current implementation — Issue #28 / PR #28 (2026-12-22)
+
+- [Issue #28](https://github.com/amirali4602/ACDownloader/issues/28) and [PR #28](https://github.com/amirali4602/ACDownloader/pull/28) add plan-gated validation for existing local MP4 assets.
+- Branch: `feat/sprint-06-plan-gated-validation`.
+- Last fully validated implementation head before this documentation refresh: `0685b161c473c6bbcdea04af34ea2cd1cce4d7f2`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51087091333) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51087091182) on that exact SHA.
+- Adds `internal/app.ValidateService` and `adobeconnectdl validate <recording-directory> <candidate-relative-path>`. It rebuilds the current inspection plan, requires exactly one authorized MP4 candidate, requires explicit MP4 container and stream-count expectations, and rechecks the candidate path for symlinks/non-regular components before FFprobe validation.
+- Validation is read-only and returns a versioned JSON report with relative paths and safe diagnostics. Incomplete inspection omits the processing plan rather than emitting a placeholder.
+- No FFmpeg execution, remuxing, transcoding, output promotion, archive extraction or FLV/F4V reconstruction is enabled. PR #28 remains draft and unmerged; do not merge without explicit user approval.
+
+
+### Issue #28 validation checkpoint — exact-head CI (2026-12-22)
+
+- Latest implementation head before this final documentation sync: `13d4929af4dac71821b9c6d91b47336733c03abb`.
+- [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51088606867) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51088606880) on that exact SHA.
+- Candidate path normalization and Lstat preflight now happen before inspection, so missing files, non-regular files, symlinks and path escapes produce a safe `unsafe_candidate_path` diagnostic. The selected candidate is rechecked after the plan authorizes it and immediately before FFprobe validation.
+- A service-level symlink regression test was added. PR #28 is ready for review, open and unmerged. Documentation commits below will change the PR head; refresh and verify CI on the latest head.
+
+
+## PR #28 current verification checkpoint — 2026-12-22
+
+[PR #28](https://github.com/amirali4602/ACDownloader/pull/28) is open, ready for review (not draft), and unmerged on branch `feat/sprint-06-plan-gated-validation`. Current verified head: `7680ff7493763d78fdfc454c942784af7f36286d`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51089804136) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51089803919) on that exact SHA. The quality-gate run includes Linux race/unit tests, Windows downloader runtime, Windows cross-compilation, module/license checks, vet and build.
+
+The validation service/CLI remains read-only: it rebuilds the current inspection plan, accepts only the single plan-authorized MP4, requires explicit MP4 container and stream-count expectations, rejects ambiguous/mismatched candidates and unsafe paths, and validates with FFprobe. Tests cover source-byte and directory-entry preservation, symlink/path escape rejection, stream/container/duration checks, missing FFprobe, cancellation and safe versioned JSON diagnostics. No FFmpeg execution, remux, transcode, output promotion, archive extraction or FLV/F4V reconstruction is included. Never merge without explicit user approval.
