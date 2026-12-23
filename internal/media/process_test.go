@@ -16,6 +16,7 @@ import (
 const (
 	mediaModeEnv  = "ACDOWNLOADER_TEST_MEDIA_MODE"
 	mediaProbeEnv = "ACDOWNLOADER_TEST_MEDIA_PROBE"
+	mediaMutationPathEnv = "ACDOWNLOADER_TEST_MEDIA_MUTATION_PATH"
 )
 
 func init() {
@@ -43,6 +44,9 @@ func init() {
 			os.Exit(8)
 		}
 		os.Exit(0)
+	}
+	if path := os.Getenv(mediaMutationPathEnv); path != "" {
+		_ = os.WriteFile(path, []byte("mutated bytes"), 0o600)
 	}
 	if payload := os.Getenv(mediaProbeEnv); payload != "" {
 		_, _ = os.Stdout.WriteString(payload)
