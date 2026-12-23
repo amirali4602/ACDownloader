@@ -18,7 +18,9 @@ func TestPublishMP4CommandEmitsVersionedJSON(t *testing.T) {
 	}
 	destination := filepath.Join(t.TempDir(), "published.mp4")
 	t.Setenv(validateCommandHelperMode, "json")
-	t.Setenv(validateCommandHelperOutput, `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	payload := `{"format":{"format_name":"mp4","duration":"12.5"},` +
+		`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+	t.Setenv(validateCommandHelperOutput, payload)
 
 	output := new(bytes.Buffer)
 	publishMPCmd.SetOut(output)
