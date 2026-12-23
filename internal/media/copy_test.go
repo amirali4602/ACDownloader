@@ -1,6 +1,7 @@
 package media
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"os"
@@ -199,6 +200,62 @@ func TestPublishValidatedCopyRejectsSourceMutationDuringValidation(t *testing.T)
 	_, err := PublishValidatedCopy(
 		context.Background(), source, destination, probe, testExpectation(), false, 0,
 	)
+	if !errors.Is(err, ErrCopySourceChanged) {
+		t.Fatalf("error = %v, want ErrCopySourceChanged", err)
+	}
+	if _, err := os.Stat(destination); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("output was published after source mutation: %v", err)
+	}
+}
+
+func TestPublishValidatedCopyRejectsSourceMutationDuringCopy(t *testing.T) {
+	root := t.TempDir()
+	source := filepath.Join(root, "source.mp4")
+	const sourceSize = 64 << 20
+	if err := os.WriteFile(source, bytes.Repeat([]byte{0}, sourceSize), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	destinationDir := t.TempDir()
+	destination := filepath.Join(destinationDir, "out.mp4")
+	probe := copyTestProbe(t)
+	mutated := make(chan error, 1)
+	go func() {
+		deadline := time.Now().Add(5 * time.Second)
+		for time.Now().Before(deadline) {
+			entries, err := os.ReadDir(destinationDir)
+			if err != nil {
+				mutated <- err
+				return
+			}
+			for _, entry := range entries {
+				if !strings.HasPrefix(entry.Name(), ".out-") || !strings.HasSuffix(entry.Name(), ".tmp.mp4") {
+					continue
+				}
+				info, err := entry.Info()
+				if err != nil {
+					mutated <- err
+					return
+				}
+				if info.Size() == 0 {
+					continue
+				}
+				file, err := os.OpenFile(source, os.O_WRONLY, 0)
+				if err == nil {
+					_, err = file.WriteAt([]byte{1}, sourceSize-1)
+					_ = file.Close()
+				}
+				mutated <- err
+				return
+			}
+			time.Sleep(time.Millisecond)
+		}
+		mutated <- errors.New("temporary output was not observed while copying")
+	}()
+	_, err := PublishValidatedCopy(context.Background(), source, destination, probe, testExpectation(), false, 0)
+	mutationErr := <-mutated
+	if mutationErr != nil {
+		t.Fatalf("could not mutate source during copy: %v", mutationErr)
+	}
 	if !errors.Is(err, ErrCopySourceChanged) {
 		t.Fatalf("error = %v, want ErrCopySourceChanged", err)
 	}
