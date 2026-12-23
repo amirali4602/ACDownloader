@@ -17,6 +17,7 @@ import (
 	"github.com/amirali4602/ACDownloader/internal/app"
 	"github.com/amirali4602/ACDownloader/internal/downloader"
 	"github.com/amirali4602/ACDownloader/internal/mp4box"
+	"github.com/amirali4602/ACDownloader/internal/jobs"
 	"github.com/amirali4602/ACDownloader/internal/version"
 )
 
@@ -211,7 +212,11 @@ Examples:
 		defer pool.Stop()
 
 		dl := downloader.NewWithPool(client, pool)
-		service, err := app.NewDownloadService(dl)
+		store, err := openJobsStore()
+		if err != nil {
+			return errors.New("could not initialize job history")
+		}
+		service, err := app.NewTrackedDownloadService(dl, store, nil)
 		if err != nil {
 			return err
 		}
@@ -239,6 +244,7 @@ Examples:
 				if item.Err != nil {
 					Logger.Error(
 						"failed to download recording",
+						"job_id", item.JobID,
 						"index", item.Index+1,
 						"error_type", fmt.Sprintf("%T", item.Err),
 					)
@@ -246,7 +252,7 @@ Examples:
 					failedURLs = append(failedURLs, safeURLForLog(item.URL))
 					continue
 				}
-				Logger.Info("download complete", "title", item.Result.Title, "location", item.Result.RootDir)
+				Logger.Info("download complete", "job_id", item.JobID, "title", item.Result.Title, "location", item.Result.RootDir)
 				for _, warning := range item.Result.Warnings {
 					Logger.Warn(warning)
 				}
