@@ -13,7 +13,8 @@ import (
 	"github.com/amirali4602/ACDownloader/internal/recording"
 )
 
-const publishTestProbeJSON = `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+const publishTestProbeJSON = `{"format":{"format_name":"mp4","duration":"12.5"},` +
+	`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
 
 func publishTestRequest(root, destination string) PublishRequest {
 	return PublishRequest{
