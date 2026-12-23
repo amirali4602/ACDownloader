@@ -79,3 +79,12 @@ If the server ignores Range (200), rejects the range (416), changes the validato
 
 
 Issue #22 CI validation passed on PR head `1fd5fc7c372285286fd74ec4792c51ba35f4cc62`: [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51027887388) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51027887335). The job coordinator remains the owner of bounded retries; the transfer layer only retains and validates eligible partial bytes.
+
+
+## CLI acquisition tracking — Issue #32 / PR #33
+
+The normal CLI download workflow now uses the existing persistent job store. It creates a job before acquisition, records the running transition, and persists the terminal acquisition status. Successful acquisition leaves the processing stage pending; it does not claim that media processing or reconstruction has completed.
+
+A declined overwrite prompt is represented as a cancelled acquisition. If the user approves overwrite, the second attempt reuses the same job ID, first transitions the cancelled/failed stage back to pending, then running, and increments the attempt count. The retry URL must sanitize to the same stored URL. This is limited to the existing interactive overwrite flow and does not add a new retry scheduler or resume policy.
+
+Use `adobeconnectdl jobs list` and `adobeconnectdl jobs show <job-id>` to inspect persisted history. The store defaults to the per-user config directory and can be overridden with `--jobs-dir`. Raw URL query values, fragments, userinfo and raw error diagnostics are not persisted.

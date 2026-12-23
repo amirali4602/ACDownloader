@@ -168,3 +168,8 @@ A byte-preserving MP4 publication path is under review in [PR #31](https://githu
 The merged `adobeconnectdl publish-mp4 <recording-directory> <candidate-relative-path> <destination>` workflow can publish a byte-preserving copy only when a fresh complete processing plan authorizes exactly one MP4. The source and staged output are checked with FFprobe against explicit expectations; SHA-256 and byte count verify the copy; publication uses a temporary sibling and requires explicit overwrite. Unsafe paths, symlinks, non-regular files, aliases and ambiguous/incomplete evidence fail closed.
 
 This workflow does not remux, transcode, trim, concatenate, extract archives or reconstruct FLV/F4V. It establishes no segment ordering, clock mapping, stream identity or synchronization semantics. PR #31 merged as `33614e4b8f27210a5d20e8a64faef2f57ad371f0`.
+
+
+## Job history and recording support boundary — Issue #32 / PR #33
+
+Persistent job history is independent of recording-format support. CLI acquisition records can be listed with `adobeconnectdl jobs list` and inspected with `adobeconnectdl jobs show <job-id>`. A successful acquisition leaves processing pending; it does not make an unsupported recording reconstructable. This change adds no new MP4/FLV/F4V support and does not infer segment ordering, clock mapping, stream identity or synchronization.

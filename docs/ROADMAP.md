@@ -116,3 +116,12 @@ The validation service/CLI remains read-only: it rebuilds the current inspection
 Post-merge [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51349963219) passed on the exact merge SHA. [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51349963195) had passed Linux tests and Windows downloader runtime; Windows cross-compilation was still running at the last check. Refresh before recording final success.
 
 No open issues were returned by the live repository query after Issue #30 closed. Before further implementation, inspect the roadmap and open PR/issue state and create a narrowly scoped next task with explicit acceptance criteria. FLV/F4V reconstruction remains blocked until authoritative ordering, clock mapping, stream identity and synchronization evidence exists.
+
+
+## Sprint 6 — persistent CLI job history (Issue #32 / PR #33)
+
+[Issue #32](https://github.com/amirali4602/ACDownloader/issues/32) is being implemented in [PR #33](https://github.com/amirali4602/ACDownloader/pull/33), branch `feat/sprint-06-persistent-cli-job-history`. The scope connects the existing JSON job store to CLI downloads and adds read-only `jobs list` and `jobs show <job-id>` commands. The root `--jobs-dir` flag overrides the default per-user config path. Acquisition status is persisted separately from processing; successful download leaves processing pending. URLs are sanitized and raw error messages are not persisted.
+
+Interactive overwrite retries reuse one job ID and verify the retry URL matches the stored sanitized URL. Batch association and continue-after-failure behavior remain intact. This issue does not add new retry scheduling/resume behavior or processing execution.
+
+PR #33 is draft and unmerged. Validate Go quality gates and lint against the exact final PR head before review. Never merge without explicit user approval.
