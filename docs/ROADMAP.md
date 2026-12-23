@@ -124,4 +124,4 @@ No open issues were returned by the live repository query after Issue #30 closed
 
 Interactive overwrite retries reuse one job ID and verify the retry URL matches the stored sanitized URL. Batch association and continue-after-failure behavior remain intact. This issue does not add new retry scheduling/resume behavior or processing execution.
 
-PR #33 is draft and unmerged. Validate Go quality gates and lint against the exact final PR head before review. Never merge without explicit user approval.
+PR #33 is open, ready for review, and unmerged. Validate Go quality gates and lint against the exact final PR head before review. Never merge without explicit user approval.

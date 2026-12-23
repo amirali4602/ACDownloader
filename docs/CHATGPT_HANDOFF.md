@@ -413,6 +413,6 @@ Current task: [Issue #32](https://github.com/amirali4602/ACDownloader/issues/32)
 
 Interactive overwrite retries reuse the original persisted job ID, and the retry URL must match the stored sanitized URL. A declined overwrite is recorded as cancelled. Batch result/input association is retained. Tests cover success, failure, cancellation, initial persistence failure, retry identity, mismatched retry URLs, batch partial failure, deterministic history, and secret redaction.
 
-PR #33 is draft/open/unmerged. Refresh exact-head Go quality gates and lint after the documentation commit; prior lint failures were formatting/typecheck issues that have been corrected in later commits. Do not mark ready until both workflows pass on the same latest head. Never merge without explicit user approval.
+PR #33 is open, ready for review, and unmerged. Refresh exact-head Go quality gates and lint after the documentation commit; prior lint failures were formatting/typecheck issues that have been corrected in later commits. Do not mark ready until both workflows pass on the same latest head. Never merge without explicit user approval.
 
 Out of scope: new retry/resume scheduling, processing execution, SQLite, GUI, or media reconstruction. Preserve all evidence rules: do not infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization. Update all project docs and leave a new continuation prompt after substantial work.

@@ -111,4 +111,4 @@ adobeconnectdl --jobs-dir ./acdownloader-jobs jobs list
 adobeconnectdl --jobs-dir ./acdownloader-jobs download <recording-url>
 ```
 
-Recording URL userinfo, query values and fragments are removed before persistence. Raw error messages are not stored. Interactive overwrite retries reuse the same job ID. PR #33 is open and under development; refresh its status before assuming this feature is merged.
+Recording URL userinfo, query values and fragments are removed before persistence. Raw error messages are not stored. Interactive overwrite retries reuse the same job ID. PR #33 is open and ready for review; the feature is not available on main until merged.

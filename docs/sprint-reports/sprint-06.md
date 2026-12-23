@@ -183,4 +183,4 @@ Delivered in the current draft:
 - Default storage uses the platform user config directory; root `--jobs-dir` allows explicit override.
 - Tests cover success/failure/cancellation, persistence failure, retry identity and URL binding, partial batch failure, ordering, and secret redaction.
 
-PR #33 remains draft/open/unmerged. Exact-head Go quality gates and lint must pass before review. No new retry scheduler, processing executor, SQLite backend, GUI or FLV/F4V reconstruction is included.
+PR #33 remains open, ready for review, and unmerged. Exact-head Go quality gates and lint must pass before review. No new retry scheduler, processing executor, SQLite backend, GUI or FLV/F4V reconstruction is included.

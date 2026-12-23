@@ -414,6 +414,6 @@ The next task is [Issue #32](https://github.com/amirali4602/ACDownloader/issues/
 
 Interactive overwrite retries reuse the original job ID and are bound to the same sanitized recording URL. Declining overwrite leaves that attempt cancelled. Batch results preserve input order and each attempted recording has a separate job record.
 
-At this documentation checkpoint the PR head is `6e47d17454b88a187f944c90f177c7e0d102a120`. Refresh GitHub Actions for the exact latest PR head after this docs commit; do not claim checks passed until both Go quality gates and lint finish on the final head. PR #33 is draft/open/unmerged. Issue #32 remains open. Never merge without explicit user approval.
+At this documentation checkpoint the PR head is `6e47d17454b88a187f944c90f177c7e0d102a120`. Refresh GitHub Actions for the exact latest PR head after this docs commit; do not claim checks passed until both Go quality gates and lint finish on the final head. PR #33 is open, ready for review, and unmerged. Issue #32 remains open. Never merge without explicit user approval.
 
 Scope exclusions: no new retry scheduler/resume policy, processing-stage executor, SQLite, GUI, or FLV/F4V reconstruction. Never infer segment order, clock mapping, stream identity or synchronization.
