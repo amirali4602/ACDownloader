@@ -325,4 +325,3 @@ func recheckDestination(path string, original os.FileInfo, existed, overwrite bo
 	}
 	return nil
 }
-
