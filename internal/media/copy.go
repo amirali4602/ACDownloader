@@ -16,7 +16,7 @@ import (
 const (
 	defaultCopyMaxBytes int64 = 32 << 30
 	maxCopyMaxBytes     int64 = 128 << 30
-	copyBufferSize      = 128 << 10
+	copyBufferSize            = 128 << 10
 )
 
 var (
