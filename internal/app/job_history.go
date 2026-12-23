@@ -8,6 +8,7 @@ import (
 	"github.com/amirali4602/ACDownloader/internal/jobs"
 )
 
+// JobHistoryStore is the read-only persistence contract used by job history queries.
 type JobHistoryStore interface {
 	List(context.Context) ([]jobs.Job, error)
 	Load(context.Context, string) (jobs.Job, error)

@@ -125,3 +125,22 @@ func TestTrackedDownloadRetryReusesExistingJobID(t *testing.T) {
 		t.Fatalf("unexpected retried job state: %#v", job.Acquisition)
 	}
 }
+
+func TestTrackedDownloadRejectsRetryWithDifferentRecordingURL(t *testing.T) {
+	store, err := jobs.NewStore(t.TempDir())
+	if err != nil { t.Fatal(err) }
+	job, err := jobs.New("https://example.com/original", "original", "", "", time.Now())
+	if err != nil { t.Fatal(err) }
+	if err := store.Save(context.Background(), job); err != nil { t.Fatal(err) }
+	fake := &fakeRecordingDownloader{}
+	service, err := NewTrackedDownloadService(fake, store, time.Now)
+	if err != nil { t.Fatal(err) }
+	result, err := service.DownloadBatch(context.Background(), DownloadRequest{
+		URLs: []string{"https://example.com/different"}, JobIDs: []string{job.ID}, Concurrency: 1,
+	})
+	if !errors.Is(err, ErrBatchFailed) { t.Fatalf("batch error = %v", err) }
+	if len(result.Items) != 1 || result.Items[0].Err == nil { t.Fatalf("unexpected result: %#v", result) }
+	fake.mu.Lock()
+	defer fake.mu.Unlock()
+	if len(fake.calls) != 0 { t.Fatalf("download started with mismatched job identity: %#v", fake.calls) }
+}
