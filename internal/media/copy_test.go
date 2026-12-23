@@ -115,6 +115,7 @@ func TestPublishValidatedCopyRejectsUnsafePathsAndAliases(t *testing.T) {
 	}{
 		{name: "same path", destination: source},
 		{name: "missing parent", destination: filepath.Join(root, "missing", "out.mp4")},
+		{name: "wrong extension", destination: filepath.Join(root, "out.mkv")},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			_, err := PublishValidatedCopy(context.Background(), source, test.destination,
@@ -154,6 +155,33 @@ func TestPublishValidatedCopyRejectsSymlinkSourceAndSizeLimit(t *testing.T) {
 	if _, err := PublishValidatedCopy(context.Background(), source, filepath.Join(root, "out.mp4"),
 		probe, testExpectation(), false, 2); !errors.Is(err, ErrCopyTooLarge) {
 		t.Fatalf("size-limit error = %v, want ErrCopyTooLarge", err)
+	}
+}
+
+func TestPublishValidatedCopyRejectsDestinationSymlinkAndProbeFailure(t *testing.T) {
+	root := t.TempDir()
+	source := filepath.Join(root, "source.mp4")
+	if err := os.WriteFile(source, []byte("source bytes"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	destination := filepath.Join(root, "destination.mp4")
+	if err := os.WriteFile(destination, []byte("keep"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(root, "link.mp4")
+	if err := os.Symlink(destination, link); err != nil {
+		t.Skipf("symlink creation unavailable: %v", err)
+	}
+	probe := copyTestProbe(t)
+	if _, err := PublishValidatedCopy(context.Background(), source, link, probe, testExpectation(), true, 0); err == nil {
+		t.Fatal("symlink destination unexpectedly accepted")
+	}
+
+	t.Setenv(mediaProbeEnv, `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[`)
+	_, err := PublishValidatedCopy(context.Background(), source, filepath.Join(t.TempDir(), "out.mp4"),
+		probe, testExpectation(), false, 0)
+	if !errors.Is(err, ErrValidationFailed) {
+		t.Fatalf("source probe failure = %v, want ErrValidationFailed", err)
 	}
 }
 
