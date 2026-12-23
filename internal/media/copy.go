@@ -64,6 +64,9 @@ func PublishValidatedCopy(
 		filepath.Clean(sourcePath) == filepath.Clean(destinationPath) {
 		return CopyResult{}, ErrCopyInvalidRequest
 	}
+	if err := validateDestinationDirectory(filepath.Dir(sourcePath)); err != nil {
+		return CopyResult{}, ErrCopyInvalidRequest
+	}
 	sourceInfo, err := lstatRegular(sourcePath)
 	if err != nil || sourceInfo.Size() <= 0 || sourceInfo.Size() > maxBytes {
 		if sourceInfo != nil && sourceInfo.Size() > maxBytes {
@@ -99,6 +102,9 @@ func PublishValidatedCopy(
 	if err != nil {
 		return CopyResult{}, err
 	}
+	if err := validateDestinationDirectory(filepath.Dir(sourcePath)); err != nil {
+		return CopyResult{}, ErrCopySourceChanged
+	}
 	currentSourceInfo, err := lstatRegular(sourcePath)
 	if err != nil || !os.SameFile(sourceInfo, currentSourceInfo) {
 		return CopyResult{}, ErrCopySourceChanged
@@ -117,6 +123,10 @@ func PublishValidatedCopy(
 	temporaryPath := temporary.Name()
 	defer func() { _ = os.Remove(temporaryPath) }()
 
+	if err := validateDestinationDirectory(filepath.Dir(sourcePath)); err != nil {
+		_ = temporary.Close()
+		return CopyResult{}, ErrCopySourceChanged
+	}
 	input, err := os.Open(sourcePath)
 	if err != nil {
 		_ = temporary.Close()
@@ -187,6 +197,9 @@ func PublishValidatedCopy(
 	if err := ctx.Err(); err != nil {
 		return CopyResult{}, err
 	}
+	if err := validateDestinationDirectory(destinationDir); err != nil {
+		return CopyResult{}, ErrCopyInvalidRequest
+	}
 	if err := recheckDestination(destinationPath, destinationInfo, destinationExists, overwrite); err != nil {
 		return CopyResult{}, err
 	}
@@ -220,6 +233,9 @@ func digestFile(ctx context.Context, path string, maxBytes int64) (string, int64
 	if err := ctx.Err(); err != nil {
 		return "", 0, err
 	}
+	if err := validateDestinationDirectory(filepath.Dir(path)); err != nil {
+		return "", 0, ErrCopyInvalidRequest
+	}
 	info, err := lstatRegular(path)
 	if err != nil || info.Size() < 0 || info.Size() > maxBytes {
 		return "", 0, ErrCopyInvalidRequest
@@ -231,6 +247,10 @@ func digestFile(ctx context.Context, path string, maxBytes int64) (string, int64
 	defer file.Close()
 	openedInfo, err := file.Stat()
 	if err != nil || !os.SameFile(info, openedInfo) {
+		return "", 0, ErrCopySourceChanged
+	}
+	currentInfo, err := lstatRegular(path)
+	if err != nil || !os.SameFile(info, currentInfo) {
 		return "", 0, ErrCopySourceChanged
 	}
 	hash := sha256.New()
