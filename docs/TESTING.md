@@ -169,3 +169,13 @@ The root Go quality-gates and lint workflows also run on the PR. Always verify a
 The adapter tests cover independent acquisition/processing state, omission of URLs/paths/raw diagnostics, safe display-name handling, generic storage errors, missing jobs and unavailable history. Frontend tests cover the initial populated view, independent stage display, empty history, safe storage errors and explicit refresh.
 
 Manual acceptance still required: launch the Windows binary on a supported interactive Windows desktop and verify initial empty/populated history, selecting a job, refreshing, and the separate stage statuses. CI compilation is not evidence that the native window successfully starts. macOS/Linux native builds are not currently validated; their prerequisites are documented in `desktop/README.md`.
+
+
+### Verified Sprint 7 CI checkpoint
+
+At PR head `76629bf625874755e1e45310f47bacedde4ed2b2`, all required workflows passed:
+- [Desktop (Wails + React)](https://github.com/amirali4602/ACDownloader/actions/runs/51368701288) — frontend behavior tests, TypeScript/Vite production build, Go adapter race tests, vet, Go dependency license report, and native Windows build.
+- [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51368701230).
+- [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51368701193).
+
+The Windows build compiled successfully. Interactive GUI startup and visual rendering still require a manual smoke test; do not treat compilation as proof of successful launch.

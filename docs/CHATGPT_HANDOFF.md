@@ -458,7 +458,7 @@ You are continuing ACDownloader at https://github.com/amirali4602/ACDownloader.
 Refresh live `main` SHA, PR #35 state/head SHA, Issue #34 state, open issues/PRs, and GitHub Actions for the exact latest PR head. Read `PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/RETRY_AND_JOB_LIFECYCLE.md`, `docs/sprint-reports/sprint-06.md`, and `docs/sprint-reports/sprint-07.md`.
 
 ### User approval and current work
-The user explicitly approved Issue #34. [Draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35) is open on `feat/sprint-07-wails-job-history`; it implements the first Wails + React/TypeScript read-only job-history slice. Initial implementation head before the docs sync was `0e2cc7e0051bee01537949043a3b6e2d04a3f3a7`. Refresh the latest head and validate all checks on that exact SHA.
+The user explicitly approved Issue #34. [Draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35) is open on `feat/sprint-07-wails-job-history`; it implements the first Wails + React/TypeScript read-only job-history slice. Current PR head: `76629bf625874755e1e45310f47bacedde4ed2b2`. All three workflows passed on exact PR head `76629bf625874755e1e45310f47bacedde4ed2b2`: [Desktop](https://github.com/amirali4602/ACDownloader/actions/runs/51368701288), [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51368701230), and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51368701193). The native Windows binary compiled successfully. An interactive GUI startup smoke test remains a manual acceptance check.
 
 ### Implementation summary
 - Separate `desktop/` Go module: Go 1.26.0+, Wails v3.1.0. Root CLI remains on Go 1.25.
@@ -470,11 +470,11 @@ The user explicitly approved Issue #34. [Draft PR #35](https://github.com/amiral
 - Wails v3.1.0 selected because v3 is the stable current major; v2 is in maintenance mode. Go 1.26 is required by v3, so the desktop module is isolated from the existing CLI module. Dependency versions and direct licenses are documented in `desktop/README.md`.
 
 ### Next actions
-1. Inspect PR #35 diff and check all three workflows against the current exact head SHA.
-2. Fix failures and security/design issues; update docs and rerun checks after every head change.
-3. Review the generated bindings path/API and run a Windows native app smoke test if an interactive environment is available. The current CI build alone does not prove GUI startup.
-4. Keep PR #35 draft until the acceptance criteria are met; then ask the user before marking ready or merging.
-5. Update the Sprint 7 report, project state and handoff with the final verified head and workflow evidence.
+1. Perform an interactive Windows startup smoke test if a suitable desktop environment is available. CI proves the binary compiles, not that a window launches and renders correctly.
+2. Review the final PR #35 diff and confirm the read-only UI meets Issue #34 acceptance criteria.
+3. If any change is made, update the docs and re-run all three workflows against the new exact head SHA.
+4. Keep PR #35 draft until the smoke test/review is complete. Ask the user before marking it ready or merging.
+5. Do not start download controls, retry/resume, or media processing under this issue.
 
 ### Non-negotiable constraints
 - Never merge a PR without explicit user approval.
