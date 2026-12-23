@@ -158,7 +158,7 @@ func publishValidatedCopy(
 	}
 
 	copyHash := sha256.New()
-	writer := io.Writer(io.MultiWriter(temporary, copyHash))
+	writer := io.MultiWriter(temporary, copyHash)
 	if afterFirstWrite != nil {
 		writer = &firstWriteCallbackWriter{writer: writer, callback: afterFirstWrite}
 	}
