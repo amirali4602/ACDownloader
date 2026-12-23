@@ -16,7 +16,7 @@ import (
 const (
 	defaultCopyMaxBytes int64 = 32 << 30
 	maxCopyMaxBytes     int64 = 128 << 30
-	copyBufferSize           = 128 << 10
+	copyBufferSize      = 128 << 10
 )
 
 var (
@@ -131,7 +131,11 @@ func PublishValidatedCopy(
 	}
 
 	copyHash := sha256.New()
-	written, err := io.CopyBuffer(io.MultiWriter(temporary, copyHash), io.LimitReader(contextReader{ctx: ctx, reader: input}, maxBytes+1), make([]byte, copyBufferSize))
+	written, err := io.CopyBuffer(
+		io.MultiWriter(temporary, copyHash),
+		io.LimitReader(contextReader{ctx: ctx, reader: input}, maxBytes+1),
+		make([]byte, copyBufferSize),
+	)
 	if err != nil {
 		_ = temporary.Close()
 		if ctx.Err() != nil {
@@ -226,7 +230,11 @@ func digestFile(ctx context.Context, path string, maxBytes int64) (string, int64
 		return "", 0, ErrCopySourceChanged
 	}
 	hash := sha256.New()
-	written, err := io.CopyBuffer(hash, io.LimitReader(contextReader{ctx: ctx, reader: file}, maxBytes+1), make([]byte, copyBufferSize))
+	written, err := io.CopyBuffer(
+		hash,
+		io.LimitReader(contextReader{ctx: ctx, reader: file}, maxBytes+1),
+		make([]byte, copyBufferSize),
+	)
 	if err != nil {
 		if ctx.Err() != nil {
 			return "", 0, ctx.Err()
@@ -254,7 +262,7 @@ func validateDestinationDirectory(directory string) error {
 	volume := filepath.VolumeName(directory)
 	current := volume + string(filepath.Separator)
 	rest := strings.TrimPrefix(directory, current)
-	for _, component := range strings.Split(rest, string(filepath.Separator)) {
+	for component := range strings.SplitSeq(rest, string(filepath.Separator)) {
 		if component == "" {
 			continue
 		}
