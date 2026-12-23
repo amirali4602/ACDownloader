@@ -173,7 +173,9 @@ func TestPublishValidatedCopyRejectsDestinationSymlinkAndProbeFailure(t *testing
 		t.Skipf("symlink creation unavailable: %v", err)
 	}
 	probe := copyTestProbe(t)
-	if _, err := PublishValidatedCopy(context.Background(), source, link, probe, testExpectation(), true, 0); err == nil {
+	if _, err := PublishValidatedCopy(
+		context.Background(), source, link, probe, testExpectation(), true, 0,
+	); err == nil {
 		t.Fatal("symlink destination unexpectedly accepted")
 	}
 
