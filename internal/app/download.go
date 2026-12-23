@@ -8,9 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/amirali4602/ACDownloader/internal/jobs"
-
 	"github.com/amirali4602/ACDownloader/internal/downloader"
+	"github.com/amirali4602/ACDownloader/internal/jobs"
 )
 
 var (

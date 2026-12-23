@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amirali4602/ACDownloader/internal/downloader"
 	"github.com/amirali4602/ACDownloader/internal/jobs"
 )
 
@@ -76,5 +75,23 @@ func TestTrackedDownloadPersistsCancellation(t *testing.T) {
 	}
 }
 
-var _ RecordingDownloader = (*fakeRecordingDownloader)(nil)
-var _ = downloader.Result{}
+
+type failingJobPersister struct{}
+
+func (failingJobPersister) Save(context.Context, jobs.Job) error {
+	return errors.New("synthetic persistence failure")
+}
+
+func TestTrackedDownloadDoesNotStartWhenInitialPersistenceFails(t *testing.T) {
+	fake := &fakeRecordingDownloader{}
+	service, err := NewTrackedDownloadService(fake, failingJobPersister{}, time.Now)
+	if err != nil { t.Fatal(err) }
+	result, err := service.DownloadBatch(context.Background(), DownloadRequest{
+		URLs: []string{"https://example.com/recording"}, Concurrency: 1,
+	})
+	if !errors.Is(err, ErrBatchFailed) { t.Fatalf("batch error = %v", err) }
+	if len(result.Items) != 1 || result.Items[0].Err == nil { t.Fatalf("unexpected result: %#v", result) }
+	fake.mu.Lock()
+	defer fake.mu.Unlock()
+	if len(fake.calls) != 0 { t.Fatalf("download started despite persistence failure: %#v", fake.calls) }
+}

@@ -17,7 +17,6 @@ import (
 	"github.com/amirali4602/ACDownloader/internal/app"
 	"github.com/amirali4602/ACDownloader/internal/downloader"
 	"github.com/amirali4602/ACDownloader/internal/mp4box"
-	"github.com/amirali4602/ACDownloader/internal/jobs"
 	"github.com/amirali4602/ACDownloader/internal/version"
 )
 
