@@ -10,21 +10,21 @@ vi.mock('./services/jobHistory', () => ({
 }))
 
 const summary = {
-  ID: '0123456789abcdef0123456789abcdef',
-  Name: 'Lecture 01',
-  AcquisitionStatus: 'succeeded',
-  ProcessingStatus: 'pending',
-  CreatedAt: '2026-12-23T12:00:00Z',
-  UpdatedAt: '2026-12-23T12:02:00Z',
+  id: '0123456789abcdef0123456789abcdef',
+  name: 'Lecture 01',
+  acquisitionStatus: 'succeeded',
+  processingStatus: 'pending',
+  createdAt: '2026-12-23T12:00:00Z',
+  updatedAt: '2026-12-23T12:02:00Z',
 }
 
 const details = {
-  ID: summary.ID,
-  Name: summary.Name,
-  Acquisition: { Status: 'succeeded', Attempts: 1, UpdatedAt: summary.UpdatedAt },
-  Processing: { Status: 'pending', Attempts: 0, UpdatedAt: summary.CreatedAt },
-  CreatedAt: summary.CreatedAt,
-  UpdatedAt: summary.UpdatedAt,
+  id: summary.id,
+  name: summary.name,
+  acquisition: { status: 'succeeded', attempts: 1, updatedAt: summary.updatedAt },
+  processing: { status: 'pending', attempts: 0, updatedAt: summary.createdAt },
+  createdAt: summary.createdAt,
+  updatedAt: summary.updatedAt,
 }
 
 describe('job history screen', () => {

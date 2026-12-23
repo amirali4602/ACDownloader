@@ -1,29 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getJob, listJobs } from './services/jobHistory'
 
-type JobSummary = {
-  ID: string
-  Name: string
-  AcquisitionStatus: string
-  ProcessingStatus: string
-  CreatedAt: string
-  UpdatedAt: string
-}
-
-type Stage = {
-  Status: string
-  Attempts: number
-  UpdatedAt: string
-}
-
-type JobDetails = {
-  ID: string
-  Name: string
-  Acquisition: Stage
-  Processing: Stage
-  CreatedAt: string
-  UpdatedAt: string
-}
+type JobSummary = NonNullable<Awaited<ReturnType<typeof listJobs>>>[number]
+type JobDetails = Awaited<ReturnType<typeof getJob>>
+type Stage = JobDetails['acquisition']
 
 function formatDate(value: string) {
   const date = new Date(value)
@@ -51,7 +31,7 @@ export default function App() {
 
   const loadDetails = useCallback(async (id: string) => {
     try {
-      const details = await getJob(id) as JobDetails
+      const details = await getJob(id)
       setSelected(details)
       setSelectedID(id)
       setError('')
@@ -67,7 +47,7 @@ export default function App() {
     setRefreshing(!isInitial)
     setError('')
     try {
-      const nextJobs = await listJobs() as JobSummary[]
+      const nextJobs = (await listJobs()) ?? []
       setJobs(nextJobs)
       if (nextJobs.length === 0) {
         setSelected(null)
@@ -75,7 +55,7 @@ export default function App() {
         setError('')
         return
       }
-      const nextSelectedID = nextJobs.some((job) => job.ID === selectedID)
+      const nextSelectedID = nextJobs.some((job) => job.id === selectedID)
         ? selectedID
         : nextJobs[0].ID
       await loadDetails(nextSelectedID)
@@ -135,17 +115,17 @@ export default function App() {
             <div className="job-list">
               {jobs.map((job) => (
                 <button
-                  className={`job-row ${selectedID === job.ID ? 'job-row--selected' : ''}`}
-                  key={job.ID}
+                  className={`job-row ${selectedID === job.id ? 'job-row--selected' : ''}`}
+                  key={job.id}
                   type="button"
-                  onClick={() => void loadDetails(job.ID)}
-                  aria-pressed={selectedID === job.ID}
+                  onClick={() => void loadDetails(job.id)}
+                  aria-pressed={selectedID === job.id}
                 >
-                  <span className="job-row-title">{job.Name}</span>
-                  <span className="job-row-date">{formatDate(job.CreatedAt)}</span>
+                  <span className="job-row-title">{job.name}</span>
+                  <span className="job-row-date">{formatDate(job.createdAt)}</span>
                   <span className="job-row-statuses">
-                    <span className={statusClass(job.AcquisitionStatus)}>Acquisition {statusLabel(job.AcquisitionStatus)}</span>
-                    <span className={statusClass(job.ProcessingStatus)}>Processing {statusLabel(job.ProcessingStatus)}</span>
+                    <span className={statusClass(job.acquisitionStatus)}>Acquisition {statusLabel(job.acquisitionStatus)}</span>
+                    <span className={statusClass(job.processingStatus)}>Processing {statusLabel(job.processingStatus)}</span>
                   </span>
                 </button>
               ))}
@@ -168,20 +148,20 @@ export default function App() {
               <div className="detail-heading">
                 <div>
                   <p className="eyebrow">JOB DETAILS</p>
-                  <h2>{selected.Name}</h2>
-                  <p className="job-id">ID · {selected.ID}</p>
+                  <h2>{selected.name}</h2>
+                  <p className="job-id">ID · {selected.id}</p>
                 </div>
-                <span className="updated-label">Updated {formatDate(selected.UpdatedAt)}</span>
+                <span className="updated-label">Updated {formatDate(selected.updatedAt)}</span>
               </div>
 
               <div className="stage-grid">
-                <StageCard title="Acquisition" stage={selected.Acquisition} />
-                <StageCard title="Processing" stage={selected.Processing} />
+                <StageCard title="Acquisition" stage={selected.acquisition} />
+                <StageCard title="Processing" stage={selected.processing} />
               </div>
 
               <div className="metadata-card">
-                <div><span>Created</span><strong>{formatDate(selected.CreatedAt)}</strong></div>
-                <div><span>Last updated</span><strong>{formatDate(selected.UpdatedAt)}</strong></div>
+                <div><span>Created</span><strong>{formatDate(selected.createdAt)}</strong></div>
+                <div><span>Last updated</span><strong>{formatDate(selected.updatedAt)}</strong></div>
               </div>
               <p className="safety-note">Job history is read-only. A successful download does not mean media processing is complete.</p>
             </>
@@ -198,15 +178,15 @@ function StageCard({ title, stage }: { title: string; stage: Stage }) {
     <article className="stage-card">
       <div className="stage-card-heading">
         <h3>{title}</h3>
-        <span className={statusClass(stage.Status)}>{statusLabel(stage.Status)}</span>
+        <span className={statusClass(stage.status)}>{statusLabel(stage.status)}</span>
       </div>
       <div className="stage-metric">
         <span>Attempts</span>
-        <strong>{stage.Attempts}</strong>
+        <strong>{stage.attempts}</strong>
       </div>
       <div className="stage-metric">
         <span>Stage updated</span>
-        <strong>{formatDate(stage.UpdatedAt)}</strong>
+        <strong>{formatDate(stage.updatedAt)}</strong>
       </div>
     </article>
   )
