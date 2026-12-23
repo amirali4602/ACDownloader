@@ -60,7 +60,8 @@ func PublishValidatedCopy(
 		return CopyResult{}, ErrCopyInvalidRequest
 	}
 	destinationPath, err := filepath.Abs(destination)
-	if err != nil || filepath.Clean(sourcePath) == filepath.Clean(destinationPath) {
+	if err != nil || strings.ToLower(filepath.Ext(destinationPath)) != ".mp4" ||
+		filepath.Clean(sourcePath) == filepath.Clean(destinationPath) {
 		return CopyResult{}, ErrCopyInvalidRequest
 	}
 	sourceInfo, err := lstatRegular(sourcePath)
