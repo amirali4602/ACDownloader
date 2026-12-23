@@ -91,6 +91,10 @@ func PublishValidatedCopy(
 	if err != nil {
 		return CopyResult{}, err
 	}
+	currentSourceInfo, err := lstatRegular(sourcePath)
+	if err != nil || !os.SameFile(sourceInfo, currentSourceInfo) {
+		return CopyResult{}, ErrCopySourceChanged
+	}
 	initialDigest, initialSize, err := digestFile(ctx, sourcePath, maxBytes)
 	if err != nil {
 		return CopyResult{}, err
@@ -148,6 +152,10 @@ func PublishValidatedCopy(
 
 	copyDigest := hex.EncodeToString(copyHash.Sum(nil))
 	if copyDigest != initialDigest {
+		return CopyResult{}, ErrCopySourceChanged
+	}
+	currentSourceInfo, err = lstatRegular(sourcePath)
+	if err != nil || !os.SameFile(sourceInfo, currentSourceInfo) {
 		return CopyResult{}, ErrCopySourceChanged
 	}
 	finalDigest, finalSize, err := digestFile(ctx, sourcePath, maxBytes)
