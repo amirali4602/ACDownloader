@@ -40,7 +40,9 @@ func publishTestRoot(t *testing.T, names ...string) string {
 
 func TestPublishMP4UsesFreshPlanAndPublishesBytePreservingCopy(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
-	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mov,mp4,m4a","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	payload := `{"format":{"format_name":"mov,mp4,m4a","duration":"12.5"},` +
+		`"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+	t.Setenv(inspectHelperOutput, payload)
 	root := publishTestRoot(t, "lecture.mp4")
 	source := filepath.Join(root, "lecture.mp4")
 	destinationDir := t.TempDir()
@@ -90,10 +92,10 @@ func TestPublishMP4BlocksAmbiguousAndIncompleteEvidence(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
 	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
 	for _, test := range []struct {
-		name      string
-		files     []string
-		ffprobe   string
-		wantCode  string
+		name     string
+		files    []string
+		ffprobe  string
+		wantCode string
 	}{
 		{name: "multiple MP4 candidates", files: []string{"lecture.mp4", "second.mp4"}, wantCode: "candidate_not_authorized"},
 		{name: "missing ffprobe", files: []string{"lecture.mp4"}, ffprobe: filepath.Join(t.TempDir(), "missing-ffprobe"), wantCode: "inspection_incomplete"},
