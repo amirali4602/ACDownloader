@@ -362,3 +362,12 @@ Post-merge Lint passed on merge SHA `6c556d5e24484cd7ba12690a1f1e345e351bc260`: 
 Next task: [Issue #30](https://github.com/amirali4602/ACDownloader/issues/30), “Publish a validated MP4 copy from existing recording assets.” Create a new branch from current main. Rebuild inspection/plan at execution time and accept only one eligible plan-authorized MP4 with complete evidence and explicit container/stream expectations. Validate source with FFprobe, copy bytes to a unique temporary sibling using bounded cancellable streaming, compute and verify digest/byte count, validate staged output with FFprobe, then atomically publish. Preserve source and any existing destination on failure; require explicit overwrite. Reject symlinks, path escapes, non-regular files, destination/source aliasing and ambiguous candidates. Keep the report deterministic/versioned/sanitized.
 
 Do not invoke FFmpeg, remux, transcode, trim, concatenate, extract archives or reconstruct FLV/F4V. Never infer segment ordering, clock mapping, stream identity or synchronization. Test source mutation, cancellation, temp cleanup, overwrite behavior, digest equality and cross-platform atomic publication. Use GitHub Actions and verify exact SHAs. Never merge a PR without my explicit approval. Keep docs synchronized and leave a new continuation prompt at the end.
+
+
+## Current work — Issue #30 (2026-12-23)
+
+Branch: `feat/sprint-06-publish-validated-mp4-copy`, based on main `ecf68896fd358303c6558e9f4469b3db440bda86`.
+
+Implemented so far: `internal/media/copy.go` adds validated byte-preserving MP4 publication; `internal/app/publish.go` adds a fresh-plan-gated service; `cmd/publish.go` adds `publish-mp4`; tests were added in media/app/cmd. CI has not yet been run on this branch. Refresh latest branch head and create/refresh a draft PR to run GitHub Actions. Review for gofmt, compile errors, security edge cases, and exact-head CI.
+
+Preserve Issue #30 invariants: validate fresh complete evidence and exactly one plan-authorized MP4; require explicit MP4 container/stream expectations; validate source with FFprobe; bounded cancellable byte copy to temporary sibling; compare source/copy/staged SHA-256 and byte count; validate staged output with FFprobe; atomic publication; no overwrite without explicit opt-in; preserve source and existing destination on failure; reject symlinks, unsafe paths and aliases. No FFmpeg, transformation, archive extraction or FLV/F4V reconstruction. Never merge without explicit user approval.
