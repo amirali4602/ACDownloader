@@ -254,7 +254,15 @@ func TestDownloadOneWithOverwriteAccepted(t *testing.T) {
 			result app.DownloadBatchResult
 			err    error
 		}{
-			{result: app.DownloadBatchResult{Items: []app.DownloadItemResult{{JobID: "existing-job", Err: downloader.ErrDirectoryExists}}}, err: downloader.ErrDirectoryExists},
+			{
+				result: app.DownloadBatchResult{
+					Items: []app.DownloadItemResult{{
+						JobID: "existing-job",
+						Err:   downloader.ErrDirectoryExists,
+					}},
+				},
+				err: downloader.ErrDirectoryExists,
+			},
 			{result: app.DownloadBatchResult{Items: []app.DownloadItemResult{{JobID: "existing-job", Result: want}}}},
 		},
 	}

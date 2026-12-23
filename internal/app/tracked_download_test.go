@@ -216,3 +216,47 @@ func TestTrackedDownloadRejectsRetryWithDifferentRecordingURL(t *testing.T) {
 		t.Fatalf("download started with mismatched job identity: %#v", fake.calls)
 	}
 }
+
+
+func TestTrackedDownloadBatchPersistsEachInputAndPartialFailure(t *testing.T) {
+	store, err := jobs.NewStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	fake := &fakeRecordingDownloader{failURL: "https://example.com/fail"}
+	service, err := NewTrackedDownloadService(fake, store, time.Now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := service.DownloadBatch(context.Background(), DownloadRequest{
+		URLs: []string{
+			"https://example.com/success",
+			"https://example.com/fail",
+		},
+		Concurrency: 2,
+	})
+	if !errors.Is(err, ErrBatchFailed) {
+		t.Fatalf("batch error = %v", err)
+	}
+	if len(result.Items) != 2 || result.Items[0].JobID == "" || result.Items[1].JobID == "" {
+		t.Fatalf("missing persisted job identities: %#v", result.Items)
+	}
+	if result.Items[0].JobID == result.Items[1].JobID {
+		t.Fatal("batch inputs must have distinct job IDs")
+	}
+	success, err := store.Load(context.Background(), result.Items[0].JobID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	failure, err := store.Load(context.Background(), result.Items[1].JobID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if success.Acquisition.Status != jobs.StatusSucceeded {
+		t.Fatalf("success status = %s", success.Acquisition.Status)
+	}
+	if failure.Acquisition.Status != jobs.StatusFailed ||
+		failure.Acquisition.LastErrorCode != "download_failed" {
+		t.Fatalf("failure state = %#v", failure.Acquisition)
+	}
+}
