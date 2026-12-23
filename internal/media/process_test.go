@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	mediaModeEnv        = "ACDOWNLOADER_TEST_MEDIA_MODE"
-	mediaProbeEnv       = "ACDOWNLOADER_TEST_MEDIA_PROBE"
+	mediaModeEnv         = "ACDOWNLOADER_TEST_MEDIA_MODE"
+	mediaProbeEnv        = "ACDOWNLOADER_TEST_MEDIA_PROBE"
 	mediaMutationPathEnv = "ACDOWNLOADER_TEST_MEDIA_MUTATION_PATH"
 )
 
