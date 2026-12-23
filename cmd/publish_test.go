@@ -56,7 +56,8 @@ func TestPublishMP4CommandEmitsVersionedJSON(t *testing.T) {
 	if err := json.Unmarshal(output.Bytes(), &report); err != nil {
 		t.Fatalf("command did not emit JSON: %v", err)
 	}
-	if report.SchemaVersion != app.PublishReportSchemaVersion || report.SHA256 == "" || report.OutputName != "published.mp4" {
+	if report.SchemaVersion != app.PublishReportSchemaVersion || report.SHA256 == "" ||
+		report.OutputName != "published.mp4" {
 		t.Fatalf("unexpected publication report: %#v", report)
 	}
 }
