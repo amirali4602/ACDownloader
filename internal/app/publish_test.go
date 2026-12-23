@@ -13,6 +13,8 @@ import (
 	"github.com/amirali4602/ACDownloader/internal/recording"
 )
 
+const publishTestProbeJSON = `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`
+
 func publishTestRequest(root, destination string) PublishRequest {
 	return PublishRequest{
 		Directory:     root,
@@ -99,8 +101,14 @@ func TestPublishMP4BlocksAmbiguousAndIncompleteEvidence(t *testing.T) {
 		ffprobe  string
 		wantCode string
 	}{
-		{name: "multiple MP4 candidates", files: []string{"lecture.mp4", "second.mp4"}, wantCode: "candidate_not_authorized"},
-		{name: "missing ffprobe", files: []string{"lecture.mp4"}, ffprobe: filepath.Join(t.TempDir(), "missing-ffprobe"), wantCode: "inspection_incomplete"},
+		{
+			name: "multiple MP4 candidates", files: []string{"lecture.mp4", "second.mp4"},
+			wantCode: "candidate_not_authorized",
+		},
+		{
+			name: "missing ffprobe", files: []string{"lecture.mp4"},
+			ffprobe: filepath.Join(t.TempDir(), "missing-ffprobe"), wantCode: "inspection_incomplete",
+		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			root := publishTestRoot(t, test.files...)
@@ -124,14 +132,23 @@ func TestPublishMP4BlocksAmbiguousAndIncompleteEvidence(t *testing.T) {
 
 func TestPublishMP4RejectsUnsafeDestinationAndCandidateMismatch(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
-	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	t.Setenv(inspectHelperOutput, publishTestProbeJSON)
 	root := publishTestRoot(t, "lecture.mp4", "notes.txt")
 	for _, test := range []struct {
 		name, candidate, destination, wantCode string
 	}{
-		{name: "destination inside root", candidate: "lecture.mp4", destination: filepath.Join(root, "copy.mp4"), wantCode: "unsafe_destination"},
-		{name: "candidate mismatch", candidate: "notes.txt", destination: filepath.Join(t.TempDir(), "copy.mp4"), wantCode: "candidate_mismatch"},
-		{name: "absolute candidate", candidate: filepath.Join(root, "lecture.mp4"), destination: filepath.Join(t.TempDir(), "copy.mp4"), wantCode: "unsafe_candidate_path"},
+		{
+			name: "destination inside root", candidate: "lecture.mp4",
+			destination: filepath.Join(root, "copy.mp4"), wantCode: "unsafe_destination",
+		},
+		{
+			name: "candidate mismatch", candidate: "notes.txt",
+			destination: filepath.Join(t.TempDir(), "copy.mp4"), wantCode: "candidate_mismatch",
+		},
+		{
+			name: "absolute candidate", candidate: filepath.Join(root, "lecture.mp4"),
+			destination: filepath.Join(t.TempDir(), "copy.mp4"), wantCode: "unsafe_candidate_path",
+		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			request := publishTestRequest(root, test.destination)
@@ -149,7 +166,7 @@ func TestPublishMP4RejectsUnsafeDestinationAndCandidateMismatch(t *testing.T) {
 
 func TestPublishMP4PreservesExistingDestinationUnlessOverwrite(t *testing.T) {
 	t.Setenv(inspectHelperMode, "json")
-	t.Setenv(inspectHelperOutput, `{"format":{"format_name":"mp4","duration":"12.5"},"streams":[{"index":0,"codec_type":"video"},{"index":1,"codec_type":"audio"}]}`)
+	t.Setenv(inspectHelperOutput, publishTestProbeJSON)
 	root := publishTestRoot(t, "lecture.mp4")
 	destination := filepath.Join(t.TempDir(), "existing.mp4")
 	if err := os.WriteFile(destination, []byte("keep previous output"), 0o600); err != nil {
