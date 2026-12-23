@@ -173,3 +173,9 @@ The application download service can optionally persist acquisition lifecycle th
 `JobHistoryService` exposes read-only list/get operations. Listing is newest-first with job ID as a deterministic tie-breaker. Cobra adapters expose `jobs list` and `jobs show <job-id>`; JSON is emitted without raw URLs or diagnostic strings. The default store directory is under `os.UserConfigDir()/AdobeConnectDownloader/jobs`; root `--jobs-dir` supports explicit override.
 
 This integration does not introduce new retry scheduling, resume behavior, processing-stage execution or a new storage backend.
+
+## Current desktop integration boundary — Sprint 7 proposal
+
+The CLI now uses `internal/app.JobHistoryService` for read-only job history over the existing JSON job store. The first proposed desktop vertical slice is [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34): a Wails + React/TypeScript shell that binds to this service and presents a Jobs list and selected-job detail view. Acquisition and processing state must be shown independently. The frontend is presentation only; job persistence, ordering and state semantics remain in Go application/domain layers.
+
+No desktop implementation has started. Before implementation, confirm the issue scope, audit Wails/frontend dependencies and licenses, document platform prerequisites, and ensure the CLI remains unchanged. The first slice excludes download orchestration, retry/resume controls, media processing, authentication and SQLite migration.

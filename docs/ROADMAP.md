@@ -125,3 +125,11 @@ No open issues were returned by the live repository query after Issue #30 closed
 Interactive overwrite retries reuse one job ID and verify the retry URL matches the stored sanitized URL. Batch association and continue-after-failure behavior remain intact. This issue does not add new retry scheduling/resume behavior or processing execution.
 
 PR #33 is open, ready for review, and unmerged. Validate Go quality gates and lint against the exact final PR head before review. Never merge without explicit user approval.
+
+## Authoritative roadmap update — 2026-12-23
+
+Sprint 6 CLI workflows are implemented through [PR #33](https://github.com/amirali4602/ACDownloader/pull/33), merged at `c46dbf663af2035422eced32b23baeead89962af`. Issue #32 is closed. Current CLI surface includes download, inspect, validate, publish-mp4 and read-only job history commands. The persistent job history integration records acquisition separately from processing; a successful download leaves processing pending.
+
+The next planned phase is Sprint 7 (desktop GUI). [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) proposes a narrow first vertical slice: Wails + React/TypeScript desktop shell with a read-only Jobs screen backed by the existing application history service and JSON store. This is a proposal only; implementation must not start until the user confirms the scope. Download controls, retry/resume controls, media processing, authentication and SQLite migration are explicitly excluded.
+
+Post-merge lint passed on PR #33 merge SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). Go quality gates [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) were still running at the last checkpoint; refresh before recording final success.

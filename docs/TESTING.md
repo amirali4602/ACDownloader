@@ -142,3 +142,13 @@ Post-merge validation must be checked against exact merge SHA `33614e4b8f27210a5
 Coverage added for tracked acquisition success, failure with stable error codes, cancellation, initial persistence failure (download must not start), retry with the same job ID, rejection of a retry URL that differs from the stored sanitized URL, and batch partial failure with one persisted record per input. The history service test verifies newest-first ordering and retrieval. CLI tests verify `jobs list` and `jobs show <job-id>` JSON output and confirm query values/fragments are not exposed.
 
 Run Linux unit/race tests, Windows downloader/media/jobs runtime tests, Windows cross-compilation, module/license checks, `go vet ./...`, `go build ./...` and lint against the exact latest PR head.
+
+## Post-merge validation — PR #33 / Issue #32 (2026-12-23)
+
+PR #33 merged as `c46dbf663af2035422eced32b23baeead89962af`. Post-merge lint passed on that exact SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). Go quality gates [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) were still running at the last checkpoint; the Windows downloader runtime job passed. Refresh the workflow and confirm the Linux tests, Windows cross-compilation, vet and build jobs before marking the merge fully validated.
+
+The persistent job-history tests cover acquisition success/failure/cancellation, failure to persist before network work, same-ID overwrite retry, URL mismatch rejection, batch partial failure, newest-first history, CLI JSON output and URL-secret redaction.
+
+## Sprint 7 desktop test proposal — Issue #34
+
+The proposed first desktop slice requires Go tests for the Wails-facing history adapter and its error/empty cases, plus frontend type-check/build and component tests for loading, empty, error, refresh, list selection and separate acquisition/processing status. CI should validate the frontend build and Go code. Platform-specific Wails native dependencies must be explicit in the CI matrix and documentation; do not silently omit unsupported targets.

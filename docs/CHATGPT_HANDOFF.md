@@ -416,3 +416,33 @@ Interactive overwrite retries reuse the original persisted job ID, and the retry
 PR #33 is open, ready for review, and unmerged. Refresh exact-head Go quality gates and lint after the documentation commit; prior lint failures were formatting/typecheck issues that have been corrected in later commits. Do not mark ready until both workflows pass on the same latest head. Never merge without explicit user approval.
 
 Out of scope: new retry/resume scheduling, processing execution, SQLite, GUI, or media reconstruction. Preserve all evidence rules: do not infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization. Update all project docs and leave a new continuation prompt after substantial work.
+
+## Latest continuation prompt — Sprint 7 proposal (2026-12-23)
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+### Refresh first
+Refresh live `main` SHA, open issues/PRs, Issue #34 state, and GitHub Actions for the exact latest `main` commit. Read `PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/RETRY_AND_JOB_LIFECYCLE.md`, and `docs/sprint-reports/sprint-06.md`.
+
+### Completed
+- [PR #31](https://github.com/amirali4602/ACDownloader/pull/31) / Issue #30: plan-gated byte-preserving MP4 publication.
+- [PR #33](https://github.com/amirali4602/ACDownloader/pull/33) / Issue #32: persistent CLI acquisition job history.
+- PR #33 merged as `c46dbf663af2035422eced32b23baeead89962af`; Issue #32 is closed.
+- Post-merge lint passed: https://github.com/amirali4602/ACDownloader/actions/runs/51359098494.
+- Post-merge Go quality gates: https://github.com/amirali4602/ACDownloader/actions/runs/51359098479. At the last checkpoint Windows downloader runtime passed and Linux tests had passed; Windows cross-compilation was running. Refresh and record the final exact-SHA conclusion.
+
+### Next proposed task
+[Issue #34 — Wails desktop shell with read-only job history](https://github.com/amirali4602/ACDownloader/issues/34).
+
+Scope: a minimal Wails + React/TypeScript desktop app, showing persisted jobs and selected job details through typed bindings to the existing `internal/app.JobHistoryService` and JSON store. Separate acquisition and processing statuses. Explicit refresh and loading/empty/error states. No download controls, retries, media processing, authentication, or SQLite migration.
+
+No implementation has started. Confirm the scope with the user before creating a feature branch or writing code. Keep the frontend thin and reuse application services. Audit dependencies/licenses and document platform prerequisites.
+
+### Non-negotiable constraints
+- Never merge a PR without explicit user approval.
+- Use GitHub Actions for validation when local Go is unavailable; verify checks against exact commit SHAs.
+- Do not infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization.
+- Do not claim acquisition success means processing is complete.
+- Preserve sanitized URLs and stable error codes; do not expose credentials or signed URL values.
+- Keep README, project state, roadmap, architecture, testing, supported-recordings, sprint reports and handoff synchronized.
+- End substantial sessions with a ready-to-paste continuation prompt.

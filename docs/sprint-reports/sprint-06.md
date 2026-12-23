@@ -184,3 +184,22 @@ Delivered in the current draft:
 - Tests cover success/failure/cancellation, persistence failure, retry identity and URL binding, partial batch failure, ordering, and secret redaction.
 
 PR #33 remains open, ready for review, and unmerged. Exact-head Go quality gates and lint must pass before review. No new retry scheduler, processing executor, SQLite backend, GUI or FLV/F4V reconstruction is included.
+
+## Sprint 6 completion — Issue #32 / PR #33 (2026-12-23)
+
+[PR #33](https://github.com/amirali4602/ACDownloader/pull/33) merged into `main` as `c46dbf663af2035422eced32b23baeead89962af`; [Issue #32](https://github.com/amirali4602/ACDownloader/issues/32) is closed.
+
+Delivered:
+- Persist acquisition-stage state for every attempted CLI download through the shared application service and existing JSON job store.
+- Add read-only `jobs list` and `jobs show <job-id>` commands.
+- Sanitize recording URLs and persist stable error codes rather than raw diagnostics.
+- Reuse the same job ID for interactive overwrite retry and reject retry URL mismatches.
+- Keep acquisition and processing separate; successful download leaves processing pending.
+- Add the `--jobs-dir` override and per-user default store path.
+- Test success, failure, cancellation, persistence failure, retry identity, batch partial failure, history ordering and redaction.
+
+Post-merge lint passed on exact merge SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). Go quality gates [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) were still running at the last checkpoint; Windows downloader runtime passed. Refresh the workflow before recording its final result.
+
+## Sprint 7 proposal — Issue #34
+
+[Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) proposes a minimal Wails + React/TypeScript desktop shell with a read-only persistent Jobs screen. It should reuse `internal/app.JobHistoryService` and the existing JSON store, expose typed bindings, show acquisition and processing separately, and include refresh/loading/empty/error states. No implementation has started; confirm scope before creating a branch. Download controls, retries, processing, authentication and SQLite migration are out of scope.

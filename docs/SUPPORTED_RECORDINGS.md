@@ -173,3 +173,9 @@ This workflow does not remux, transcode, trim, concatenate, extract archives or 
 ## Job history and recording support boundary — Issue #32 / PR #33
 
 Persistent job history is independent of recording-format support. CLI acquisition records can be listed with `adobeconnectdl jobs list` and inspected with `adobeconnectdl jobs show <job-id>`. A successful acquisition leaves processing pending; it does not make an unsupported recording reconstructable. This change adds no new MP4/FLV/F4V support and does not infer segment ordering, clock mapping, stream identity or synchronization.
+
+## Persistent job history and desktop boundary — 2026-12-23
+
+PR #33 / Issue #32 is merged as `c46dbf663af2035422eced32b23baeead89962af`. CLI job history records acquisition status separately from processing. A successful acquisition leaves processing pending and does not make an unsupported recording reconstructable.
+
+The proposed desktop issue #34 adds only a read-only view over the same job records. It adds no media-format support and no evidence about FLV/F4V segment ordering, clock mapping, stream identity or synchronization. Existing unsupported-recording restrictions remain unchanged.
