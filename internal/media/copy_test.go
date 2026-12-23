@@ -29,10 +29,6 @@ func TestPublishValidatedCopyIsBytePreservingAndValidated(t *testing.T) {
 	if err := os.WriteFile(source, sourceBytes, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	beforeEntries, err := os.ReadDir(root)
-	if err != nil {
-		t.Fatal(err)
-	}
 
 	result, err := PublishValidatedCopy(context.Background(), source, destination,
 		copyTestProbe(t), testExpectation(), false, 0)
@@ -56,12 +52,12 @@ func TestPublishValidatedCopyIsBytePreservingAndValidated(t *testing.T) {
 	if err != nil || string(sourceAfter) != string(sourceBytes) {
 		t.Fatalf("source was changed: %v", err)
 	}
-	afterEntries, err := os.ReadDir(root)
+	afterEntries, err := os.ReadDir(filepath.Dir(destination))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(afterEntries) != len(beforeEntries)+1 {
-		t.Fatalf("unexpected temporary or source entries: before=%d after=%d", len(beforeEntries), len(afterEntries))
+	if len(afterEntries) != 1 || afterEntries[0].Name() != filepath.Base(destination) {
+		t.Fatalf("temporary output leaked: %#v", afterEntries)
 	}
 }
 
