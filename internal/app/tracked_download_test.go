@@ -103,7 +103,8 @@ func TestTrackedDownloadDoesNotStartWhenInitialPersistenceFails(t *testing.T) {
 func TestTrackedDownloadRetryReusesExistingJobID(t *testing.T) {
 	store, err := jobs.NewStore(t.TempDir())
 	if err != nil { t.Fatal(err) }
-	fake := &fakeRecordingDownloader{failURL: "https://example.com/retry"}
+	retryURL := "https://example.com/retry"
+	fake := &fakeRecordingDownloader{failURL: retryURL}
 	service, err := NewTrackedDownloadService(fake, store, time.Now)
 	if err != nil { t.Fatal(err) }
 	first, firstErr := service.DownloadBatch(context.Background(), DownloadRequest{
@@ -114,7 +115,7 @@ func TestTrackedDownloadRetryReusesExistingJobID(t *testing.T) {
 	if id == "" { t.Fatal("first attempt did not return a job ID") }
 	fake.failURL = ""
 	second, secondErr := service.DownloadBatch(context.Background(), DownloadRequest{
-		URLs: []string{fake.failURL}, JobIDs: []string{id}, Concurrency: 1,
+		URLs: []string{retryURL}, JobIDs: []string{id}, Concurrency: 1,
 	})
 	if secondErr != nil { t.Fatal(secondErr) }
 	if second.Items[0].JobID != id { t.Fatalf("retry job ID = %q, want %q", second.Items[0].JobID, id) }
