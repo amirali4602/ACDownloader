@@ -82,6 +82,10 @@ func (failingJobPersister) Save(context.Context, jobs.Job) error {
 	return errors.New("synthetic persistence failure")
 }
 
+func (failingJobPersister) Load(context.Context, string) (jobs.Job, error) {
+	return jobs.Job{}, jobs.ErrJobNotFound
+}
+
 func TestTrackedDownloadDoesNotStartWhenInitialPersistenceFails(t *testing.T) {
 	fake := &fakeRecordingDownloader{}
 	service, err := NewTrackedDownloadService(fake, failingJobPersister{}, time.Now)

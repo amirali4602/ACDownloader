@@ -32,7 +32,8 @@ type DownloadService struct {
 	now        func() time.Time
 }
 
-type jobPersister interface {
+// JobPersister is the persistence boundary required for tracked acquisition.
+type JobPersister interface {
 	Save(context.Context, jobs.Job) error
 	Load(context.Context, string) (jobs.Job, error)
 }
@@ -47,7 +48,7 @@ func NewDownloadService(d RecordingDownloader) (*DownloadService, error) {
 
 // NewTrackedDownloadService creates a download service that persists acquisition
 // lifecycle records before and after each attempted download.
-func NewTrackedDownloadService(d RecordingDownloader, store jobPersister, now func() time.Time) (*DownloadService, error) {
+func NewTrackedDownloadService(d RecordingDownloader, store JobPersister, now func() time.Time) (*DownloadService, error) {
 	if d == nil || store == nil {
 		return nil, errors.New("recording downloader and job store are required")
 	}
@@ -162,7 +163,6 @@ dispatch:
 	}
 	return result, nil
 }
-
 
 func (s *DownloadService) downloadTracked(
 	ctx context.Context,

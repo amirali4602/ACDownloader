@@ -18,6 +18,7 @@ type JobHistoryService struct {
 	store JobHistoryStore
 }
 
+// NewJobHistoryService creates a read-only service for persisted job records.
 func NewJobHistoryService(store JobHistoryStore) (*JobHistoryService, error) {
 	if store == nil {
 		return nil, errors.New("job history store is required")
@@ -25,6 +26,7 @@ func NewJobHistoryService(store JobHistoryStore) (*JobHistoryService, error) {
 	return &JobHistoryService{store: store}, nil
 }
 
+// List returns jobs newest-first, with IDs as a deterministic tie-breaker.
 func (s *JobHistoryService) List(ctx context.Context) ([]jobs.Job, error) {
 	if s == nil || s.store == nil {
 		return nil, errors.New("job history service is not initialized")
@@ -45,6 +47,7 @@ func (s *JobHistoryService) List(ctx context.Context) ([]jobs.Job, error) {
 	return items, nil
 }
 
+// Get loads one job by its stable ID.
 func (s *JobHistoryService) Get(ctx context.Context, id string) (jobs.Job, error) {
 	if s == nil || s.store == nil {
 		return jobs.Job{}, errors.New("job history service is not initialized")
