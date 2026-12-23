@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getJob, listJobs } from './services/jobHistory'
 
 type JobSummary = {
@@ -47,6 +47,7 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
+  const initialLoadStarted = useRef(false)
 
   const loadDetails = useCallback(async (id: string) => {
     try {
@@ -90,8 +91,10 @@ export default function App() {
   }, [jobs.length, loadDetails, selectedID])
 
   useEffect(() => {
+    if (initialLoadStarted.current) return
+    initialLoadStarted.current = true
     void refresh()
-  }, []) // Load persisted history once when the desktop window opens.
+  }, [refresh]) // Load persisted history once when the desktop window opens.
 
   return (
     <main className="app-shell">

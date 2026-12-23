@@ -2,9 +2,6 @@ name: Desktop (Wails + React)
 
 on:
   pull_request:
-    paths:
-      - "desktop/**"
-      - ".github/workflows/desktop.yaml"
   push:
     branches:
       - main

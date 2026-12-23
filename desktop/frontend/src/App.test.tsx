@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import { getJob, listJobs } from './services/jobHistory'
@@ -28,6 +28,8 @@ const details = {
 }
 
 describe('job history screen', () => {
+  afterEach(() => cleanup())
+
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -66,7 +68,8 @@ describe('job history screen', () => {
     vi.mocked(getJob).mockResolvedValue(details as never)
     render(<App />)
     await screen.findByRole('heading', { name: 'Lecture 01' })
+    const callsBeforeRefresh = vi.mocked(listJobs).mock.calls.length
     await user.click(screen.getByRole('button', { name: /refresh/i }))
-    expect(listJobs).toHaveBeenCalledTimes(2)
+    expect(listJobs).toHaveBeenCalledTimes(callsBeforeRefresh + 1)
   })
 })
