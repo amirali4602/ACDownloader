@@ -130,7 +130,7 @@ func PublishValidatedCopy(
 	}
 
 	copyHash := sha256.New()
-	written, err := io.CopyBuffer(io.MultiWriter(temporary, copyHash), contextReader{ctx: ctx, reader: input}, make([]byte, copyBufferSize))
+	written, err := io.CopyBuffer(io.MultiWriter(temporary, copyHash), io.LimitReader(contextReader{ctx: ctx, reader: input}, maxBytes+1), make([]byte, copyBufferSize))
 	if err != nil {
 		_ = temporary.Close()
 		if ctx.Err() != nil {
@@ -138,7 +138,11 @@ func PublishValidatedCopy(
 		}
 		return CopyResult{}, ErrCopyInvalidRequest
 	}
-	if written != initialSize || written > maxBytes {
+	if written > maxBytes {
+		_ = temporary.Close()
+		return CopyResult{}, ErrCopyTooLarge
+	}
+	if written != initialSize {
 		_ = temporary.Close()
 		return CopyResult{}, ErrCopySourceChanged
 	}
@@ -221,12 +225,15 @@ func digestFile(ctx context.Context, path string, maxBytes int64) (string, int64
 		return "", 0, ErrCopySourceChanged
 	}
 	hash := sha256.New()
-	written, err := io.CopyBuffer(hash, contextReader{ctx: ctx, reader: file}, make([]byte, copyBufferSize))
+	written, err := io.CopyBuffer(hash, io.LimitReader(contextReader{ctx: ctx, reader: file}, maxBytes+1), make([]byte, copyBufferSize))
 	if err != nil {
 		if ctx.Err() != nil {
 			return "", 0, ctx.Err()
 		}
 		return "", 0, ErrCopyInvalidRequest
+	}
+	if written > maxBytes {
+		return "", 0, ErrCopyTooLarge
 	}
 	if written != info.Size() {
 		return "", 0, ErrCopySourceChanged
