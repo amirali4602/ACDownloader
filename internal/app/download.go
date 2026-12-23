@@ -28,7 +28,7 @@ type RecordingDownloader interface {
 // terminal I/O and does not depend on Cobra.
 type DownloadService struct {
 	downloader RecordingDownloader
-	jobStore   jobPersister
+	jobStore   JobPersister
 	now        func() time.Time
 }
 
