@@ -1,0 +1,111 @@
+name: Desktop (Wails + React)
+
+on:
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yaml"
+  push:
+    branches:
+      - main
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-and-adapter:
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.10"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22.16.0"
+
+      - name: Download Go dependencies
+        run: go mod download
+
+      - name: Verify desktop module files are tidy
+        run: go mod tidy -diff
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+
+      - name: Generate TypeScript bindings
+        run: wails3 generate bindings -ts -i
+
+      - name: Install frontend dependencies
+        working-directory: desktop/frontend
+        run: npm install --no-audit --no-fund
+
+      - name: Run frontend behavior tests
+        working-directory: desktop/frontend
+        run: npm test
+
+      - name: Type-check and build frontend
+        working-directory: desktop/frontend
+        run: npm run build
+
+      - name: Test desktop history adapter
+        run: go test -race ./history
+
+      - name: Vet desktop history adapter
+        run: go vet ./history
+
+      - name: Audit Go dependency licenses
+        run: go run github.com/google/go-licenses@v1.6.0 report ./...
+
+  windows-native-build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.10"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22.16.0"
+
+      - name: Download Go dependencies
+        run: go mod download
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+
+      - name: Generate TypeScript bindings
+        run: wails3 generate bindings -ts -i
+
+      - name: Install frontend dependencies
+        working-directory: desktop/frontend
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check and build frontend
+        working-directory: desktop/frontend
+        run: npm run build
+
+      - name: Build native Windows desktop application
+        run: |
+          New-Item -ItemType Directory -Force -Path bin | Out-Null
+          go build -o bin/ACDownloader.exe .
