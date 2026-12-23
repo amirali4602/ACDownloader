@@ -217,7 +217,6 @@ func TestTrackedDownloadRejectsRetryWithDifferentRecordingURL(t *testing.T) {
 	}
 }
 
-
 func TestTrackedDownloadBatchPersistsEachInputAndPartialFailure(t *testing.T) {
 	store, err := jobs.NewStore(t.TempDir())
 	if err != nil {
