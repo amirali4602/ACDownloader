@@ -401,8 +401,12 @@ func downloadOneWithOverwrite(
 	}
 
 	options.Overwrite = true
+	jobIDs := []string(nil)
+	if len(batch.Items) > 0 && batch.Items[0].JobID != "" {
+		jobIDs = []string{batch.Items[0].JobID}
+	}
 	batch, err = service.DownloadBatch(ctx, app.DownloadRequest{
-		URLs: []string{rawURL}, Options: options, Concurrency: 1,
+		URLs: []string{rawURL}, JobIDs: jobIDs, Options: options, Concurrency: 1,
 	})
 	if len(batch.Items) > 0 {
 		result = batch.Items[0].Result

@@ -34,6 +34,7 @@ type DownloadService struct {
 
 type jobPersister interface {
 	Save(context.Context, jobs.Job) error
+	Load(context.Context, string) (jobs.Job, error)
 }
 
 // NewDownloadService creates a service backed by the supplied downloader.
@@ -59,6 +60,7 @@ func NewTrackedDownloadService(d RecordingDownloader, store jobPersister, now fu
 // DownloadRequest describes one batch. URLs are kept in input order in Items.
 type DownloadRequest struct {
 	URLs        []string
+	JobIDs      []string
 	Options     downloader.Options
 	Concurrency int
 	ProgressFor func(index int, url string) downloader.ProgressCallback
@@ -119,7 +121,11 @@ func (s *DownloadService) DownloadBatch(
 						options.OnProgress = request.ProgressFor(index, item.URL)
 					}
 					if s.jobStore != nil {
-						item = s.downloadTracked(ctx, item, options)
+						var jobID string
+						if index < len(request.JobIDs) {
+							jobID = request.JobIDs[index]
+						}
+						item = s.downloadTracked(ctx, item, options, jobID)
 					} else {
 						item.Result, item.Err = s.downloader.Download(ctx, item.URL, options)
 					}
@@ -162,15 +168,41 @@ func (s *DownloadService) downloadTracked(
 	ctx context.Context,
 	item DownloadItemResult,
 	options downloader.Options,
+	jobID string,
 ) DownloadItemResult {
-	job, err := jobs.New(item.URL, "", "", "", s.now())
-	if err != nil {
-		item.Err = err
-		return item
+	var job jobs.Job
+	var err error
+	if jobID == "" {
+		job, err = jobs.New(item.URL, "", "", "", s.now())
+		if err != nil {
+			item.Err = err
+			return item
+		}
+		item.JobID = job.ID
+		if err := s.jobStore.Save(context.Background(), job); err != nil {
+			item.Err = fmt.Errorf("persist download job: %w", err)
+			return item
+		}
+	} else {
+		job, err = s.jobStore.Load(context.Background(), jobID)
+		if err != nil || job.RecordingURL == "" {
+			item.Err = errors.New("could not resume persisted download attempt")
+			return item
+		}
+		item.JobID = job.ID
+		if job.Acquisition.Status == jobs.StatusFailed || job.Acquisition.Status == jobs.StatusCancelled {
+			if err := job.Transition(jobs.StageAcquisition, jobs.StatusPending, "", s.now()); err != nil {
+				item.Err = err
+				return item
+			}
+		}
+		if job.Acquisition.Status != jobs.StatusPending {
+			item.Err = errors.New("persisted download job is not retryable")
+			return item
+		}
 	}
-	item.JobID = job.ID
 	if err := s.jobStore.Save(context.Background(), job); err != nil {
-		item.Err = fmt.Errorf("persist download job: %w", err)
+		item.Err = fmt.Errorf("persist pending download job: %w", err)
 		return item
 	}
 	if err := job.Transition(jobs.StageAcquisition, jobs.StatusRunning, "", s.now()); err != nil {

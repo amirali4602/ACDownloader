@@ -95,3 +95,28 @@ func TestTrackedDownloadDoesNotStartWhenInitialPersistenceFails(t *testing.T) {
 	defer fake.mu.Unlock()
 	if len(fake.calls) != 0 { t.Fatalf("download started despite persistence failure: %#v", fake.calls) }
 }
+
+func TestTrackedDownloadRetryReusesExistingJobID(t *testing.T) {
+	store, err := jobs.NewStore(t.TempDir())
+	if err != nil { t.Fatal(err) }
+	fake := &fakeRecordingDownloader{failURL: "https://example.com/retry"}
+	service, err := NewTrackedDownloadService(fake, store, time.Now)
+	if err != nil { t.Fatal(err) }
+	first, firstErr := service.DownloadBatch(context.Background(), DownloadRequest{
+		URLs: []string{fake.failURL}, Concurrency: 1,
+	})
+	if !errors.Is(firstErr, ErrBatchFailed) { t.Fatalf("first attempt error = %v", firstErr) }
+	id := first.Items[0].JobID
+	if id == "" { t.Fatal("first attempt did not return a job ID") }
+	fake.failURL = ""
+	second, secondErr := service.DownloadBatch(context.Background(), DownloadRequest{
+		URLs: []string{fake.failURL}, JobIDs: []string{id}, Concurrency: 1,
+	})
+	if secondErr != nil { t.Fatal(secondErr) }
+	if second.Items[0].JobID != id { t.Fatalf("retry job ID = %q, want %q", second.Items[0].JobID, id) }
+	job, err := store.Load(context.Background(), id)
+	if err != nil { t.Fatal(err) }
+	if job.Acquisition.Status != jobs.StatusSucceeded || job.Acquisition.Attempts != 2 {
+		t.Fatalf("unexpected retried job state: %#v", job.Acquisition)
+	}
+}
