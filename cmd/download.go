@@ -251,7 +251,12 @@ Examples:
 					failedURLs = append(failedURLs, safeURLForLog(item.URL))
 					continue
 				}
-				Logger.Info("download complete", "job_id", item.JobID, "title", item.Result.Title, "location", item.Result.RootDir)
+				Logger.Info(
+					"download complete",
+					"job_id", item.JobID,
+					"title", item.Result.Title,
+					"location", item.Result.RootDir,
+				)
 				for _, warning := range item.Result.Warnings {
 					Logger.Warn(warning)
 				}

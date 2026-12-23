@@ -48,7 +48,11 @@ func NewDownloadService(d RecordingDownloader) (*DownloadService, error) {
 
 // NewTrackedDownloadService creates a download service that persists acquisition
 // lifecycle records before and after each attempted download.
-func NewTrackedDownloadService(d RecordingDownloader, store JobPersister, now func() time.Time) (*DownloadService, error) {
+func NewTrackedDownloadService(
+	d RecordingDownloader,
+	store JobPersister,
+	now func() time.Time,
+) (*DownloadService, error) {
 	if d == nil || store == nil {
 		return nil, errors.New("recording downloader and job store are required")
 	}

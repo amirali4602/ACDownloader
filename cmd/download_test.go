@@ -285,7 +285,8 @@ func TestDownloadOneWithOverwriteAccepted(t *testing.T) {
 	if !runner.requests[1].Options.Overwrite {
 		t.Fatal("approved retry must enable overwrite")
 	}
-	if len(runner.requests[1].JobIDs) != 1 || runner.requests[1].JobIDs[0] != "existing-job" {
+	if len(runner.requests[1].JobIDs) != 1 ||
+		runner.requests[1].JobIDs[0] != "existing-job" {
 		t.Fatalf("approved retry did not reuse job identity: %#v", runner.requests[1].JobIDs)
 	}
 }
