@@ -187,6 +187,24 @@ func TestPublishValidatedCopyRejectsDestinationSymlinkAndProbeFailure(t *testing
 	}
 }
 
+func TestPublishValidatedCopyRejectsSourceMutationDuringValidation(t *testing.T) {
+	root := t.TempDir()
+	source := filepath.Join(root, "source.mp4")
+	if err := os.WriteFile(source, []byte("original data"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	destination := filepath.Join(t.TempDir(), "out.mp4")
+	probe := copyTestProbe(t)
+	t.Setenv(mediaMutationPathEnv, source)
+	_, err := PublishValidatedCopy(context.Background(), source, destination, probe, testExpectation(), false, 0)
+	if !errors.Is(err, ErrCopySourceChanged) {
+		t.Fatalf("error = %v, want ErrCopySourceChanged", err)
+	}
+	if _, err := os.Stat(destination); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("output was published after source mutation: %v", err)
+	}
+}
+
 func TestPublishValidatedCopyCancellationAndTemporaryCleanup(t *testing.T) {
 	root := t.TempDir()
 	source := filepath.Join(root, "source.mp4")
