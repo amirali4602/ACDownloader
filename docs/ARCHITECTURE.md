@@ -157,3 +157,10 @@ The planned `publish-mp4` workflow composes the existing read-only inspection/pl
 ## Issue #30 / PR #31 verification checkpoint (2026-12-23)
 
 The byte-preserving MP4 publication implementation is in [PR #31](https://github.com/amirali4602/ACDownloader/pull/31), ready for review but not yet merged. Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895). The media layer hashes the source before FFprobe, verifies it remains unchanged after validation, copies to a temporary sibling through a bounded/cancellable stream, checks digest/size, validates the staged copy and atomically promotes it. App logic rebuilds the plan and only authorizes the one selected MP4. No media transformation is performed.
+
+
+## Plan-gated MP4 publication — Sprint 6, Issue #30 (merged)
+
+The merged `internal/media.PublishValidatedCopy`, `internal/app.PublishService` and `publish-mp4` CLI provide a byte-preserving publication path for one MP4 authorized by a freshly rebuilt, complete processing plan. The source and staged copy are independently checked with FFprobe against caller-supplied container and stream-count expectations. Bounded cancellable streaming writes to a unique temporary sibling; SHA-256 and byte-count checks bind the validated source to the staged bytes before atomic promotion. Existing destinations require explicit overwrite. Unsafe paths, symlinks, non-regular files, aliases and destinations inside the recording directory fail closed.
+
+This does not invoke FFmpeg or transform media. It does not enable FLV/F4V reconstruction or infer ordering, clock mapping, stream identity or synchronization.

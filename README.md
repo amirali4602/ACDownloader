@@ -95,3 +95,10 @@ A byte-preserving `publish-mp4` workflow is under development. It will require a
 ### Publish an existing MP4 (PR #31 — under review)
 
 The `publish-mp4` command is being developed in [PR #31](https://github.com/amirali4602/ACDownloader/pull/31). It will publish a byte-preserving copy only when a fresh inspection plan authorizes one MP4, with explicit FFprobe expectations, digest/size verification and atomic output promotion. The code head passed Go quality gates and lint; the PR is ready for review but not merged, so this command is not available on `main` yet. No FFmpeg transformation or FLV/F4V reconstruction is involved.
+
+
+### Publish an existing MP4 (Sprint 6 — available)
+
+The `adobeconnectdl publish-mp4 <recording-directory> <candidate-relative-path> <destination>` command publishes a byte-preserving copy of an existing MP4 only when a fresh complete inspection plan authorizes exactly one candidate. It requires explicit FFprobe container and stream-count expectations, validates the source and staged copy, verifies SHA-256 and byte count, and atomically publishes through a temporary sibling. Existing destinations require explicit overwrite. Unsafe paths and symlinks fail closed.
+
+This command does not remux, transcode or reconstruct FLV/F4V assets. See [Issue #30](https://github.com/amirali4602/ACDownloader/issues/30) and [PR #31](https://github.com/amirali4602/ACDownloader/pull/31) for implementation history.

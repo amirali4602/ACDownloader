@@ -107,3 +107,12 @@ The validation service/CLI remains read-only: it rebuilds the current inspection
 ## Issue #30 / PR #31 verification checkpoint (2026-12-23)
 
 [PR #31](https://github.com/amirali4602/ACDownloader/pull/31) implements byte-preserving publication of a single plan-authorized MP4. Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895), including Windows runtime tests and cross-compilation. PR is ready for review and remains unmerged. The documentation checkpoint commit requires fresh exact-head CI before marking ready.
+
+
+## Sprint 6 completion — validated MP4 publication (2026-12-23)
+
+[Issue #30](https://github.com/amirali4602/ACDownloader/issues/30) and [PR #31](https://github.com/amirali4602/ACDownloader/pull/31) are complete. PR #31 merged to `main` as `33614e4b8f27210a5d20e8a64faef2f57ad371f0`; Issue #30 is closed. The new `publish-mp4` CLI workflow copies only the single MP4 authorized by a fresh complete processing plan. It requires explicit FFprobe expectations, validates source and staged copy, verifies SHA-256 and byte count, uses bounded cancellable temporary-sibling publication, and requires explicit overwrite. It does not transform media or enable FLV/F4V reconstruction.
+
+Post-merge [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51349963219) passed on the exact merge SHA. [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51349963195) had passed Linux tests and Windows downloader runtime; Windows cross-compilation was still running at the last check. Refresh before recording final success.
+
+No open issues were returned by the live repository query after Issue #30 closed. Before further implementation, inspect the roadmap and open PR/issue state and create a narrowly scoped next task with explicit acceptance criteria. FLV/F4V reconstruction remains blocked until authoritative ordering, clock mapping, stream identity and synchronization evidence exists.

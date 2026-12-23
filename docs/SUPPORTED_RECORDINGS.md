@@ -161,3 +161,10 @@ Issue #30 adds a non-transforming way to publish a copy of an existing MP4 only 
 ## Issue #30 / PR #31 verification checkpoint (2026-12-23)
 
 A byte-preserving MP4 publication path is under review in [PR #31](https://github.com/amirali4602/ACDownloader/pull/31). Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895); the PR is ready for review but not merged, so the command is not yet available on main. This only copies a current plan-authorized MP4. It does not make FLV/F4V segments processable and does not establish segment ordering, clock mapping, stream identity or synchronization.
+
+
+## Validated MP4 copy publication — available (Sprint 6, Issue #30)
+
+The merged `adobeconnectdl publish-mp4 <recording-directory> <candidate-relative-path> <destination>` workflow can publish a byte-preserving copy only when a fresh complete processing plan authorizes exactly one MP4. The source and staged output are checked with FFprobe against explicit expectations; SHA-256 and byte count verify the copy; publication uses a temporary sibling and requires explicit overwrite. Unsafe paths, symlinks, non-regular files, aliases and ambiguous/incomplete evidence fail closed.
+
+This workflow does not remux, transcode, trim, concatenate, extract archives or reconstruct FLV/F4V. It establishes no segment ordering, clock mapping, stream identity or synchronization semantics. PR #31 merged as `33614e4b8f27210a5d20e8a64faef2f57ad371f0`.

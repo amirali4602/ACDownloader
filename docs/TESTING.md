@@ -128,3 +128,10 @@ The new media/app/CLI tests cover byte-for-byte output equality, SHA-256/size re
 ## Issue #30 / PR #31 verification checkpoint (2026-12-23)
 
 Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895). The quality-gate workflow completed Linux race/unit tests, Windows downloader/media runtime tests, Windows cross-compilation, module/license checks, `go vet` and `go build`. The source-mutation-during-copy test uses a deterministic first-chunk hook so it is stable across Windows and Unix. PR #31 is ready for review and remains unmerged. Refresh exact-head CI after any further changes.
+
+
+## Sprint 6 publication workflow — Issue #30 (merged)
+
+The merged `publish-mp4` workflow is covered by media, application-service and CLI tests. Coverage includes source and staged FFprobe validation, byte-for-byte equality, SHA-256/byte-count reporting, bounded copy and cancellation, source mutation during validation/copy, temporary-file cleanup, destination collision and explicit overwrite, path traversal, symlink/non-regular paths, aliases, output-inside-source rejection, ambiguous candidates, incomplete evidence and sanitized deterministic reports.
+
+Post-merge validation must be checked against exact merge SHA `33614e4b8f27210a5d20e8a64faef2f57ad371f0`: [Go quality gates run 51349963195](https://github.com/amirali4602/ACDownloader/actions/runs/51349963195) and [Lint run 51349963219](https://github.com/amirali4602/ACDownloader/actions/runs/51349963219). At the last checkpoint Linux tests, Windows downloader runtime and lint had passed; Windows cross-compilation was still running.

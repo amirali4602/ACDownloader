@@ -386,3 +386,16 @@ Current PR: [PR #31 — Publish a validated MP4 copy from existing recording ass
 Issue #30 adds `adobeconnectdl publish-mp4 <recording-directory> <candidate-relative-path> <destination>`. Preserve the invariants: fresh complete inspection plan; exactly one authorized MP4; explicit MP4 container and stream-count expectations; source FFprobe validation; bounded/cancellable streaming copy to a temporary sibling; SHA-256 and byte-count checks binding validation to unchanged source bytes; staged-output FFprobe validation; atomic publication; explicit overwrite opt-in; source and existing destination preserved on failure; reject symlinks, path escapes, non-regular files and aliases. Report must be deterministic/versioned/sanitized.
 
 Never invoke FFmpeg, remux, transcode, trim, concatenate, extract archives or reconstruct FLV/F4V. Never infer segment ordering, clock mapping, stream identity or synchronization. Never merge without my explicit approval. Keep the seven project docs synchronized and leave a new continuation prompt at the end of each session.
+
+
+## Current continuation prompt — post-merge Sprint 6 (2026-12-23)
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+First refresh live GitHub state: main SHA, open issues/PRs, and Actions for the latest main SHA. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/SUPPORTED_RECORDINGS.md and docs/sprint-reports/sprint-06.md.
+
+Sprint 6 Issue #30 / PR #31 is merged. Merge commit and current main at the last checkpoint: `33614e4b8f27210a5d20e8a64faef2f57ad371f0`. Issue #30 is closed. PR #31 implements `adobeconnectdl publish-mp4`: fresh plan-gated authorization of exactly one MP4, explicit FFprobe expectations, source/staged validation, bounded cancellable byte-preserving copy, SHA-256/byte-count checks, safe temporary sibling and atomic publication, explicit overwrite, path/symlink/alias rejection.
+
+Post-merge Lint passed on exact merge SHA: https://github.com/amirali4602/ACDownloader/actions/runs/51349963219. Go quality gates run 51349963195: Windows downloader runtime passed and Linux tests completed successfully; Windows cross-compilation was still in progress at the last checkpoint. Refresh the run and record final conclusion against exact SHA before claiming all gates passed.
+
+The live open-issue list was empty after Issue #30 closed. Inspect roadmap and current repository state, then propose a narrowly scoped next issue. Do not start a new sprint or create implementation work until its objective and acceptance criteria are clear and approved. Preserve all invariants: never infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization; no reconstruction without authoritative evidence; never merge a PR without explicit user approval. Use GitHub Actions for validation and verify exact SHAs. Keep documentation synchronized and leave a new continuation prompt.

@@ -394,3 +394,13 @@ Issue #30 remains open. The implementation is a byte-preserving publication of o
 
 
 Latest docs checkpoint commit: `06fd19eb524bd7868e207272ab9d30adadfcefdd`. This commit changes documentation only; no Go source or tests changed after validated code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85`. Re-run Actions on the latest PR head before changing PR #31 from draft to ready.
+
+
+## Sprint 6 — Issue #30 / PR #31 merged (2026-12-23)
+
+- [PR #31](https://github.com/amirali4602/ACDownloader/pull/31) merged into `main` as `33614e4b8f27210a5d20e8a64faef2f57ad371f0`; [Issue #30](https://github.com/amirali4602/ACDownloader/issues/30) is closed as completed.
+- The merged `adobeconnectdl publish-mp4 <recording-directory> <candidate-relative-path> <destination>` workflow publishes a byte-preserving copy of exactly one MP4 authorized by a fresh complete inspection/processing plan.
+- The service validates source and staged output with FFprobe using explicit container/stream expectations, uses bounded cancellable temporary-sibling copying, checks SHA-256 and byte count, rejects unsafe paths/symlinks/aliases, and requires explicit overwrite.
+- This is not media transformation: no FFmpeg, remux, transcode, trim, concatenation, archive extraction or FLV/F4V reconstruction is enabled.
+- Post-merge Actions on exact merge SHA `33614e4b8f27210a5d20e8a64faef2f57ad371f0`: [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51349963219); Windows downloader runtime passed in [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51349963195). Linux test and Windows cross-compilation had completed/pending respectively at the documentation checkpoint; refresh the run before claiming the full quality-gate workflow passed.
+- Current live open-issue list was empty after closing Issue #30. Define the next bounded task from the roadmap before implementation; do not infer FLV/F4V ordering, clocks, stream identity or synchronization.

@@ -152,3 +152,19 @@ Exact-head CI, source review and cross-platform validation remain pending. No me
 ## Issue #30 / PR #31 verification checkpoint (2026-12-23)
 
 [PR #31](https://github.com/amirali4602/ACDownloader/pull/31) adds the plan-gated byte-preserving `publish-mp4` command. Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895); Windows downloader/media runtime and cross-compilation passed as part of the quality-gate workflow. A deterministic test mutates the source after the first copy chunk and verifies that publication aborts and cleans the temporary output. PR is ready for review and remains unmerged. The latest docs checkpoint passed exact-head CI.
+
+
+## Sprint 6 completion — Issue #30 / PR #31 (2026-12-23)
+
+[PR #31](https://github.com/amirali4602/ACDownloader/pull/31) merged into `main` as `33614e4b8f27210a5d20e8a64faef2f57ad371f0`; [Issue #30](https://github.com/amirali4602/ACDownloader/issues/30) closed as completed.
+
+Delivered:
+- `internal/media.PublishValidatedCopy`: plan-authorized MP4 byte-preserving publication with bounded/cancellable temporary-sibling copy, source/copy/staged SHA-256 and byte-count verification, staged FFprobe validation and atomic promotion.
+- `internal/app.PublishService`: rebuilds fresh inspection evidence and requires a complete plan authorizing exactly one MP4.
+- `adobeconnectdl publish-mp4`: thin Cobra adapter with explicit container/stream expectations, overwrite opt-in and maximum-size bound.
+- Regression tests cover source mutation during FFprobe and copy, cancellation, temp cleanup, destination collision/overwrite, path and symlink safety, ambiguous candidates and incomplete evidence.
+- All project documentation was synchronized with the implementation and handoff.
+
+Post-merge [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51349963219) passed on exact merge SHA. [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51349963195): Linux tests and Windows downloader runtime passed; Windows cross-compilation was still in progress at the last check. Refresh the workflow before recording its final conclusion.
+
+The workflow only copies and validates an existing MP4. No FFmpeg transformation, archive extraction or FLV/F4V reconstruction is enabled. No segment ordering, clock mapping, stream identity or synchronization is inferred.
