@@ -97,3 +97,13 @@ The validation service/CLI remains read-only: it rebuilds the current inspection
 - Next task: [Issue #30 — publish a validated MP4 copy from existing recording assets](https://github.com/amirali4602/ACDownloader/issues/30). It is deliberately byte-preserving: fresh complete plan, one eligible MP4, explicit expectations, source FFprobe validation, bounded cancellable copy to a temporary sibling, digest/byte-count equality, staged-output FFprobe validation and atomic publication. Existing destinations require explicit overwrite. No media transformation or FLV/F4V reconstruction.
 - Issue #29 is a closed duplicate; do not use it as the active task. Issue #30 is authoritative.
 - Never infer segment order, clock mapping, stream identity or synchronization. Never merge a PR without explicit user approval.
+
+
+## Sprint 6 — Issue #30 in progress (2026-12-23)
+
+[Issue #30](https://github.com/amirali4602/ACDownloader/issues/30) adds a byte-preserving publication path for one plan-authorized MP4 from existing local assets. The current branch introduces media/app/CLI layers and deterministic tests. It validates source and staged output with FFprobe, hashes source and staged bytes, uses bounded cancellable copy and temporary sibling publication, and requires explicit overwrite. It does not transform media or enable FLV/F4V reconstruction. Exact-head CI and review remain pending.
+
+
+## Issue #30 / PR #31 verification checkpoint (2026-12-23)
+
+[PR #31](https://github.com/amirali4602/ACDownloader/pull/31) implements byte-preserving publication of a single plan-authorized MP4. Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895), including Windows runtime tests and cross-compilation. PR is ready for review and remains unmerged. The documentation checkpoint commit requires fresh exact-head CI before marking ready.

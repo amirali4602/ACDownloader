@@ -147,3 +147,13 @@ The validation service/CLI remains read-only: it rebuilds the current inspection
 - Next task: [Issue #30 — publish a validated MP4 copy from existing recording assets](https://github.com/amirali4602/ACDownloader/issues/30). It is deliberately byte-preserving: fresh complete plan, one eligible MP4, explicit expectations, source FFprobe validation, bounded cancellable copy to a temporary sibling, digest/byte-count equality, staged-output FFprobe validation and atomic publication. Existing destinations require explicit overwrite. No media transformation or FLV/F4V reconstruction.
 - Issue #29 is a closed duplicate; do not use it as the active task. Issue #30 is authoritative.
 - Never infer segment order, clock mapping, stream identity or synchronization. Never merge a PR without explicit user approval.
+
+
+## Validated MP4 copy publication (Sprint 6, Issue #30 — in progress)
+
+The planned `publish-mp4` workflow composes the existing read-only inspection/planner and FFprobe validation boundaries. It accepts only the single MP4 authorized by a fresh complete plan, requires explicit container/stream expectations, and copies original bytes to a temporary sibling output. SHA-256 and byte count are compared across the source and staged copy; the staged copy is independently validated before platform-specific atomic promotion. The source and pre-existing destination must survive all failures. This is a byte-preserving publication, not an FFmpeg processing strategy.
+
+
+## Issue #30 / PR #31 verification checkpoint (2026-12-23)
+
+The byte-preserving MP4 publication implementation is in [PR #31](https://github.com/amirali4602/ACDownloader/pull/31), ready for review but not yet merged. Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895). The media layer hashes the source before FFprobe, verifies it remains unchanged after validation, copies to a temporary sibling through a bounded/cancellable stream, checks digest/size, validates the staged copy and atomically promotes it. App logic rebuilds the plan and only authorizes the one selected MP4. No media transformation is performed.

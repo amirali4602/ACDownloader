@@ -379,3 +379,18 @@ The validation service/CLI remains read-only: it rebuilds the current inspection
 - Next task: [Issue #30 — publish a validated MP4 copy from existing recording assets](https://github.com/amirali4602/ACDownloader/issues/30). It is deliberately byte-preserving: fresh complete plan, one eligible MP4, explicit expectations, source FFprobe validation, bounded cancellable copy to a temporary sibling, digest/byte-count equality, staged-output FFprobe validation and atomic publication. Existing destinations require explicit overwrite. No media transformation or FLV/F4V reconstruction.
 - Issue #29 is a closed duplicate; do not use it as the active task. Issue #30 is authoritative.
 - Never infer segment order, clock mapping, stream identity or synchronization. Never merge a PR without explicit user approval.
+
+
+## Sprint 6 — Issue #30 implementation in progress (2026-12-23)
+
+[Issue #30](https://github.com/amirali4602/ACDownloader/issues/30) is being implemented on `feat/sprint-06-publish-validated-mp4-copy`. The current branch adds `media.PublishValidatedCopy`, `app.PublishService` and a `publish-mp4` CLI adapter. The operation validates one plan-authorized MP4, copies bytes through a bounded/cancellable temporary sibling, verifies SHA-256 and byte count against the source, validates the staged copy with FFprobe, and atomically publishes it. It rejects unsafe source/destination paths, symlinks, destination aliases and ambiguous/incomplete plans. No FFmpeg is invoked. Exact-head CI and full review are pending; this is not merged.
+
+
+## Verification checkpoint — Issue #30 / PR #31 (2026-12-23)
+
+[PR #31](https://github.com/amirali4602/ACDownloader/pull/31) is open and ready for review on `feat/sprint-06-publish-validated-mp4-copy`; it is not merged. The validated code head is `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895) on that exact SHA. Go quality gates include Linux race/unit tests, Windows downloader/media runtime tests, Windows cross-compilation, module/license checks, `go vet` and `go build`. A documentation-only checkpoint commit followed the code head; exact-head Go quality gates and lint also passed on the latest PR head. PR is ready for review and remains unmerged.
+
+Issue #30 remains open. The implementation is a byte-preserving publication of one plan-authorized MP4 only. Never invoke FFmpeg, remux, transcode, trim, concatenate, extract archives or reconstruct FLV/F4V. Never infer segment order, clock mapping, stream identity or synchronization. Never merge without explicit user approval.
+
+
+Latest docs checkpoint commit: `06fd19eb524bd7868e207272ab9d30adadfcefdd`. This commit changes documentation only; no Go source or tests changed after validated code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85`. Re-run Actions on the latest PR head before changing PR #31 from draft to ready.

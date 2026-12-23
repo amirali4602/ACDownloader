@@ -151,3 +151,13 @@ The validation service/CLI remains read-only: it rebuilds the current inspection
 - Next task: [Issue #30 — publish a validated MP4 copy from existing recording assets](https://github.com/amirali4602/ACDownloader/issues/30). It is deliberately byte-preserving: fresh complete plan, one eligible MP4, explicit expectations, source FFprobe validation, bounded cancellable copy to a temporary sibling, digest/byte-count equality, staged-output FFprobe validation and atomic publication. Existing destinations require explicit overwrite. No media transformation or FLV/F4V reconstruction.
 - Issue #29 is a closed duplicate; do not use it as the active task. Issue #30 is authoritative.
 - Never infer segment order, clock mapping, stream identity or synchronization. Never merge a PR without explicit user approval.
+
+
+## Validated MP4 copy publication — Issue #30 (in progress)
+
+Issue #30 adds a non-transforming way to publish a copy of an existing MP4 only when the current inspection plan authorizes exactly one candidate. The source and staged copy are both checked with FFprobe against explicit expectations, and SHA-256 plus byte count verify the copy. This does not make FLV/F4V segments processable and does not establish any ordering, clock mapping, stream identity or synchronization semantics. Until merged, this workflow is not part of a released CLI.
+
+
+## Issue #30 / PR #31 verification checkpoint (2026-12-23)
+
+A byte-preserving MP4 publication path is under review in [PR #31](https://github.com/amirali4602/ACDownloader/pull/31). Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895); the PR is ready for review but not merged, so the command is not yet available on main. This only copies a current plan-authorized MP4. It does not make FLV/F4V segments processable and does not establish segment ordering, clock mapping, stream identity or synchronization.
