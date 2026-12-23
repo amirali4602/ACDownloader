@@ -384,3 +384,10 @@ The validation service/CLI remains read-only: it rebuilds the current inspection
 ## Sprint 6 — Issue #30 implementation in progress (2026-12-23)
 
 [Issue #30](https://github.com/amirali4602/ACDownloader/issues/30) is being implemented on `feat/sprint-06-publish-validated-mp4-copy`. The current branch adds `media.PublishValidatedCopy`, `app.PublishService` and a `publish-mp4` CLI adapter. The operation validates one plan-authorized MP4, copies bytes through a bounded/cancellable temporary sibling, verifies SHA-256 and byte count against the source, validates the staged copy with FFprobe, and atomically publishes it. It rejects unsafe source/destination paths, symlinks, destination aliases and ambiguous/incomplete plans. No FFmpeg is invoked. Exact-head CI and full review are pending; this is not merged.
+
+
+## Verification checkpoint — Issue #30 / PR #31 (2026-12-23)
+
+[PR #31](https://github.com/amirali4602/ACDownloader/pull/31) is open as a draft on `feat/sprint-06-publish-validated-mp4-copy`; it is not merged. The validated code head is `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85`. [Go quality gates passed](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint passed](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895) on that exact SHA. Go quality gates include Linux race/unit tests, Windows downloader/media runtime tests, Windows cross-compilation, module/license checks, `go vet` and `go build`. Documentation-only checkpoint changes are being added after this code head; rerun both workflows on the resulting latest PR head before marking ready.
+
+Issue #30 remains open. The implementation is a byte-preserving publication of one plan-authorized MP4 only. Never invoke FFmpeg, remux, transcode, trim, concatenate, extract archives or reconstruct FLV/F4V. Never infer segment order, clock mapping, stream identity or synchronization. Never merge without explicit user approval.

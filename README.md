@@ -90,3 +90,8 @@ The Sprint 6 `adobeconnectdl inspect <recording-directory>` workflow is availabl
 ### Publish an existing MP4 (Issue #30 — in progress)
 
 A byte-preserving `publish-mp4` workflow is under development. It will require a fresh inspection plan authorizing one MP4 and explicit expectations, validate the source and staged copy with FFprobe, verify SHA-256/byte-count equality, then atomically publish a temporary copy. It does not remux, transcode or reconstruct FLV/F4V assets. This command is not available on `main` until the work is merged.
+
+
+### Publish an existing MP4 (PR #31 — under review)
+
+The `publish-mp4` command is being developed in [PR #31](https://github.com/amirali4602/ACDownloader/pull/31). It will publish a byte-preserving copy only when a fresh inspection plan authorizes one MP4, with explicit FFprobe expectations, digest/size verification and atomic output promotion. The code head passed Go quality gates and lint; the PR is still draft and this command is not available on `main` yet. No FFmpeg transformation or FLV/F4V reconstruction is involved.

@@ -147,3 +147,8 @@ Branch `feat/sprint-06-publish-validated-mp4-copy` adds a byte-preserving `publi
 - Tests cover byte preservation, source preservation, digest/report fields, destination collision/overwrite, path and symlink safety, ambiguous candidates, incomplete inspection and cancellation.
 
 Exact-head CI, source review and cross-platform validation remain pending. No merge has been performed. The workflow never invokes FFmpeg and does not transform media or reconstruct FLV/F4V segments.
+
+
+## Issue #30 / PR #31 verification checkpoint (2026-12-23)
+
+[PR #31](https://github.com/amirali4602/ACDownloader/pull/31) adds the plan-gated byte-preserving `publish-mp4` command. Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895); Windows downloader/media runtime and cross-compilation passed as part of the quality-gate workflow. A deterministic test mutates the source after the first copy chunk and verifies that publication aborts and cleans the temporary output. PR remains draft/unmerged. Rerun CI on the latest head after this docs checkpoint.

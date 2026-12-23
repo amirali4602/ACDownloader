@@ -156,3 +156,8 @@ The validation service/CLI remains read-only: it rebuilds the current inspection
 ## Validated MP4 copy publication — Issue #30 (in progress)
 
 Issue #30 adds a non-transforming way to publish a copy of an existing MP4 only when the current inspection plan authorizes exactly one candidate. The source and staged copy are both checked with FFprobe against explicit expectations, and SHA-256 plus byte count verify the copy. This does not make FLV/F4V segments processable and does not establish any ordering, clock mapping, stream identity or synchronization semantics. Until merged, this workflow is not part of a released CLI.
+
+
+## Issue #30 / PR #31 verification checkpoint (2026-12-23)
+
+A byte-preserving MP4 publication path is under review in [PR #31](https://github.com/amirali4602/ACDownloader/pull/31). Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895); the PR is not merged, so the command is not yet available on main. This only copies a current plan-authorized MP4. It does not make FLV/F4V segments processable and does not establish segment ordering, clock mapping, stream identity or synchronization.

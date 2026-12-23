@@ -371,3 +371,18 @@ Branch: `feat/sprint-06-publish-validated-mp4-copy`, based on main `ecf68896fd35
 Implemented so far: `internal/media/copy.go` adds validated byte-preserving MP4 publication; `internal/app/publish.go` adds a fresh-plan-gated service; `cmd/publish.go` adds `publish-mp4`; tests were added in media/app/cmd. CI has not yet been run on this branch. Refresh latest branch head and create/refresh a draft PR to run GitHub Actions. Review for gofmt, compile errors, security edge cases, and exact-head CI.
 
 Preserve Issue #30 invariants: validate fresh complete evidence and exactly one plan-authorized MP4; require explicit MP4 container/stream expectations; validate source with FFprobe; bounded cancellable byte copy to temporary sibling; compare source/copy/staged SHA-256 and byte count; validate staged output with FFprobe; atomic publication; no overwrite without explicit opt-in; preserve source and existing destination on failure; reject symlinks, unsafe paths and aliases. No FFmpeg, transformation, archive extraction or FLV/F4V reconstruction. Never merge without explicit user approval.
+
+
+## Current continuation prompt — Issue #30 / PR #31 (2026-12-23)
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+First refresh live main SHA, PR #31 state/draft/head, Issue #30 state, and GitHub Actions for the exact latest PR head. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/SUPPORTED_RECORDINGS.md and docs/sprint-reports/sprint-06.md.
+
+Sprint 0–5 are complete. Sprint 6 Issue #24 / PR #25 merged at `a507b975e559f62941d615b9a1c390510b9da1a4`; Issue #26 / PR #27 merged at `e40ad3b052bea268265d48978c017bcddbc02cef`; Issue #28 / PR #28 merged at `6c556d5e24484cd7ba12690a1f1e345e351bc260`. Issue #30 is the next task.
+
+Current PR: [PR #31 — Publish a validated MP4 copy from existing recording assets](https://github.com/amirali4602/ACDownloader/pull/31), branch `feat/sprint-06-publish-validated-mp4-copy`. At this checkpoint it is open, draft and unmerged. Code head `d27d3f579b5b2bc5d43a85d9ffb235c670f44d85` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51338113937) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51338113895). Go quality gates include Linux race/unit tests, Windows downloader/media runtime tests, Windows cross-compilation, module/license checks, vet and build. Documentation-only updates after this code head require checking Actions again on the latest head.
+
+Issue #30 adds `adobeconnectdl publish-mp4 <recording-directory> <candidate-relative-path> <destination>`. Preserve the invariants: fresh complete inspection plan; exactly one authorized MP4; explicit MP4 container and stream-count expectations; source FFprobe validation; bounded/cancellable streaming copy to a temporary sibling; SHA-256 and byte-count checks binding validation to unchanged source bytes; staged-output FFprobe validation; atomic publication; explicit overwrite opt-in; source and existing destination preserved on failure; reject symlinks, path escapes, non-regular files and aliases. Report must be deterministic/versioned/sanitized.
+
+Never invoke FFmpeg, remux, transcode, trim, concatenate, extract archives or reconstruct FLV/F4V. Never infer segment ordering, clock mapping, stream identity or synchronization. Never merge without my explicit approval. Keep the seven project docs synchronized and leave a new continuation prompt at the end of each session.
