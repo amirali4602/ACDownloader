@@ -136,3 +136,14 @@ The validation service/CLI remains read-only: it rebuilds the current inspection
 - Next task: [Issue #30 — publish a validated MP4 copy from existing recording assets](https://github.com/amirali4602/ACDownloader/issues/30). It is deliberately byte-preserving: fresh complete plan, one eligible MP4, explicit expectations, source FFprobe validation, bounded cancellable copy to a temporary sibling, digest/byte-count equality, staged-output FFprobe validation and atomic publication. Existing destinations require explicit overwrite. No media transformation or FLV/F4V reconstruction.
 - Issue #29 is a closed duplicate; do not use it as the active task. Issue #30 is authoritative.
 - Never infer segment order, clock mapping, stream identity or synchronization. Never merge a PR without explicit user approval.
+
+
+## Issue #30 — validated MP4 copy publication (in progress, 2026-12-23)
+
+Branch `feat/sprint-06-publish-validated-mp4-copy` adds a byte-preserving `publish-mp4` path. Current implementation includes:
+- `internal/media.PublishValidatedCopy`: explicit MP4 validation, bounded cancellable streaming copy, source/copy/staged SHA-256 and byte-count checks, staged FFprobe validation and atomic promotion.
+- `internal/app.PublishService`: rebuilds the inspection plan and accepts only one current plan-authorized MP4; rejects incomplete evidence, ambiguous candidates, mismatches and destinations inside the source recording directory.
+- `cmd/publish-mp4`: thin Cobra adapter with explicit container/stream expectations, overwrite opt-in and size limit.
+- Tests cover byte preservation, source preservation, digest/report fields, destination collision/overwrite, path and symlink safety, ambiguous candidates, incomplete inspection and cancellation.
+
+Exact-head CI, source review and cross-platform validation remain pending. No merge has been performed. The workflow never invokes FFmpeg and does not transform media or reconstruct FLV/F4V segments.
