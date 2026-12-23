@@ -85,3 +85,8 @@ The inherited upstream code is distributed under the MIT License. Preserve the o
 ## Local inspection workflow
 
 The Sprint 6 `adobeconnectdl inspect <recording-directory>` workflow is available. It produces a read-only, versioned JSON report of the local asset inventory, recognized XML evidence, FFprobe media facts, evidence correlation and processing plan. It does not download, extract, modify or reconstruct media. FLV/F4V-only recordings remain blocked from reconstruction unless authoritative ordering and synchronization evidence becomes available. The read-only `adobeconnectdl validate <recording-directory> <candidate-relative-path>` workflow is available. It validates one plan-authorized MP4 with explicit container and stream expectations using FFprobe; it does not invoke FFmpeg or modify source assets. Publishing a byte-preserving validated MP4 copy is tracked in [Issue #30](https://github.com/amirali4602/ACDownloader/issues/30).
+
+
+### Publish an existing MP4 (Issue #30 — in progress)
+
+A byte-preserving `publish-mp4` workflow is under development. It will require a fresh inspection plan authorizing one MP4 and explicit expectations, validate the source and staged copy with FFprobe, verify SHA-256/byte-count equality, then atomically publish a temporary copy. It does not remux, transcode or reconstruct FLV/F4V assets. This command is not available on `main` until the work is merged.
