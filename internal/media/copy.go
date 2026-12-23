@@ -88,6 +88,13 @@ func PublishValidatedCopy(
 		}
 	}
 
+	initialDigest, initialSize, err := digestFile(ctx, sourcePath, maxBytes)
+	if err != nil {
+		return CopyResult{}, err
+	}
+	if initialSize != sourceInfo.Size() {
+		return CopyResult{}, ErrCopySourceChanged
+	}
 	sourceValidation, err := ValidateOutput(ctx, sourcePath, probe, expected)
 	if err != nil {
 		return CopyResult{}, err
@@ -96,11 +103,8 @@ func PublishValidatedCopy(
 	if err != nil || !os.SameFile(sourceInfo, currentSourceInfo) {
 		return CopyResult{}, ErrCopySourceChanged
 	}
-	initialDigest, initialSize, err := digestFile(ctx, sourcePath, maxBytes)
-	if err != nil {
-		return CopyResult{}, err
-	}
-	if initialSize != sourceInfo.Size() {
+	validatedDigest, validatedSize, err := digestFile(ctx, sourcePath, maxBytes)
+	if err != nil || validatedDigest != initialDigest || validatedSize != initialSize {
 		return CopyResult{}, ErrCopySourceChanged
 	}
 
