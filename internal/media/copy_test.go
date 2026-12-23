@@ -196,7 +196,9 @@ func TestPublishValidatedCopyRejectsSourceMutationDuringValidation(t *testing.T)
 	destination := filepath.Join(t.TempDir(), "out.mp4")
 	probe := copyTestProbe(t)
 	t.Setenv(mediaMutationPathEnv, source)
-	_, err := PublishValidatedCopy(context.Background(), source, destination, probe, testExpectation(), false, 0)
+	_, err := PublishValidatedCopy(
+		context.Background(), source, destination, probe, testExpectation(), false, 0,
+	)
 	if !errors.Is(err, ErrCopySourceChanged) {
 		t.Fatalf("error = %v, want ErrCopySourceChanged", err)
 	}
