@@ -44,6 +44,19 @@ func PublishValidatedCopy(
 	overwrite bool,
 	maxBytes int64,
 ) (CopyResult, error) {
+	return publishValidatedCopy(ctx, source, destination, probe, expected, overwrite, maxBytes, nil)
+}
+
+func publishValidatedCopy(
+	ctx context.Context,
+	source string,
+	destination string,
+	probe recording.FFprobeOptions,
+	expected OutputExpectation,
+	overwrite bool,
+	maxBytes int64,
+	afterFirstWrite func(),
+) (CopyResult, error) {
 	if ctx == nil || strings.TrimSpace(source) == "" || strings.TrimSpace(destination) == "" ||
 		strings.ToLower(strings.TrimSpace(expected.Container)) != "mp4" || !validExpectation(expected) {
 		return CopyResult{}, ErrCopyInvalidRequest
@@ -145,8 +158,12 @@ func PublishValidatedCopy(
 	}
 
 	copyHash := sha256.New()
+	writer := io.Writer(io.MultiWriter(temporary, copyHash))
+	if afterFirstWrite != nil {
+		writer = &firstWriteCallbackWriter{writer: writer, callback: afterFirstWrite}
+	}
 	written, err := io.CopyBuffer(
-		io.MultiWriter(temporary, copyHash),
+		writer,
 		io.LimitReader(contextReader{ctx: ctx, reader: input}, maxBytes+1),
 		make([]byte, copyBufferSize),
 	)
@@ -215,6 +232,21 @@ func PublishValidatedCopy(
 		SourceValidation: sourceValidation,
 		OutputValidation: outputValidation,
 	}, nil
+}
+
+type firstWriteCallbackWriter struct {
+	writer   io.Writer
+	callback func()
+	called   bool
+}
+
+func (w *firstWriteCallbackWriter) Write(buffer []byte) (int, error) {
+	written, err := w.writer.Write(buffer)
+	if written > 0 && !w.called {
+		w.called = true
+		w.callback()
+	}
+	return written, err
 }
 
 type contextReader struct {
