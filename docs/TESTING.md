@@ -118,3 +118,8 @@ The validation service/CLI remains read-only: it rebuilds the current inspection
 - Next task: [Issue #30 — publish a validated MP4 copy from existing recording assets](https://github.com/amirali4602/ACDownloader/issues/30). It is deliberately byte-preserving: fresh complete plan, one eligible MP4, explicit expectations, source FFprobe validation, bounded cancellable copy to a temporary sibling, digest/byte-count equality, staged-output FFprobe validation and atomic publication. Existing destinations require explicit overwrite. No media transformation or FLV/F4V reconstruction.
 - Issue #29 is a closed duplicate; do not use it as the active task. Issue #30 is authoritative.
 - Never infer segment order, clock mapping, stream identity or synchronization. Never merge a PR without explicit user approval.
+
+
+## Issue #30 — validated MP4 copy publication tests (in progress)
+
+The new media/app/CLI tests cover byte-for-byte output equality, SHA-256/size reporting, source preservation, source/output FFprobe facts, destination collision and explicit overwrite, unsafe paths, symlink rejection, output inside the recording root, ambiguous candidates, incomplete inspection, missing FFprobe, cancellation and temporary-file cleanup. Before merge, verify exact-head Linux race/unit tests, Windows downloader/media runtime, Windows cross-compilation, module/license checks, vet/build and lint. Add/retain regression coverage for source mutation detection, size-limit enforcement and output aliasing.
