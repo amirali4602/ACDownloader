@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
-	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -279,4 +278,3 @@ func recheckDestination(path string, original os.FileInfo, existed, overwrite bo
 	return nil
 }
 
-var _ = math.MaxInt64
