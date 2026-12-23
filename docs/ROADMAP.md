@@ -133,3 +133,14 @@ Sprint 6 CLI workflows are implemented through [PR #33](https://github.com/amira
 The next planned phase is Sprint 7 (desktop GUI). [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) proposes a narrow first vertical slice: Wails + React/TypeScript desktop shell with a read-only Jobs screen backed by the existing application history service and JSON store. This is a proposal only; implementation must not start until the user confirms the scope. Download controls, retry/resume controls, media processing, authentication and SQLite migration are explicitly excluded.
 
 Post-merge lint passed on PR #33 merge SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). Go quality gates [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) were still running at the last checkpoint; refresh before recording final success.
+
+
+## Sprint 7 — Wails desktop job history (Issue #34 / draft PR #35)
+
+The user approved [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34). Its first vertical slice is in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`.
+
+The implementation introduces a separate Go 1.26 desktop module with Wails v3.1.0, preserving the root CLI's Go 1.25 module. The React/TypeScript UI is read-only and calls the existing `internal/app.JobHistoryService` through a thin adapter. The view omits URLs, local paths and raw diagnostics and shows acquisition and processing independently. Refresh, selection, loading, empty and safe error states are included.
+
+CI checks frontend behavior/type-check/build and Go adapter tests on Ubuntu, plus a native Windows build. The root Go quality gates and lint also run on the PR. The initial implementation head before documentation sync was `0e2cc7e0051bee01537949043a3b6e2d04a3f3a7`; refresh the current head and require all workflows to pass on that exact SHA.
+
+Remaining acceptance work: inspect the final diff, verify binding generation and native Windows startup where an interactive environment is available, document any platform limits, and ask before marking ready or merging. The issue excludes download controls, retries, media processing, authentication, SQLite and reconstruction.

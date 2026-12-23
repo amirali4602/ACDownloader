@@ -427,3 +427,18 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - Live repository check: no open pull requests and no other open issues before creating the next task.
 - [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is the proposed first Sprint 7 vertical slice: Wails desktop shell with a read-only persistent job-history screen. No implementation branch or PR has been started. Agree the scope before implementation.
 - README, architecture, roadmap, testing, supported-recordings, project state and handoff now need to reflect this authoritative state; older historical checkpoints below are retained as history and must not override this section.
+
+
+## Authoritative Sprint 7 checkpoint — 2026-12-23
+
+- Main baseline before Sprint 7: `588cfe3418e0160685839209934c2d26cbbb4aa4`. Both [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51359897583) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51359897747) passed on that exact SHA.
+- User approved [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34), the Wails desktop shell with read-only job history.
+- Implementation branch: `feat/sprint-07-wails-job-history`.
+- [Draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35) is open and unmerged. Initial implementation head before this documentation sync: `0e2cc7e0051bee01537949043a3b6e2d04a3f3a7`. Refresh the live PR head and validate all workflows on the exact final head.
+- Added a separate `desktop/` Go module requiring Go 1.26.0+ and Wails v3.1.0. The existing root CLI module and Go 1.25 toolchain are unchanged.
+- Added `desktop/history.JobHistoryService`, a read-only adapter over the existing `internal/app.JobHistoryService`. Its DTOs omit recording URLs, local asset/output paths and raw diagnostic strings. It presents acquisition and processing separately.
+- Added the React/TypeScript Jobs screen with refresh, list selection, loading, empty and safe error states; component tests cover the principal states and stage distinction.
+- Added `.github/workflows/desktop.yaml`: frontend/adapter checks on Ubuntu and a native Windows desktop build. Root Go quality gates and lint also run for the PR.
+- Dependency review: Wails v3.1.0 is selected as the stable major version (Wails v2 is in maintenance mode); Wails/runtime, React, Vite, test libraries and TypeScript versions are pinned. Wails/runtime/React/Vite and test libraries are MIT; TypeScript is Apache-2.0. Desktop Go transitive license reporting is included in CI.
+- Native prerequisites are documented in `desktop/README.md`. The current CI builds on Windows but does not automate an interactive GUI smoke test; perform that before declaring Issue #34 complete.
+- No download controls, retry/resume controls, processing, SQLite, authentication or media reconstruction were added. Never merge without explicit user approval.

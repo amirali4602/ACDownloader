@@ -179,3 +179,14 @@ This integration does not introduce new retry scheduling, resume behavior, proce
 The CLI now uses `internal/app.JobHistoryService` for read-only job history over the existing JSON job store. The first proposed desktop vertical slice is [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34): a Wails + React/TypeScript shell that binds to this service and presents a Jobs list and selected-job detail view. Acquisition and processing state must be shown independently. The frontend is presentation only; job persistence, ordering and state semantics remain in Go application/domain layers.
 
 No desktop implementation has started. Before implementation, confirm the issue scope, audit Wails/frontend dependencies and licenses, document platform prerequisites, and ensure the CLI remains unchanged. The first slice excludes download orchestration, retry/resume controls, media processing, authentication and SQLite migration.
+
+
+## Desktop job-history adapter — Sprint 7 / Issue #34
+
+The desktop application lives in a separate Go module under `desktop/` so Wails v3's Go 1.26 toolchain requirement does not force a toolchain upgrade on the existing CLI. Wails v3.1.0 registers `desktop/history.JobHistoryService` as a frontend-bound service. The adapter depends only on the existing `internal/app.JobHistoryService` read interface and maps its records to deliberately narrow UI DTOs.
+
+The DTOs include the stable job ID, a sanitized display name, timestamps, acquisition status and processing status/attempt counts. They omit the persisted recording URL, URL query values/fragments, local asset/output paths and raw error diagnostics. Storage errors are mapped to generic safe messages. The frontend cannot mutate job state or invoke acquisition/processing services.
+
+The React/TypeScript screen is a presentation layer: it lists jobs, loads selected-job details, explicitly refreshes, and renders loading, empty and error states. Acquisition and processing remain separate; successful acquisition remains processing-pending. The UI does not start, cancel, retry or resume downloads.
+
+The desktop dependency graph and build prerequisites are isolated in `desktop/README.md`; frontend and adapter CI run on Ubuntu, while the native Wails binary is built on Windows. The current build job is not an interactive GUI smoke test. See [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35) and [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34).
