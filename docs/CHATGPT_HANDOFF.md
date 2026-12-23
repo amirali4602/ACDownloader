@@ -347,3 +347,18 @@ Sprint 0–5 are complete. Sprint 6 Issue #24 / PR #25 merged at `a507b975e559f6
 Continue review of [PR #28](https://github.com/amirali4602/ACDownloader/pull/28), branch `feat/sprint-06-plan-gated-validation`. At this checkpoint it is open, ready for review (not draft), and unmerged. Exact head `7680ff7493763d78fdfc454c942784af7f36286d` passed [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51089804136) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51089803919). Refresh state and verify exact-head CI after any changes.
 
 Review `internal/app/validate.go`, `internal/media/process.go`, `cmd/validate.go` and tests. Preserve the validation-only boundary: rebuild current inspection evidence; validate only one plan-authorized MP4; require explicit container and stream-count expectations; reject ambiguity, mismatch, path escapes, symlinks and non-regular files; emit deterministic versioned JSON with safe diagnostics; leave source bytes and directory entries unchanged. No FFmpeg execution, remuxing, transcoding, output promotion or FLV/F4V reconstruction. Never infer segment order, clock mapping, stream identity or synchronization. Never merge without my explicit approval. Keep the seven project docs synchronized and leave a fresh continuation prompt at the end of the session.
+
+
+## Current continuation prompt — Issue #30 (2026-12-23)
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+First refresh live GitHub state: main SHA, PRs, Issue #30 state, and GitHub Actions for the latest main SHA. Read PROJECT_STATE.md, docs/CHATGPT_HANDOFF.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/SUPPORTED_RECORDINGS.md and docs/sprint-reports/sprint-06.md.
+
+Sprint 0–5 are complete. Sprint 6 Issue #24 / PR #25 merged at `a507b975e559f62941d615b9a1c390510b9da1a4`; Issue #26 / PR #27 merged at `e40ad3b052bea268265d48978c017bcddbc02cef`; Issue #28 / PR #28 merged at `6c556d5e24484cd7ba12690a1f1e345e351bc260`. Issue #28 adds the read-only plan-gated `validate` CLI and `internal/app.ValidateService`.
+
+Post-merge Lint passed on merge SHA `6c556d5e24484cd7ba12690a1f1e345e351bc260`: https://github.com/amirali4602/ACDownloader/actions/runs/51335194709. Go quality gates run 51335194600 were still in progress at the last check; Windows downloader runtime passed. Refresh until completion and record the final conclusion against the exact merge SHA.
+
+Next task: [Issue #30](https://github.com/amirali4602/ACDownloader/issues/30), “Publish a validated MP4 copy from existing recording assets.” Create a new branch from current main. Rebuild inspection/plan at execution time and accept only one eligible plan-authorized MP4 with complete evidence and explicit container/stream expectations. Validate source with FFprobe, copy bytes to a unique temporary sibling using bounded cancellable streaming, compute and verify digest/byte count, validate staged output with FFprobe, then atomically publish. Preserve source and any existing destination on failure; require explicit overwrite. Reject symlinks, path escapes, non-regular files, destination/source aliasing and ambiguous candidates. Keep the report deterministic/versioned/sanitized.
+
+Do not invoke FFmpeg, remux, transcode, trim, concatenate, extract archives or reconstruct FLV/F4V. Never infer segment ordering, clock mapping, stream identity or synchronization. Test source mutation, cancellation, temp cleanup, overwrite behavior, digest equality and cross-platform atomic publication. Use GitHub Actions and verify exact SHAs. Never merge a PR without my explicit approval. Keep docs synchronized and leave a new continuation prompt at the end.
