@@ -179,10 +179,6 @@ func (s *DownloadService) downloadTracked(
 			return item
 		}
 		item.JobID = job.ID
-		if err := s.jobStore.Save(context.Background(), job); err != nil {
-			item.Err = fmt.Errorf("persist download job: %w", err)
-			return item
-		}
 	} else {
 		job, err = s.jobStore.Load(context.Background(), jobID)
 		if err != nil || job.RecordingURL == "" {
