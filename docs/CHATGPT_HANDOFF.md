@@ -446,3 +446,65 @@ No implementation has started. Confirm the scope with the user before creating a
 - Preserve sanitized URLs and stable error codes; do not expose credentials or signed URL values.
 - Keep README, project state, roadmap, architecture, testing, supported-recordings, sprint reports and handoff synchronized.
 - End substantial sessions with a ready-to-paste continuation prompt.
+
+
+---
+
+## Current continuation checkpoint — Sprint 7 / PR #35 (2026-12-23)
+
+You are continuing ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+### Refresh first
+Refresh live `main` SHA, PR #35 state/head SHA, Issue #34 state, open issues/PRs, and GitHub Actions for the exact latest PR head. Read `PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `docs/RETRY_AND_JOB_LIFECYCLE.md`, `docs/sprint-reports/sprint-06.md`, and `docs/sprint-reports/sprint-07.md`.
+
+### User approval and current work
+The user explicitly approved Issue #34. [Draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35) is open on `feat/sprint-07-wails-job-history`; it implements the first Wails + React/TypeScript read-only job-history slice. Last fully validated implementation checkpoint: `76629bf625874755e1e45310f47bacedde4ed2b2`. The branch has subsequent documentation-only synchronization commits; refresh the live PR head and verify workflows before further changes. All three workflows passed on exact PR head `76629bf625874755e1e45310f47bacedde4ed2b2`: [Desktop](https://github.com/amirali4602/ACDownloader/actions/runs/51368701288), [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51368701230), and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51368701193). The native Windows binary compiled successfully. An interactive GUI startup smoke test remains a manual acceptance check.
+
+### Implementation summary
+- Separate `desktop/` Go module: Go 1.26.0+, Wails v3.1.0. Root CLI remains on Go 1.25.
+- `desktop/history.JobHistoryService` adapts the existing `internal/app.JobHistoryService`; no duplicate persistence or job-state logic.
+- Narrow DTOs omit recording URLs, query values, fragments, local paths and raw diagnostics.
+- React/TypeScript Jobs UI includes refresh, selection, empty/loading/error states and separate acquisition/processing state.
+- Frontend behavior tests and Go adapter tests added.
+- Desktop CI checks frontend and adapter on Ubuntu and builds a native Windows binary. Root Go quality gates and lint also run on the PR.
+- Wails v3.1.0 selected because v3 is the stable current major; v2 is in maintenance mode. Go 1.26 is required by v3, so the desktop module is isolated from the existing CLI module. Dependency versions and direct licenses are documented in `desktop/README.md`.
+
+### Next actions
+1. Perform an interactive Windows startup smoke test if a suitable desktop environment is available. CI proves the binary compiles, not that a window launches and renders correctly.
+2. Review the final PR #35 diff and confirm the read-only UI meets Issue #34 acceptance criteria.
+3. If any change is made, update the docs and re-run all three workflows against the new exact head SHA.
+4. Keep PR #35 draft until the smoke test/review is complete. Ask the user before marking it ready or merging.
+5. Do not start download controls, retry/resume, or media processing under this issue.
+
+### Non-negotiable constraints
+- Never merge a PR without explicit user approval.
+- Use GitHub Actions for validation when local Go is unavailable; verify checks against exact commit SHAs.
+- Do not infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization.
+- Do not claim acquisition success means processing is complete.
+- Do not expose credentials, signed URL values, raw diagnostics or local paths in the desktop UI.
+- Keep the frontend read-only; no download/retry/process controls in Issue #34.
+- End substantial sessions with a ready-to-paste continuation prompt.
+
+
+## Current continuation prompt — Windows preview / Sprint 7 (2026-12-24)
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+Refresh live GitHub state before further changes: main SHA, PR #35 state/draft/head, Issue #34 state, and Actions for the exact latest PR head. Read `PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `desktop/README.md`, and `desktop/TESTING-WINDOWS.md`.
+
+Sprint 0–6 are complete. Sprint 7 Issue #34 is implemented in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`. It remains open, draft and unmerged. Latest validated head at this checkpoint: `69aaee5c8ca219164317c7b1efe14cc691d10c48`; base/main baseline: `588cfe3418e0160685839209934c2d26cbbb4aa4`. Exact-head workflows passed: Desktop run 51583350456, Go quality gates run 51583350441, and Lint run 51583350457.
+
+The desktop CI now publishes a 30-day Windows x64 preview artifact named `ACDownloader-Windows-x64`. Successful workflow run: https://github.com/amirali4602/ACDownloader/actions/runs/51583350456. Artifact ID: `17766898657`; expires 2027-01-23. It contains `ACDownloader.exe`, `SHA256SUMS.txt`, and `TESTING-WINDOWS.md`. The Windows build, ZIP packaging, extraction, and SHA-256 verification all passed. The downloaded artifact was independently inspected: both ZIP layers are valid, the executable has a valid PE signature, and its SHA-256 matches the packaged manifest.
+
+Next: ask whether the user has completed the interactive Windows GUI smoke test. If yes, review the results and fix any startup/rendering issues. If not, direct them to the Actions artifact above or the preview ZIP and ask them to follow `desktop/TESTING-WINDOWS.md`. Compilation and PE/ZIP inspection do not prove interactive window startup or rendering.
+
+Do not create a versioned GitHub Release until Issue #34 acceptance and explicit user approval. Keep PR #35 draft and unmerged until acceptance; never merge without explicit user approval. Do not add download/retry/process controls under Issue #34. Acquisition and processing remain independent; do not infer media reconstruction or synchronization behavior. Preserve safe DTO boundaries and keep documentation synchronized.
+
+## Current continuation — Sprint 7 acceptance complete, PR #35 ready (2026-12-24)
+
+- [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is closed as completed. The project owner manually launched the Windows x64 preview and confirmed the app works, including the Jobs screen.
+- [PR #35](https://github.com/amirali4602/ACDownloader/pull/35) is open and ready for review (not draft, not merged), branch `feat/sprint-07-wails-job-history`. The PR title is `Sprint 7: Wails desktop job history`.
+- The implementation head before this documentation-only sync was `0096b5ad9468c078d2c1df284742a39ff2a4a91f`. Go quality gates run 51583828458, lint run 51583828474 and Desktop (Wails + React) run 51583828611 all passed on that exact SHA.
+- Windows x64 preview artifact `ACDownloader-Windows-x64`, artifact ID `17766293356`, expires 2027-01-23. It contains `ACDownloader.exe`, `SHA256SUMS.txt` and `TESTING-WINDOWS.md`. Its ZIP contents, PE signature and executable checksum were independently verified. This is a 30-day Actions artifact, not a versioned release.
+- No GUI process/download controls were added. The desktop screen remains read-only and acquisition/processing status remains separate. Do not infer FLV/F4V ordering, clock mapping, stream identity or synchronization.
+- Next: refresh live main/PR/issue state and verify GitHub Actions on the final docs-updated PR head. Never merge without explicit user approval. Do not publish a versioned GitHub Release until the user explicitly approves the merge/release.

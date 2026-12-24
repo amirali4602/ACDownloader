@@ -427,3 +427,39 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - Live repository check: no open pull requests and no other open issues before creating the next task.
 - [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is the proposed first Sprint 7 vertical slice: Wails desktop shell with a read-only persistent job-history screen. No implementation branch or PR has been started. Agree the scope before implementation.
 - README, architecture, roadmap, testing, supported-recordings, project state and handoff now need to reflect this authoritative state; older historical checkpoints below are retained as history and must not override this section.
+
+
+## Authoritative Sprint 7 checkpoint — 2026-12-23
+
+- Main baseline before Sprint 7: `588cfe3418e0160685839209934c2d26cbbb4aa4`. Both [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51359897583) and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51359897747) passed on that exact SHA.
+- User approved [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34), the Wails desktop shell with read-only job history.
+- Implementation branch: `feat/sprint-07-wails-job-history`.
+- [Draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35) is open and unmerged. Last fully validated implementation checkpoint: `76629bf625874755e1e45310f47bacedde4ed2b2`. The branch has subsequent documentation-only synchronization commits; refresh the live PR head and verify workflows before further changes. All three workflows passed on exact PR head `76629bf625874755e1e45310f47bacedde4ed2b2`: [Desktop](https://github.com/amirali4602/ACDownloader/actions/runs/51368701288), [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51368701230), and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51368701193). The native Windows binary compiled successfully. An interactive GUI startup smoke test remains a manual acceptance check.
+- Added a separate `desktop/` Go module requiring Go 1.26.0+ and Wails v3.1.0. The existing root CLI module and Go 1.25 toolchain are unchanged.
+- Added `desktop/history.JobHistoryService`, a read-only adapter over the existing `internal/app.JobHistoryService`. Its DTOs omit recording URLs, local asset/output paths and raw diagnostic strings. It presents acquisition and processing separately.
+- Added the React/TypeScript Jobs screen with refresh, list selection, loading, empty and safe error states; component tests cover the principal states and stage distinction.
+- Added `.github/workflows/desktop.yaml`: frontend/adapter checks on Ubuntu and a native Windows desktop build. Root Go quality gates and lint also run for the PR.
+- Dependency review: Wails v3.1.0 is selected as the stable major version (Wails v2 is in maintenance mode); Wails/runtime, React, Vite, test libraries and TypeScript versions are pinned. Wails/runtime/React/Vite and test libraries are MIT; TypeScript is Apache-2.0. Desktop Go transitive license reporting is included in CI.
+- Native prerequisites are documented in `desktop/README.md`. The current CI builds on Windows but does not automate an interactive GUI smoke test; perform that before declaring Issue #34 complete.
+- No download controls, retry/resume controls, processing, SQLite, authentication or media reconstruction were added. Never merge without explicit user approval.
+
+
+## Sprint 7 — Windows preview artifact checkpoint (2026-12-24)
+
+- [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is implemented in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`. It remains open, draft and unmerged.
+- Latest verified PR head: `69aaee5c8ca219164317c7b1efe14cc691d10c48`; base/main baseline: `588cfe3418e0160685839209934c2d26cbbb4aa4`.
+- Exact-head workflows passed: [Desktop (Wails + React), run 51583350456](https://github.com/amirali4602/ACDownloader/actions/runs/51583350456), [Go quality gates, run 51583350441](https://github.com/amirali4602/ACDownloader/actions/runs/51583350441), and [Lint, run 51583350457](https://github.com/amirali4602/ACDownloader/actions/runs/51583350457).
+- The Windows job built `desktop/bin/ACDownloader.exe`, packaged it with `desktop/TESTING-WINDOWS.md` and a SHA-256 manifest, extracted the ZIP, and verified the executable checksum. GitHub Actions artifact `ACDownloader-Windows-x64` (artifact ID `17766898657`) is available until 2027-01-23.
+- The downloaded artifact was independently inspected: nested ZIP contents are readable, the executable has a valid PE signature, and its SHA-256 matches the packaged manifest.
+- The artifact is a 30-day Actions preview, not a versioned GitHub Release. A release must wait for Issue #34 acceptance and explicit release approval.
+- Manual Windows GUI startup/rendering smoke test is still outstanding. Follow `desktop/TESTING-WINDOWS.md`; do not claim the GUI was interactively tested from CI compilation alone.
+- Keep PR #35 draft and unmerged until the user completes the Windows smoke test and accepts the result. Never merge without explicit user approval.
+
+## Sprint 7 acceptance update — 2026-12-24
+
+- [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is closed as completed after the project owner confirmed the Windows x64 preview launches and the Jobs screen works.
+- [PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`, is open and ready for review (not merged). Current implementation head before this documentation-only sync: `0096b5ad9468c078d2c1df284742a39ff2a4a91f`.
+- Go quality gates [run 51583828458](https://github.com/amirali4602/ACDownloader/actions/runs/51583828458), lint [run 51583828474](https://github.com/amirali4602/ACDownloader/actions/runs/51583828474), and Desktop (Wails + React) [run 51583828611](https://github.com/amirali4602/ACDownloader/actions/runs/51583828611) passed on that exact implementation head.
+- Windows x64 Actions preview artifact `ACDownloader-Windows-x64` (artifact ID `17766293356`) includes the executable, SHA-256 manifest and testing guide; it expires 2027-01-23. The artifact's nested ZIPs and executable signature/checksum were independently verified.
+- The user completed the interactive Windows smoke test successfully. This confirms launch and Jobs-screen rendering; it is separate from CI compilation.
+- This is still an Actions preview, not a versioned GitHub Release. Do not merge PR #35 or publish a versioned release without explicit user approval. Re-run all workflows against the final documentation-updated PR head before merge.

@@ -1,0 +1,62 @@
+* { box-sizing: border-box; }
+:root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #e5e7eb; background: #0b1120; font-synthesis: none; text-rendering: optimizeLegibility; }
+body { margin: 0; min-width: 720px; min-height: 100vh; background: radial-gradient(circle at 75% 0%, #172554 0, transparent 34rem), #0b1120; }
+button { font: inherit; }
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; padding: 0 34px 18px; }
+.topbar { height: 92px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #253149; }
+.brand { display: flex; align-items: center; gap: 13px; }
+.brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; color: #dbeafe; font-size: 13px; font-weight: 800; letter-spacing: -.04em; background: linear-gradient(145deg, #2563eb, #0f766e); box-shadow: 0 8px 24px #1d4ed833; }
+.eyebrow { margin: 0 0 5px; color: #7c91b4; font-size: 10px; font-weight: 750; letter-spacing: .16em; }
+h1, h2, h3, p { margin-top: 0; }
+.brand h1 { margin: 0; color: #f8fafc; font-size: 19px; letter-spacing: -.035em; }
+.refresh-button { display: inline-flex; align-items: center; gap: 9px; border: 1px solid #334155; border-radius: 9px; padding: 10px 14px; color: #dbeafe; background: #172033; cursor: pointer; transition: background .15s, border-color .15s; }
+.refresh-button:hover:not(:disabled) { background: #22314b; border-color: #5272a5; }
+.refresh-button:disabled { opacity: .55; cursor: wait; }
+.refresh-button span { font-size: 18px; line-height: 12px; }
+.workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 20px; padding: 24px 0; }
+.job-panel, .detail-panel { min-height: 560px; border: 1px solid #253149; border-radius: 15px; background: #111b2dce; box-shadow: 0 18px 55px #02061740; }
+.job-panel { display: flex; flex-direction: column; overflow: hidden; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; padding: 22px 20px 17px; border-bottom: 1px solid #253149; }
+.panel-heading h2, .detail-heading h2 { margin: 0; color: #f1f5f9; font-size: 18px; letter-spacing: -.025em; }
+.count { display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 8px; color: #bfdbfe; background: #1e3a5f; font-size: 12px; font-weight: 700; }
+.job-list { display: flex; flex-direction: column; gap: 7px; padding: 10px; overflow-y: auto; }
+.job-row { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; width: 100%; padding: 13px 12px; text-align: left; border: 1px solid transparent; border-radius: 10px; color: #cbd5e1; background: transparent; cursor: pointer; }
+.job-row:hover { background: #1b2940; }
+.job-row--selected { border-color: #315a91; background: #1b3150; }
+.job-row-title { max-width: 100%; overflow: hidden; color: #f1f5f9; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.job-row-date { color: #8192ad; font-size: 11px; }
+.job-row-statuses { display: flex; flex-wrap: wrap; gap: 5px; }
+.status { display: inline-flex; align-items: center; width: fit-content; padding: 4px 7px; border-radius: 5px; font-size: 10px; font-weight: 700; letter-spacing: .01em; }
+.status--succeeded { color: #86efac; background: #14532d66; }
+.status--pending { color: #cbd5e1; background: #334155a6; }
+.status--running { color: #93c5fd; background: #1e40af66; }
+.status--failed { color: #fca5a5; background: #7f1d1d66; }
+.status--cancelled { color: #fcd34d; background: #78350f66; }
+.state-card { margin: auto 18px; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 25px 16px; color: #94a3b8; text-align: center; font-size: 12px; line-height: 1.6; }
+.state-card strong { color: #e2e8f0; font-size: 14px; }
+.state-card--error { color: #fca5a5; }
+.empty-icon { color: #64748b; font-size: 25px; }
+.detail-panel { padding: 28px 30px; }
+.detail-heading { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; padding-bottom: 23px; border-bottom: 1px solid #253149; }
+.detail-heading h2 { font-size: 23px; }
+.job-id { margin: 9px 0 0; color: #7184a2; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+.updated-label { color: #8092ae; font-size: 11px; white-space: nowrap; }
+.stage-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 22px 0; }
+.stage-card { padding: 17px; border: 1px solid #2a3952; border-radius: 11px; background: #17243a; }
+.stage-card-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 17px; }
+.stage-card h3 { margin: 0; color: #e2e8f0; font-size: 13px; }
+.stage-metric { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid #2b3a51; color: #8192ad; font-size: 11px; }
+.stage-metric + .stage-metric { margin-top: 11px; }
+.stage-metric strong { color: #dbeafe; font-size: 11px; font-weight: 650; text-align: right; }
+.metadata-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 17px; border: 1px solid #253149; border-radius: 11px; background: #0d1728; }
+.metadata-card div { display: flex; flex-direction: column; gap: 7px; }
+.metadata-card span { color: #7c91b4; font-size: 10px; }
+.metadata-card strong { color: #cbd5e1; font-size: 12px; font-weight: 600; }
+.safety-note { margin: 18px 0 0; color: #8192ad; font-size: 11px; line-height: 1.6; }
+.detail-empty { min-height: 500px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #8192ad; text-align: center; }
+.detail-empty-icon { margin-bottom: 15px; color: #476184; font-size: 34px; }
+.detail-empty h2 { margin-bottom: 7px; color: #e2e8f0; font-size: 17px; }
+.detail-empty p { max-width: 330px; margin: 0; font-size: 12px; line-height: 1.6; }
+.inline-error { margin-bottom: 16px; color: #fca5a5; font-size: 12px; }
+.app-footer { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid #253149; color: #61728d; font-size: 10px; }
+@media (max-width: 900px) { .app-shell { padding-inline: 18px; } .workspace { grid-template-columns: 280px minmax(0, 1fr); gap: 12px; } .detail-panel { padding: 22px 18px; } .stage-grid { grid-template-columns: 1fr; } }

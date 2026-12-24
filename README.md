@@ -23,7 +23,7 @@ Recording URL userinfo, query values and fragments are removed before persistenc
 
 ## Build and test
 
-Requires Go 1.25.0.
+The CLI requires Go 1.25.0. The optional Wails desktop application is a separate Go module under `desktop/` and requires Go 1.26.0 or later.
 
 ```bash
 go test ./...
@@ -42,9 +42,11 @@ go run . jobs --help
 
 GitHub Actions runs Go quality gates (tests/race, Windows runtime, Windows cross-compilation, module/license checks, vet and build) and golangci-lint. Check the [Actions tab](https://github.com/amirali4602/ACDownloader/actions) for the exact current commit.
 
-## Architecture and roadmap
+## Desktop application (Sprint 7)
 
-The CLI uses shared Go application services. The next planned phase is a Wails + React/TypeScript desktop UI; [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) proposes an initial read-only Jobs screen backed by the existing job-history service. No desktop implementation has started.
+A first Wails v3 + React/TypeScript desktop shell is under review in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), implementing [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34). It provides a read-only Jobs screen backed by `internal/app.JobHistoryService`, with explicit refresh and separate acquisition/processing status. It does not start downloads or process media.
+
+The desktop app is isolated in its own Go module so the existing CLI remains on Go 1.25. See [`desktop/README.md`](desktop/README.md) for Wails v3 prerequisites and build/run instructions.
 
 See [Project state](PROJECT_STATE.md), [Architecture](docs/ARCHITECTURE.md), [Requirements](docs/REQUIREMENTS.md), [Roadmap](docs/ROADMAP.md), [Testing](docs/TESTING.md), [Supported recordings](docs/SUPPORTED_RECORDINGS.md), and [Licensing](docs/LICENSING.md).
 
@@ -64,4 +66,6 @@ The inherited upstream code is distributed under MIT. Preserve its original noti
 
 ## Current repository checkpoint — 2026-12-23
 
-PR #33 / Issue #32 is merged as `c46dbf663af2035422eced32b23baeead89962af`. Post-merge lint passed; the Go quality-gates workflow was still running at the last checkpoint. The next proposed task is [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34), a read-only desktop job-history screen; implementation has not started.
+- `main` baseline: `588cfe3418e0160685839209934c2d26cbbb4aa4`; Go quality gates and lint both passed on this exact SHA.
+- Sprint 6 PR #33 / Issue #32 is merged and closed.
+- Sprint 7 [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is being implemented in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`. The PR is intentionally unmerged; validate the final PR head before review.

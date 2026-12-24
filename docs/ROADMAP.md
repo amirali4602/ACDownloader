@@ -133,3 +133,18 @@ Sprint 6 CLI workflows are implemented through [PR #33](https://github.com/amira
 The next planned phase is Sprint 7 (desktop GUI). [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) proposes a narrow first vertical slice: Wails + React/TypeScript desktop shell with a read-only Jobs screen backed by the existing application history service and JSON store. This is a proposal only; implementation must not start until the user confirms the scope. Download controls, retry/resume controls, media processing, authentication and SQLite migration are explicitly excluded.
 
 Post-merge lint passed on PR #33 merge SHA: [run 51359098494](https://github.com/amirali4602/ACDownloader/actions/runs/51359098494). Go quality gates [run 51359098479](https://github.com/amirali4602/ACDownloader/actions/runs/51359098479) were still running at the last checkpoint; refresh before recording final success.
+
+
+## Sprint 7 — Wails desktop job history (Issue #34 / draft PR #35)
+
+The user approved [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34). Its first vertical slice is in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`.
+
+The implementation introduces a separate Go 1.26 desktop module with Wails v3.1.0, preserving the root CLI's Go 1.25 module. The React/TypeScript UI is read-only and calls the existing `internal/app.JobHistoryService` through a thin adapter. The view omits URLs, local paths and raw diagnostics and shows acquisition and processing independently. Refresh, selection, loading, empty and safe error states are included.
+
+CI checks frontend behavior/type-check/build and Go adapter tests on Ubuntu, plus a native Windows build. The root Go quality gates and lint also run on the PR. Last fully validated implementation checkpoint is `76629bf625874755e1e45310f47bacedde4ed2b2`; the branch now also contains documentation-only synchronization commits. Refresh the live PR head and verify workflows before further changes. All three workflows passed on exact PR head `76629bf625874755e1e45310f47bacedde4ed2b2`: [Desktop](https://github.com/amirali4602/ACDownloader/actions/runs/51368701288), [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51368701230), and [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51368701193). The native Windows binary compiled successfully. An interactive GUI startup smoke test remains a manual acceptance check.
+
+Remaining acceptance work: inspect the final diff, verify binding generation and native Windows startup where an interactive environment is available, document any platform limits, and ask before marking ready or merging. The issue excludes download controls, retries, media processing, authentication, SQLite and reconstruction.
+
+## Sprint 7 acceptance update — 2026-12-24
+
+Sprint 7 Issue #34 is closed as completed after the project owner confirmed the Windows x64 preview launches and the Jobs screen renders correctly. PR #35 is open and ready for review, not merged. The PR contains the Wails + React/TypeScript read-only job-history desktop vertical slice and a 30-day Windows x64 Actions preview artifact. The preview artifact was independently inspected and its executable checksum verified. Go quality gates, lint and the Desktop workflow all passed on implementation head `0096b5ad9468c078d2c1df284742a39ff2a4a91f`; run fresh exact-head checks after this documentation-only sync. A permanent versioned release remains gated on explicit user approval to merge/release.

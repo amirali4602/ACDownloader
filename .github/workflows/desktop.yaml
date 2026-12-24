@@ -1,0 +1,140 @@
+name: Desktop (Wails + React)
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-and-adapter:
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.10"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22.16.0"
+
+      - name: Download Go dependencies
+        run: go mod download
+
+      - name: Verify desktop module files are tidy
+        run: go mod tidy -diff
+
+      - name: Install Wails Linux native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+
+      - name: Generate TypeScript bindings
+        run: wails3 generate bindings -ts -i
+
+      - name: Install frontend dependencies
+        working-directory: desktop/frontend
+        run: npm install --no-audit --no-fund
+
+      - name: Run frontend behavior tests
+        working-directory: desktop/frontend
+        run: npm test
+
+      - name: Type-check and build frontend
+        working-directory: desktop/frontend
+        run: npm run build
+
+      - name: Test desktop history adapter
+        run: go test -race ./history
+
+      - name: Vet desktop history adapter
+        run: go vet ./history
+
+      - name: Audit Go dependency licenses
+        run: go run github.com/google/go-licenses@v1.6.0 report ./...
+
+  windows-native-build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.10"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22.16.0"
+
+      - name: Download Go dependencies
+        run: go mod download
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+
+      - name: Generate TypeScript bindings
+        run: wails3 generate bindings -ts -i
+
+      - name: Install frontend dependencies
+        working-directory: desktop/frontend
+        run: npm install --no-audit --no-fund
+
+      - name: Type-check and build frontend
+        working-directory: desktop/frontend
+        run: npm run build
+
+      - name: Build native Windows desktop application
+        run: |
+          New-Item -ItemType Directory -Force -Path bin | Out-Null
+          go build -trimpath -ldflags "-s -w" -o bin/ACDownloader.exe .
+
+      - name: Package and verify Windows preview
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $stage = Join-Path $env:RUNNER_TEMP "ACDownloader-Windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item bin/ACDownloader.exe $stage/
+          Copy-Item TESTING-WINDOWS.md $stage/
+          $hash = (Get-FileHash (Join-Path $stage "ACDownloader.exe") -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  ACDownloader.exe" | Set-Content (Join-Path $stage "SHA256SUMS.txt") -Encoding ascii
+          $archive = Join-Path $PWD "bin/ACDownloader-Windows-x64.zip"
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $archive -CompressionLevel Optimal -Force
+          $verify = Join-Path $env:RUNNER_TEMP "ACDownloader-Windows-x64-verify"
+          Expand-Archive -Path $archive -DestinationPath $verify -Force
+          $expected = ((Get-Content (Join-Path $verify "SHA256SUMS.txt") -Raw).Trim()).Split(" ")[0]
+          $actual = (Get-FileHash (Join-Path $verify "ACDownloader.exe") -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Packaged executable SHA-256 verification failed." }
+          Write-Host "Windows preview ZIP verified. Executable SHA-256: $actual"
+
+      - name: Upload Windows preview artifact
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: ACDownloader-Windows-x64
+          path: desktop/bin/ACDownloader-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
