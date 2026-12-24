@@ -52,3 +52,10 @@ The UI calls only the read-only `internal/app.JobHistoryService`. Its DTOs inten
 - Testing Library packages, Vitest and jsdom: MIT.
 
 Versions are pinned in `go.mod` and `frontend/package.json`. Go transitive dependency license reporting is part of the desktop CI job. The frontend is intentionally kept small and does not add a component framework, icon pack, remote font or analytics SDK.
+
+
+## Windows preview build
+
+The desktop CI builds a Windows x64 executable and publishes a 30-day GitHub Actions artifact named `ACDownloader-Windows-x64` for pull-request testing. The artifact ZIP contains `ACDownloader.exe`, `SHA256SUMS.txt` and `TESTING-WINDOWS.md`. Download it from the successful **Desktop (Wails + React)** workflow run associated with the PR head. This is a preview artifact, not a versioned GitHub Release.
+
+The Windows workflow verifies the ZIP by extracting it and comparing the executable SHA-256 with the packaged checksum. This proves packaging integrity and native compilation, not interactive GUI startup. Complete the manual checks in `TESTING-WINDOWS.md` before accepting the desktop shell.
