@@ -442,3 +442,15 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - Dependency review: Wails v3.1.0 is selected as the stable major version (Wails v2 is in maintenance mode); Wails/runtime, React, Vite, test libraries and TypeScript versions are pinned. Wails/runtime/React/Vite and test libraries are MIT; TypeScript is Apache-2.0. Desktop Go transitive license reporting is included in CI.
 - Native prerequisites are documented in `desktop/README.md`. The current CI builds on Windows but does not automate an interactive GUI smoke test; perform that before declaring Issue #34 complete.
 - No download controls, retry/resume controls, processing, SQLite, authentication or media reconstruction were added. Never merge without explicit user approval.
+
+
+## Sprint 7 — Windows preview artifact checkpoint (2026-12-24)
+
+- [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is implemented in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`. It remains open, draft and unmerged.
+- Latest verified PR head: `ea45b63e9eacdfd5f8c8170202f4c254a6f59655`; base/main baseline: `588cfe3418e0160685839209934c2d26cbbb4aa4`.
+- Exact-head workflows passed: [Desktop (Wails + React), run 51581915560](https://github.com/amirali4602/ACDownloader/actions/runs/51581915560), [Go quality gates, run 51581915451](https://github.com/amirali4602/ACDownloader/actions/runs/51581915451), and [Lint, run 51581915490](https://github.com/amirali4602/ACDownloader/actions/runs/51581915490).
+- The Windows job built `desktop/bin/ACDownloader.exe`, packaged it with `desktop/TESTING-WINDOWS.md` and a SHA-256 manifest, extracted the ZIP, and verified the executable checksum. GitHub Actions artifact `ACDownloader-Windows-x64` (artifact ID `17765508077`) is available until 2027-01-23.
+- The downloaded artifact was independently inspected: nested ZIP contents are readable, the executable has a valid PE signature, and its SHA-256 matches the packaged manifest.
+- The artifact is a 30-day Actions preview, not a versioned GitHub Release. A release must wait for Issue #34 acceptance and explicit release approval.
+- Manual Windows GUI startup/rendering smoke test is still outstanding. Follow `desktop/TESTING-WINDOWS.md`; do not claim the GUI was interactively tested from CI compilation alone.
+- Keep PR #35 draft and unmerged until the user completes the Windows smoke test and accepts the result. Never merge without explicit user approval.
