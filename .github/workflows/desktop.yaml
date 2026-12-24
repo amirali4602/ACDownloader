@@ -110,4 +110,31 @@ jobs:
       - name: Build native Windows desktop application
         run: |
           New-Item -ItemType Directory -Force -Path bin | Out-Null
-          go build -o bin/ACDownloader.exe .
+          go build -trimpath -ldflags "-s -w" -o bin/ACDownloader.exe .
+
+      - name: Package and verify Windows preview
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $stage = Join-Path $env:RUNNER_TEMP "ACDownloader-Windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item bin/ACDownloader.exe $stage/
+          Copy-Item TESTING-WINDOWS.md $stage/
+          $hash = (Get-FileHash (Join-Path $stage "ACDownloader.exe") -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  ACDownloader.exe" | Set-Content (Join-Path $stage "SHA256SUMS.txt") -Encoding ascii
+          $archive = Join-Path $PWD "bin/ACDownloader-Windows-x64.zip"
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $archive -CompressionLevel Optimal -Force
+          $verify = Join-Path $env:RUNNER_TEMP "ACDownloader-Windows-x64-verify"
+          Expand-Archive -Path $archive -DestinationPath $verify -Force
+          $expected = ((Get-Content (Join-Path $verify "SHA256SUMS.txt") -Raw).Trim() -split "\\s+")[0]
+          $actual = (Get-FileHash (Join-Path $verify "ACDownloader.exe") -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Packaged executable SHA-256 verification failed." }
+          Write-Host "Windows preview ZIP verified. Executable SHA-256: $actual"
+
+      - name: Upload Windows preview artifact
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: ACDownloader-Windows-x64
+          path: desktop/bin/ACDownloader-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
