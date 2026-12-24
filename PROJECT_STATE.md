@@ -463,3 +463,11 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - Windows x64 Actions preview artifact `ACDownloader-Windows-x64` (artifact ID `17766293356`) includes the executable, SHA-256 manifest and testing guide; it expires 2027-01-23. The artifact's nested ZIPs and executable signature/checksum were independently verified.
 - The user completed the interactive Windows smoke test successfully. This confirms launch and Jobs-screen rendering; it is separate from CI compilation.
 - This is still an Actions preview, not a versioned GitHub Release. Do not merge PR #35 or publish a versioned release without explicit user approval. Re-run all workflows against the final documentation-updated PR head before merge.
+
+## Sprint 7 post-merge status — 2026-12-24
+
+- [PR #35](https://github.com/amirali4602/ACDownloader/pull/35) was merged by the project owner. Merge commit: `f6f2c35acf0355c6543838af6617045a955f6648`; live `main` points to this SHA at this checkpoint.
+- [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is closed as completed. The owner confirmed the Windows preview launches and the Jobs screen works.
+- All five post-merge checks passed on the exact merge commit: frontend-and-adapter, golangci-lint, windows-downloader, test, and windows-native-build. Runs: [Desktop](https://github.com/amirali4602/ACDownloader/actions/runs/51600038298), [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51600038376), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51600038481).
+- Windows x64 Actions preview artifact remains available until 2027-01-23; it is a temporary CI artifact, not a versioned GitHub Release.
+- Next decision: ask the user to explicitly confirm whether to publish a permanent versioned Windows GitHub Release. Do not infer release approval solely from the user's confirmation that PR #35 was merged.
