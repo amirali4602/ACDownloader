@@ -484,3 +484,18 @@ The user explicitly approved Issue #34. [Draft PR #35](https://github.com/amiral
 - Do not expose credentials, signed URL values, raw diagnostics or local paths in the desktop UI.
 - Keep the frontend read-only; no download/retry/process controls in Issue #34.
 - End substantial sessions with a ready-to-paste continuation prompt.
+
+
+## Current continuation prompt — Windows preview / Sprint 7 (2026-12-24)
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+Refresh live GitHub state before further changes: main SHA, PR #35 state/draft/head, Issue #34 state, and Actions for the exact latest PR head. Read `PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/SUPPORTED_RECORDINGS.md`, `desktop/README.md`, and `desktop/TESTING-WINDOWS.md`.
+
+Sprint 0–6 are complete. Sprint 7 Issue #34 is implemented in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`. It remains open, draft and unmerged. Latest validated head at this checkpoint: `ea45b63e9eacdfd5f8c8170202f4c254a6f59655`; base/main baseline: `588cfe3418e0160685839209934c2d26cbbb4aa4`. Exact-head workflows passed: Desktop run 51581915560, Go quality gates run 51581915451, and Lint run 51581915490.
+
+The desktop CI now publishes a 30-day Windows x64 preview artifact named `ACDownloader-Windows-x64`. Successful workflow run: https://github.com/amirali4602/ACDownloader/actions/runs/51581915560. Artifact ID: `17765508077`; expires 2027-01-23. It contains `ACDownloader.exe`, `SHA256SUMS.txt`, and `TESTING-WINDOWS.md`. The Windows build, ZIP packaging, extraction, and SHA-256 verification all passed. The downloaded artifact was independently inspected: both ZIP layers are valid, the executable has a valid PE signature, and its SHA-256 matches the packaged manifest.
+
+Next: ask whether the user has completed the interactive Windows GUI smoke test. If yes, review the results and fix any startup/rendering issues. If not, direct them to the Actions artifact above or the preview ZIP and ask them to follow `desktop/TESTING-WINDOWS.md`. Compilation and PE/ZIP inspection do not prove interactive window startup or rendering.
+
+Do not create a versioned GitHub Release until Issue #34 acceptance and explicit user approval. Keep PR #35 draft and unmerged until acceptance; never merge without explicit user approval. Do not add download/retry/process controls under Issue #34. Acquisition and processing remain independent; do not infer media reconstruction or synchronization behavior. Preserve safe DTO boundaries and keep documentation synchronized.
