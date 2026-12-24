@@ -447,9 +447,9 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 ## Sprint 7 — Windows preview artifact checkpoint (2026-12-24)
 
 - [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is implemented in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`. It remains open, draft and unmerged.
-- Latest verified PR head: `ea45b63e9eacdfd5f8c8170202f4c254a6f59655`; base/main baseline: `588cfe3418e0160685839209934c2d26cbbb4aa4`.
-- Exact-head workflows passed: [Desktop (Wails + React), run 51581915560](https://github.com/amirali4602/ACDownloader/actions/runs/51581915560), [Go quality gates, run 51581915451](https://github.com/amirali4602/ACDownloader/actions/runs/51581915451), and [Lint, run 51581915490](https://github.com/amirali4602/ACDownloader/actions/runs/51581915490).
-- The Windows job built `desktop/bin/ACDownloader.exe`, packaged it with `desktop/TESTING-WINDOWS.md` and a SHA-256 manifest, extracted the ZIP, and verified the executable checksum. GitHub Actions artifact `ACDownloader-Windows-x64` (artifact ID `17765508077`) is available until 2027-01-23.
+- Latest verified PR head: `9659e57cf81e176c2d020fe63ddbe217d636acb2`; base/main baseline: `588cfe3418e0160685839209934c2d26cbbb4aa4`.
+- Exact-head workflows passed: [Desktop (Wails + React), run 51582456522](https://github.com/amirali4602/ACDownloader/actions/runs/51582456522), [Go quality gates, run 51582456543](https://github.com/amirali4602/ACDownloader/actions/runs/51582456543), and [Lint, run 51582456565](https://github.com/amirali4602/ACDownloader/actions/runs/51582456565).
+- The Windows job built `desktop/bin/ACDownloader.exe`, packaged it with `desktop/TESTING-WINDOWS.md` and a SHA-256 manifest, extracted the ZIP, and verified the executable checksum. GitHub Actions artifact `ACDownloader-Windows-x64` (artifact ID `17765124589`) is available until 2027-01-23.
 - The downloaded artifact was independently inspected: nested ZIP contents are readable, the executable has a valid PE signature, and its SHA-256 matches the packaged manifest.
 - The artifact is a 30-day Actions preview, not a versioned GitHub Release. A release must wait for Issue #34 acceptance and explicit release approval.
 - Manual Windows GUI startup/rendering smoke test is still outstanding. Follow `desktop/TESTING-WINDOWS.md`; do not claim the GUI was interactively tested from CI compilation alone.
