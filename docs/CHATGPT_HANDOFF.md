@@ -499,3 +499,12 @@ The desktop CI now publishes a 30-day Windows x64 preview artifact named `ACDown
 Next: ask whether the user has completed the interactive Windows GUI smoke test. If yes, review the results and fix any startup/rendering issues. If not, direct them to the Actions artifact above or the preview ZIP and ask them to follow `desktop/TESTING-WINDOWS.md`. Compilation and PE/ZIP inspection do not prove interactive window startup or rendering.
 
 Do not create a versioned GitHub Release until Issue #34 acceptance and explicit user approval. Keep PR #35 draft and unmerged until acceptance; never merge without explicit user approval. Do not add download/retry/process controls under Issue #34. Acquisition and processing remain independent; do not infer media reconstruction or synchronization behavior. Preserve safe DTO boundaries and keep documentation synchronized.
+
+## Current continuation — Sprint 7 acceptance complete, PR #35 ready (2026-12-24)
+
+- [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is closed as completed. The project owner manually launched the Windows x64 preview and confirmed the app works, including the Jobs screen.
+- [PR #35](https://github.com/amirali4602/ACDownloader/pull/35) is open and ready for review (not draft, not merged), branch `feat/sprint-07-wails-job-history`. The PR title is `Sprint 7: Wails desktop job history`.
+- The implementation head before this documentation-only sync was `0096b5ad9468c078d2c1df284742a39ff2a4a91f`. Go quality gates run 51583828458, lint run 51583828474 and Desktop (Wails + React) run 51583828611 all passed on that exact SHA.
+- Windows x64 preview artifact `ACDownloader-Windows-x64`, artifact ID `17766293356`, expires 2027-01-23. It contains `ACDownloader.exe`, `SHA256SUMS.txt` and `TESTING-WINDOWS.md`. Its ZIP contents, PE signature and executable checksum were independently verified. This is a 30-day Actions artifact, not a versioned release.
+- No GUI process/download controls were added. The desktop screen remains read-only and acquisition/processing status remains separate. Do not infer FLV/F4V ordering, clock mapping, stream identity or synchronization.
+- Next: refresh live main/PR/issue state and verify GitHub Actions on the final docs-updated PR head. Never merge without explicit user approval. Do not publish a versioned GitHub Release until the user explicitly approves the merge/release.
