@@ -454,3 +454,12 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - The artifact is a 30-day Actions preview, not a versioned GitHub Release. A release must wait for Issue #34 acceptance and explicit release approval.
 - Manual Windows GUI startup/rendering smoke test is still outstanding. Follow `desktop/TESTING-WINDOWS.md`; do not claim the GUI was interactively tested from CI compilation alone.
 - Keep PR #35 draft and unmerged until the user completes the Windows smoke test and accepts the result. Never merge without explicit user approval.
+
+## Sprint 7 acceptance update — 2026-12-24
+
+- [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is closed as completed after the project owner confirmed the Windows x64 preview launches and the Jobs screen works.
+- [PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`, is open and ready for review (not merged). Current implementation head before this documentation-only sync: `0096b5ad9468c078d2c1df284742a39ff2a4a91f`.
+- Go quality gates [run 51583828458](https://github.com/amirali4602/ACDownloader/actions/runs/51583828458), lint [run 51583828474](https://github.com/amirali4602/ACDownloader/actions/runs/51583828474), and Desktop (Wails + React) [run 51583828611](https://github.com/amirali4602/ACDownloader/actions/runs/51583828611) passed on that exact implementation head.
+- Windows x64 Actions preview artifact `ACDownloader-Windows-x64` (artifact ID `17766293356`) includes the executable, SHA-256 manifest and testing guide; it expires 2027-01-23. The artifact's nested ZIPs and executable signature/checksum were independently verified.
+- The user completed the interactive Windows smoke test successfully. This confirms launch and Jobs-screen rendering; it is separate from CI compilation.
+- This is still an Actions preview, not a versioned GitHub Release. Do not merge PR #35 or publish a versioned release without explicit user approval. Re-run all workflows against the final documentation-updated PR head before merge.
