@@ -126,7 +126,7 @@ jobs:
           Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $archive -CompressionLevel Optimal -Force
           $verify = Join-Path $env:RUNNER_TEMP "ACDownloader-Windows-x64-verify"
           Expand-Archive -Path $archive -DestinationPath $verify -Force
-          $expected = ((Get-Content (Join-Path $verify "SHA256SUMS.txt") -Raw).Trim() -split "\\s+")[0]
+          $expected = ((Get-Content (Join-Path $verify "SHA256SUMS.txt") -Raw).Trim()).Split(" ")[0]
           $actual = (Get-FileHash (Join-Path $verify "ACDownloader.exe") -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actual -ne $expected) { throw "Packaged executable SHA-256 verification failed." }
           Write-Host "Windows preview ZIP verified. Executable SHA-256: $actual"
