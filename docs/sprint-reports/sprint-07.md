@@ -57,3 +57,13 @@ No download controls, cancellation/retry/resume controls, media processing, reco
 ## Remaining gate
 
 Refresh live GitHub state and verify every required workflow against the final documentation-updated PR head. Do not merge PR #35 or publish a versioned GitHub Release without explicit user approval.
+
+## Post-merge verification — 2026-12-24
+
+**Status:** Merged; all post-merge CI checks passed.
+
+- PR #35 merged as `f6f2c35acf0355c6543838af6617045a955f6648`; this was the live `main` SHA at verification.
+- Issue #34 is closed as completed.
+- The project owner confirmed the Windows x64 preview launches and the Jobs screen works.
+- All five post-merge checks passed on the exact merge SHA: frontend-and-adapter, golangci-lint, windows-downloader, test and windows-native-build. Workflow runs: [Desktop](https://github.com/amirali4602/ACDownloader/actions/runs/51600038298), [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51600038376), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51600038481).
+- The Windows x64 Actions artifact remains a temporary preview, not a permanent versioned GitHub Release. Publishing a permanent release is a separate action and requires explicit user confirmation.
