@@ -517,3 +517,49 @@ Do not create a versioned GitHub Release until Issue #34 acceptance and explicit
 - The 30-day Actions artifact `ACDownloader-Windows-x64` is a temporary preview, not a versioned release. The user originally requested a Windows release, but their latest message only confirmed merging PR #35; obtain explicit confirmation before publishing a permanent versioned GitHub Release.
 - Next: refresh current `main` and post-merge checks. If user approves a versioned Windows release, inspect the repository's release workflow/tag conventions, choose a version consistent with the project, create release assets from a clean CI build, verify checksums, and update docs. Do not fabricate release artifacts or claim the GUI was CI-smoke-tested; the interactive GUI test was performed by the user.
 - Preserve Sprint 7 boundaries: read-only Jobs UI; acquisition and processing separate; no inferred media reconstruction/synchronization; no unapproved features.
+
+
+## Current continuation prompt — Sprint 8 desktop acquisition (2026-12-25)
+
+Continue ACDownloader at https://github.com/amirali4602/ACDownloader.
+
+### Refresh first
+
+Refresh live `main` SHA, PR #38 and PR #39 state/head SHA, Issues #36 and #37, open issues/PRs, and GitHub Actions for the exact latest PR heads. Read `PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/RETRY_AND_JOB_LIFECYCLE.md`, `docs/TESTING.md`, `desktop/README.md`, `desktop/TESTING-WINDOWS.md`, and `docs/sprint-reports/sprint-08.md`.
+
+### Main checkpoint
+
+- Current main at last refresh: `351bde59e5fb4a385c5d08ed0c4387cdc57f51a5`; Go quality gates and lint passed on this exact SHA.
+- Sprint 7 PR #35 / Issue #34 is merged/closed. The owner confirmed the Windows app launches and renders the Jobs screen. This was a read-only foundation, not the finished downloader.
+
+### Sprint 8 — desktop acquisition (in progress)
+
+- Issue #36: https://github.com/amirali4602/ACDownloader/issues/36
+- Branch: `feat/sprint-08-desktop-download-jobs`
+- Draft PR #39: https://github.com/amirali4602/ACDownloader/pull/39
+- Last known head: `92b1f07c61135698ad6a91ecc1fea38709a3ab5c` (includes docs updates; refresh before acting).
+- Adds an Add a recording form; uses the existing tracked `internal/app.DownloadService` and shared JSON job store; persists a sanitized pending record before network work; uses raw URL only in memory; emits safe job/progress events; supports context-backed cancel and normal-shutdown cancellation/waiting; rejects duplicate active URLs; caps active desktop jobs at two.
+- The GUI refreshes pending/running jobs, displays video-transfer byte progress only where known, and keeps acquisition and processing separate. Default output is the user's `Downloads/ACDownloader`.
+- Tests added for sanitized persistence, duplicate submission, progress event/snapshot, cancellation and invalid URL. Desktop CI was expanded to run race/vet on both `history` and `acquisition` and verify gofmt.
+- Exact-head CI on the latest docs-updated PR head was not yet visible at last poll. Earlier PR head checks were queued/in progress. Refresh all workflows and fix failures before changing PR #39 from draft.
+- Manual Windows smoke test is still required: add an authorized recording, observe acquisition/progress, cancel a job, restart and verify persistent history. Do not merge without explicit user approval.
+- Do not add media processing, retries/resume, SQLite or FLV/F4V reconstruction to this issue.
+
+### Release workflow (separate)
+
+- Issue #37: https://github.com/amirali4602/ACDownloader/issues/37
+- Branch: `ci/windows-desktop-release-assets`
+- PR #38: https://github.com/amirali4602/ACDownloader/pull/38
+- Last known head: `9e54f4201f2a9c4e734a48604e0d6de66788c56f`.
+- Adds `.github/workflows/release-desktop.yaml`: triggered only by a published `v*` release; checks out the exact tag; builds/tests the Wails Windows x64 app; verifies ZIP and SHA-256; uploads the ZIP and checksum manifest to the GoReleaser-created release.
+- It does not create tags or publish releases. Actionlint validation was added to the shared lint workflow; the first actionlint run exposed the repo's existing `ubuntu-26.04` runner labels as unknown to actionlint. The command now ignores that runner-label false positive; refresh the latest run to confirm syntax validation passes.
+- Never merge PR #38 without explicit user approval. No versioned release has been published.
+
+### Non-negotiable constraints
+
+- Use GitHub Actions for validation when local Go/runtime is unavailable; verify checks against exact commit SHAs.
+- Never merge a PR or publish a release without explicit user approval.
+- Preserve sanitized URL and DTO boundaries; never emit recording URL query values, local paths or raw diagnostics.
+- Acquisition success is not processing success.
+- Never infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization.
+- Keep README, architecture, roadmap, project state, sprint report and this handoff synchronized.
