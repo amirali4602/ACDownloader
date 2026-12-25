@@ -19,7 +19,7 @@ adobeconnectdl --jobs-dir ./acdownloader-jobs jobs list
 adobeconnectdl --jobs-dir ./acdownloader-jobs download <recording-url>
 ```
 
-Recording URL userinfo, query values and fragments are removed before persistence. Raw error messages are not stored. Acquisition and processing states are separate: successful download does not mean media processing is complete.
+Recording URL userinfo, query values and fragments are removed before persistence, including the `source_url` field written to each download's `metadata.json`. Raw error messages are not stored. Acquisition and processing states are separate: successful download does not mean media processing is complete.
 
 ## Build and test
 
