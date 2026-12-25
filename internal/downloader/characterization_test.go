@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestParseRecordingURLCases(t *testing.T) {
@@ -349,5 +350,37 @@ func TestWriteMetadataSanitizesSourceURL(t *testing.T) {
 	}
 	if !strings.Contains(content, `"source_url": "https://example.com/recording/"`) {
 		t.Fatalf("metadata does not contain sanitized recording URL: %s", content)
+	}
+}
+func TestDownloadReturnsContextCancellationWhenNoAssetsArrive(t *testing.T) {
+	started := make(chan struct{}, 2)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		started <- struct{}{}
+		<-r.Context().Done()
+	}))
+	defer server.Close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	d := New(server.Client())
+	done := make(chan error, 1)
+	go func() {
+		_, err := d.Download(ctx, server.URL+"/recording/", Options{OutputDir: t.TempDir()})
+		done <- err
+	}()
+
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("download did not start its HTTP requests")
+	}
+	cancel()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("Download error = %v, want context.Canceled", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("download did not return after cancellation")
 	}
 }
