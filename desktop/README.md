@@ -59,3 +59,16 @@ Versions are pinned in `go.mod` and `frontend/package.json`. Go transitive depen
 The desktop CI builds a Windows x64 executable and publishes a 30-day GitHub Actions artifact named `ACDownloader-Windows-x64` for pull-request testing. The artifact ZIP contains `ACDownloader.exe`, `SHA256SUMS.txt` and `TESTING-WINDOWS.md`. Download it from the successful **Desktop (Wails + React)** workflow run associated with the PR head. This is a preview artifact, not a versioned GitHub Release.
 
 The Windows workflow verifies the ZIP by extracting it and comparing the executable SHA-256 with the packaged checksum. This proves packaging integrity and native compilation, not interactive GUI startup. Complete the manual checks in `TESTING-WINDOWS.md` before accepting the desktop shell.
+
+
+## Desktop acquisition workflow (Sprint 8)
+
+The desktop app now provides an **Add a recording** form. Submitting an authorized Adobe Connect recording URL creates a pending record in the same JSON job store used by the CLI, then starts acquisition through the shared `internal/app.DownloadService`. The UI does not implement a second downloader.
+
+By default, desktop downloads are written under the current user's `Downloads/ACDownloader` directory. The raw URL is retained only in memory for the active request; persisted job URLs and UI DTOs omit query values and fragments. Do not paste a session-bearing URL into screenshots or issue reports.
+
+The Jobs screen refreshes active acquisition state, shows video-transfer byte progress when the downloader can report it, and offers cancellation while a job is running. The downloader does not currently expose a meaningful percentage for every acquisition phase, so the UI must show an indeterminate state when the total byte count is unavailable. Desktop concurrency is intentionally capped at two active recording jobs.
+
+Cancellation is context-based and persisted by the shared acquisition lifecycle. On normal application shutdown, active jobs are cancelled and the service waits for their acquisition goroutines to finish. A forced process termination cannot guarantee a final persisted state; a job left running after an abnormal termination must be treated as interrupted and recovered in a future lifecycle task.
+
+This is still an acquisition workflow, not the finished media pipeline. Successful acquisition leaves processing pending. Media processing, reconstruction, retry scheduling and resume are not added by Sprint 8. FLV/F4V segment ordering, clock mapping, stream identity and synchronization must never be guessed.
