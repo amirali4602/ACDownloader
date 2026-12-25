@@ -2,11 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import { getJob, listJobs } from './services/jobHistory'
+import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'
 
 vi.mock('./services/jobHistory', () => ({
+  cancelDownload: vi.fn(),
   getJob: vi.fn(),
+  getProgress: vi.fn(),
   listJobs: vi.fn(),
+  startDownload: vi.fn(),
 }))
 
 const summary = {
@@ -27,11 +30,12 @@ const details = {
   updatedAt: summary.updatedAt,
 }
 
-describe('job history screen', () => {
+describe('desktop download jobs', () => {
   afterEach(() => cleanup())
 
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(getProgress).mockResolvedValue(null as never)
   })
 
   it('shows acquisition and processing as independent stages', async () => {
@@ -48,11 +52,46 @@ describe('job history screen', () => {
     expect(screen.getByText(/successful download does not mean media processing is complete/i)).toBeInTheDocument()
   })
 
-  it('shows a useful empty state', async () => {
+  it('shows a useful empty state and the add-download form', async () => {
     vi.mocked(listJobs).mockResolvedValue([] as never)
     render(<App />)
     expect(await screen.findByText('No jobs yet')).toBeInTheDocument()
-    expect(screen.getByText(/started from the CLI will appear here/i)).toBeInTheDocument()
+    expect(screen.getByLabelText('Add a recording')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start download' })).toBeDisabled()
+  })
+
+  it('starts a persisted download from a recording URL', async () => {
+    const user = userEvent.setup()
+    vi.mocked(listJobs).mockResolvedValueOnce([] as never).mockResolvedValue([summary] as never)
+    vi.mocked(getJob).mockResolvedValue(details as never)
+    vi.mocked(startDownload).mockResolvedValue(summary as never)
+
+    render(<App />)
+
+    const input = await screen.findByLabelText('Add a recording')
+    await user.type(input, 'https://connect.example.com/recording-123/')
+    await user.click(screen.getByRole('button', { name: 'Start download' }))
+
+    expect(startDownload).toHaveBeenCalledWith('https://connect.example.com/recording-123/')
+    expect(await screen.findByRole('heading', { name: 'Lecture 01' })).toBeInTheDocument()
+  })
+
+  it('offers cancellation only while acquisition is running', async () => {
+    const user = userEvent.setup()
+    const runningDetails = {
+      ...details,
+      acquisition: { ...details.acquisition, status: 'running' },
+    }
+    vi.mocked(listJobs).mockResolvedValue([{
+      ...summary, acquisitionStatus: 'running',
+    }] as never)
+    vi.mocked(getJob).mockResolvedValue(runningDetails as never)
+    vi.mocked(cancelDownload).mockResolvedValue(undefined as never)
+
+    render(<App />)
+
+    await user.click(await screen.findByRole('button', { name: 'Cancel download' }))
+    expect(cancelDownload).toHaveBeenCalledWith(summary.id)
   })
 
   it('shows a safe storage error state', async () => {
