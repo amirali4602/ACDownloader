@@ -60,3 +60,12 @@ Extend the Sprint 7 Wails desktop foundation so users can create and manage real
 - [Issue #37](https://github.com/amirali4602/ACDownloader/issues/37) is implemented in [PR #38](https://github.com/amirali4602/ACDownloader/pull/38), branch `ci/windows-desktop-release-assets`.
 - The new release-published workflow builds the Wails Windows x64 app from the exact published v* tag, verifies the ZIP and SHA-256, then attaches both the ZIP and manifest to the GoReleaser-created release.
 - It does not create tags or publish a release. Exact-head CI/actionlint validation and PR review remain required.
+
+
+## Live implementation checkpoint — 2026-12-25
+
+- Release automation PR #38 is now merged at `3663caf919ba54decb66d60a233bc89ba2ef90c8`; Issue #37 is closed. No versioned tag or release exists yet.
+- PR #39 remains draft/open; Issue #36 remains open. Initial exact-head CI failures were diagnosed from logs: TypeScript rejected nullable `progress` accesses in the percentage-rendering branch, and golangci-lint found a gofmt alignment mismatch in `internal/app/download.go`.
+- Fix commits: `f08ccc55ed7e2983dae6f2802337228dc9502079` uses null-safe progress byte fallbacks; `76caf9302b1683d91e28b9402d697f001e8c4de3` applies gofmt alignment. Lint passed on the latter exact SHA; Desktop and Go quality-gates were running at the last poll. Refresh all three on the final PR head before recording acceptance.
+- The earlier failing Desktop run had 8/8 frontend behavior tests passing; type-check/build stopped on the nullability error before adapter race/vet/license checks and Windows build/preview packaging. The earlier Go quality-gates workflow passed, including Linux tests and Windows downloader runtime.
+- Manual Windows acquisition acceptance is still required. Do not mark Sprint 8 complete or merge until the preview is built, the owner verifies adding/downloading/cancelling/restarting, and explicit merge approval is received.
