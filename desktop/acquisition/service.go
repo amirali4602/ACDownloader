@@ -59,6 +59,7 @@ type Service struct {
 	mu          sync.Mutex
 	active      map[string]context.CancelFunc
 	activeURLs  map[string]string
+	progress    map[string]Progress
 	shuttingDown bool
 	wg          sync.WaitGroup
 }
@@ -78,6 +79,7 @@ func NewService(downloads DownloadRunner, store JobStore, history JobHistory, ev
 		outputDir: filepath.Clean(outputDir),
 		active: make(map[string]context.CancelFunc),
 		activeURLs: make(map[string]string),
+		progress: make(map[string]Progress),
 	}, nil
 }
 
@@ -86,6 +88,19 @@ func (s *Service) ListJobs() ([]history.JobSummary, error) {
 		return nil, ErrUnavailable
 	}
 	return s.history.ListJobs()
+}
+
+func (s *Service) GetProgress(jobID string) *Progress {
+	if s == nil {
+		return nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	value, ok := s.progress[jobID]
+	if !ok {
+		return nil
+	}
+	return &value
 }
 
 func (s *Service) GetJob(id string) (history.JobDetails, error) {
@@ -178,12 +193,16 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 		Options: downloader.Options{OutputDir: s.outputDir},
 		ProgressFor: func(_ int, _ string) downloader.ProgressCallback {
 			return func(downloaded, total int64) {
-				s.events.Emit(EventDownloadProgress, Progress{
+				value := Progress{
 					JobID: jobID,
 					DownloadedBytes: downloaded,
 					TotalBytes: total,
 					TotalKnown: total > 0,
-				})
+				}
+				s.mu.Lock()
+				s.progress[jobID] = value
+				s.mu.Unlock()
+				s.events.Emit(EventDownloadProgress, value)
 			}
 		},
 	})
