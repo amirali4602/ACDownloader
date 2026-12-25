@@ -471,3 +471,20 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - All five post-merge checks passed on the exact merge commit: frontend-and-adapter, golangci-lint, windows-downloader, test, and windows-native-build. Runs: [Desktop](https://github.com/amirali4602/ACDownloader/actions/runs/51600038298), [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51600038376), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51600038481).
 - Windows x64 Actions preview artifact remains available until 2027-01-23; it is a temporary CI artifact, not a versioned GitHub Release.
 - Next decision: ask the user to explicitly confirm whether to publish a permanent versioned Windows GitHub Release. Do not infer release approval solely from the user's confirmation that PR #35 was merged.
+
+
+## Authoritative current checkpoint — 2026-12-25
+
+- Live `main` baseline at the start of this work: `351bde59e5fb4a385c5d08ed0c4387cdc57f51a5`. Go quality-gates and lint both passed on this exact SHA.
+- Sprint 7 [PR #35](https://github.com/amirali4602/ACDownloader/pull/35) / [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is merged/closed. The project owner manually confirmed the Windows app launches and renders the Jobs screen. Sprint 7 was a read-only history foundation, not the final desktop product.
+- Sprint 8 [Issue #36](https://github.com/amirali4602/ACDownloader/issues/36) is in progress in draft [PR #39](https://github.com/amirali4602/ACDownloader/pull/39), branch `feat/sprint-08-desktop-download-jobs`.
+  - Adds a desktop URL form, shared tracked acquisition through `internal/app.DownloadService`, persisted pending jobs, safe job/progress events, progress snapshots, context-backed cancellation, shutdown cancellation/waiting, duplicate active URL rejection and a two-active-job limit.
+  - Desktop output defaults to the user's `Downloads/ACDownloader` directory.
+  - The raw URL is only held for the active in-memory request; job persistence and UI DTOs remain sanitized. Successful acquisition leaves processing pending.
+  - Frontend and backend tests, formatting check, exact-head CI and manual Windows acquisition smoke test remain pending. Keep PR #39 draft and unmerged until all acceptance gates pass and the project owner explicitly approves merge.
+- Release automation [Issue #37](https://github.com/amirali4602/ACDownloader/issues/37) is in progress in [PR #38](https://github.com/amirali4602/ACDownloader/pull/38), branch `ci/windows-desktop-release-assets`.
+  - Adds `.github/workflows/release-desktop.yaml`, triggered only after a published `v*` GitHub Release. It checks out the exact tag, builds/tests the Wails Windows x64 app, verifies the ZIP and SHA-256, then uploads the ZIP and standalone checksum manifest to the existing GoReleaser release.
+  - It does not create tags or publish releases. Exact-head actionlint and CI validation plus review remain pending. Do not merge without explicit user approval.
+- No permanent versioned GitHub Release or version tag has been published yet.
+- Sprint 8 report: `docs/sprint-reports/sprint-08.md`. See `docs/ROADMAP.md` for the revised remaining sequence: desktop acquisition, integration/fixture testing, packaging/releases, optional AI.
+- Preserve all existing media evidence constraints. Never infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization. Never merge PRs or publish releases without explicit user approval.
