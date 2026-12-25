@@ -33,7 +33,7 @@ func (f *fakeRunner) DownloadBatch(ctx context.Context, request app.DownloadRequ
 }
 
 type memoryStore struct {
-	mu sync.Mutex
+	mu    sync.Mutex
 	items map[string]jobs.Job
 }
 
@@ -66,7 +66,7 @@ type emittedEvent struct {
 }
 
 type memoryEvents struct {
-	mu sync.Mutex
+	mu    sync.Mutex
 	items []emittedEvent
 }
 
