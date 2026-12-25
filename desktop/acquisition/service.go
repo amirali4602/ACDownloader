@@ -155,6 +155,14 @@ func (s *Service) StartDownload(rawURL string) (history.JobSummary, error) {
 	started := make(chan struct{})
 	go s.run(ctx, cancel, job.ID, job.RecordingURL, rawURL, started)
 	<-started
+	if details, err := s.history.GetJob(job.ID); err == nil {
+		summary = history.JobSummary{
+			ID: details.ID, Name: details.Name,
+			AcquisitionStatus: details.Acquisition.Status,
+			ProcessingStatus: details.Processing.Status,
+			CreatedAt: details.CreatedAt, UpdatedAt: details.UpdatedAt,
+		}
+	}
 	s.mu.Unlock()
 	return summary, nil
 }
