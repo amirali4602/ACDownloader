@@ -43,10 +43,10 @@ func (s *JobHistoryService) ListJobs() ([]JobSummary, error) {
 	result := make([]JobSummary, 0, len(items))
 	for _, item := range items {
 		result = append(result, JobSummary{
-			ID:                item.ID, Name:              safeName(item.Name),
+			ID: item.ID, Name: safeName(item.Name),
 			AcquisitionStatus: string(item.Acquisition.Status),
 			ProcessingStatus:  string(item.Processing.Status),
-			CreatedAt:         item.CreatedAt, UpdatedAt:         item.UpdatedAt,
+			CreatedAt:         item.CreatedAt, UpdatedAt: item.UpdatedAt,
 		})
 	}
 	return result, nil
@@ -65,10 +65,10 @@ func (s *JobHistoryService) GetJob(id string) (JobDetails, error) {
 		return JobDetails{}, ErrHistoryUnavailable
 	}
 	return JobDetails{
-		ID:          item.ID, Name:        safeName(item.Name),
+		ID: item.ID, Name: safeName(item.Name),
 		Acquisition: stageView(item.Acquisition),
 		Processing:  stageView(item.Processing),
-		CreatedAt:   item.CreatedAt, UpdatedAt:   item.UpdatedAt,
+		CreatedAt:   item.CreatedAt, UpdatedAt: item.UpdatedAt,
 	}, nil
 }
 
