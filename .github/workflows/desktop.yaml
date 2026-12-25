@@ -63,7 +63,13 @@ jobs:
         run: npm run build
 
       - name: Verify Go formatting
-        run: test -z "$(gofmt -l .)"
+        run: |
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then
+            printf '%s\\n' "$files"
+            gofmt -d $files
+            exit 1
+          fi
 
       - name: Test desktop history and acquisition adapters
         run: go test -race ./history ./acquisition
