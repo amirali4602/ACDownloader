@@ -267,7 +267,7 @@ export default function App() {
                     <strong>Download progress</strong>
                     {progressPercent === null
                       ? <span>{progress ? formatBytes(progress.downloadedBytes) : 'Preparing download…'}</span>
-                      : <span>{progressPercent}% · {formatBytes(progress.downloadedBytes)} / {formatBytes(progress.totalBytes)}</span>}
+                      : <span>{progressPercent}% · {formatBytes(progress?.downloadedBytes ?? 0)} / {formatBytes(progress?.totalBytes ?? 0)}</span>}
                   </div>
                   <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent ?? undefined} aria-label="Video download progress">
                     {progressPercent !== null && <div className="progress-fill" style={{ width: `${progressPercent}%` }} />}
