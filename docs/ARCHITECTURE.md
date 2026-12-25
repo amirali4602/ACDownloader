@@ -207,3 +207,6 @@ Cancellation is wired to the active context and the existing tracked-download se
 ### Persisted recording URL redaction
 
 The downloader's `metadata.json` records a source URL with userinfo, query values and fragments removed. The raw session-bearing URL is used only for the active acquisition request and is not copied into persisted job records, metadata source fields, UI DTOs or emitted desktop events.
+
+
+The inherited downloader sanitizes remote recording titles before using them as output directory names. Dot-only names (`.` and `..`), including names reduced to those values after invalid-character replacement, fall back to `recording` so a remote title cannot escape the selected output root.
