@@ -354,7 +354,7 @@ func TestWriteMetadataSanitizesSourceURL(t *testing.T) {
 }
 func TestDownloadReturnsContextCancellationWhenNoAssetsArrive(t *testing.T) {
 	started := make(chan struct{}, 2)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		started <- struct{}{}
 		<-r.Context().Done()
 	}))
