@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -90,7 +91,8 @@ func TestStartDownloadPersistsSanitizedJobAndSupportsCancellation(t *testing.T) 
 	runner := &fakeRunner{entered: make(chan app.DownloadRequest, 1)}
 	store := &memoryStore{}
 	events := &memoryEvents{}
-	service, err := NewService(runner, store, fakeHistory{}, events, t.TempDir())
+	outputRoot := t.TempDir()
+	service, err := NewService(runner, store, fakeHistory{}, events, outputRoot)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,6 +126,9 @@ func TestStartDownloadPersistsSanitizedJobAndSupportsCancellation(t *testing.T) 
 	}
 	if len(request.URLs) != 1 || !strings.Contains(request.URLs[0], "TOP_SECRET") {
 		t.Fatal("raw URL was not passed to the downloader for this in-memory request")
+	}
+	if filepath.Base(request.Options.OutputDir) != summary.ID {
+		t.Fatalf("download output directory = %q, want per-job directory ending in %q", request.Options.OutputDir, summary.ID)
 	}
 
 	if err := service.StartDownload("https://connect.example.com/recording-123/?session=OTHER_SECRET"); !errors.Is(err, ErrDownloadAlreadyRunning) {
