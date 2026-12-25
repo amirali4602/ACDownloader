@@ -165,13 +165,10 @@ func parseHTMLTitle(r io.Reader) (string, error) {
 // sanitize removes invalid filesystem characters from a name.
 func sanitize(name string) string {
 	name = strings.TrimSpace(name)
-	if name == "." || name == ".." {
-		return "recording"
-	}
 	re := regexp.MustCompile(`[<>:"/\\|?*\x00-\x1F]+`)
 	name = re.ReplaceAllString(name, " ")
 	name = strings.TrimSpace(name)
-	if name == "" {
+	if name == "" || name == "." || name == ".." {
 		return "recording"
 	}
 	return name
