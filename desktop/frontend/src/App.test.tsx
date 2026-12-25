@@ -4,6 +4,10 @@ import userEvent from '@testing-library/user-event'
 import App from './App'
 import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'
 
+vi.mock('@wailsio/runtime', () => ({
+  Events: { On: vi.fn(() => vi.fn()) },
+}))
+
 vi.mock('./services/jobHistory', () => ({
   cancelDownload: vi.fn(),
   getJob: vi.fn(),
