@@ -156,7 +156,6 @@ func (s *Service) StartDownload(rawURL string) (history.JobSummary, error) {
 	go s.run(ctx, cancel, job.ID, job.RecordingURL, rawURL, started)
 	<-started
 	s.mu.Unlock()
-	s.events.Emit(EventJobUpdated, summary)
 	return summary, nil
 }
 
@@ -190,7 +189,8 @@ func (s *Service) Shutdown() {
 func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, safeURL, rawURL string, started chan<- struct{}) {
 	defer s.wg.Done()
 	defer cancel()
-	close(started)
+	var startedOnce sync.Once
+	signalStarted := func() { startedOnce.Do(func() { close(started) }) }
 	defer func() {
 		s.mu.Lock()
 		delete(s.active, jobID)
@@ -204,6 +204,7 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 		JobIDs: []string{jobID},
 		Concurrency: 1,
 		Options: downloader.Options{OutputDir: s.outputDir},
+		OnJobStarted: func(_ int, _ string) { signalStarted() },
 		ProgressFor: func(_ int, _ string) downloader.ProgressCallback {
 			lastEmit := time.Time{}
 			return func(downloaded, total int64) {
@@ -226,6 +227,7 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 			}
 		},
 	})
+	signalStarted()
 
 	if details, err := s.history.GetJob(jobID); err == nil {
 		s.events.Emit(EventJobUpdated, history.JobSummary{
