@@ -183,3 +183,12 @@ The remaining delivery sequence is now:
 - The workflow is triggered only by a published `v*` GitHub Release, checks out the exact release tag, builds and tests the Wails Windows x64 app, verifies the ZIP and SHA-256, then uploads the ZIP and checksum manifest to the existing GoReleaser release.
 - It does not create tags or publish releases. Exact-head validation and PR review remain pending.
 - A permanent versioned release should be published only after the product acceptance gates are satisfied and the project owner explicitly approves the release.
+
+
+## Live roadmap checkpoint — 2026-12-25
+
+- Sprint 7 is complete and manually verified by the project owner.
+- Sprint 8 is in progress in draft [PR #39](https://github.com/amirali4602/ACDownloader/pull/39), Issue #36. Desktop acquisition now has URL submission, persisted shared-service jobs, live state/progress, context cancellation, duplicate protection and a two-job cap. Exact-head CI is being rerun after fixing a frontend nullable-progress type error and a Go formatting issue. Windows manual acquisition testing is still outstanding.
+- Release automation [PR #38](https://github.com/amirali4602/ACDownloader/pull/38) / Issue #37 is merged/closed. It attaches a verified Windows desktop ZIP to an already-published versioned release; no version tag/release has yet been published.
+- Sprint 9: desktop processing workflow; Sprint 10: end-to-end fixtures and cross-platform integration; Sprint 11: packaging/permanent releases; Sprint 12: optional AI-assisted features.
+- Never enable speculative FLV/F4V reconstruction or merge/publish without explicit user approval.
