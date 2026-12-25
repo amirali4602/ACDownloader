@@ -605,3 +605,8 @@ Repository: https://github.com/amirali4602/ACDownloader
 ### Security review addition — metadata URL persistence
 
 Sprint 8 review discovered the inherited downloader persisted raw `recordingInfo.Source` in `metadata.json`. This was fixed in `internal/downloader/helpers.go` by applying `sanitizeMetadataURL` (remove userinfo, query and fragment) and adding `TestWriteMetadataSanitizesSourceURL` in `internal/downloader/characterization_test.go`. Include this regression test in the exact-head Go quality-gates validation; do not claim credentials stay out of all persisted artifacts unless this change is present.
+
+
+### Filesystem safety hardening — remote output titles
+
+Sprint 8 review also found that `sanitize` could return `..` for a title reduced to dot-only text after invalid-character replacement. `internal/downloader/helpers.go` now falls back to `recording` for `.`, `..` after cleanup; `internal/downloader/characterization_test.go` covers `.`, `..` and `../`. Keep this change and its tests in the final exact-head validation.
