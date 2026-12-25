@@ -124,17 +124,20 @@ func (s *Service) StartDownload(rawURL string) (history.JobSummary, error) {
 	}
 
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if s.shuttingDown {
+		s.mu.Unlock()
 		return history.JobSummary{}, ErrUnavailable
 	}
 	if len(s.active) >= maxConcurrentDownloads {
+		s.mu.Unlock()
 		return history.JobSummary{}, ErrTooManyActiveDownloads
 	}
 	if _, exists := s.activeURLs[job.RecordingURL]; exists {
+		s.mu.Unlock()
 		return history.JobSummary{}, ErrDownloadAlreadyRunning
 	}
 	if err := s.store.Save(context.Background(), job); err != nil {
+		s.mu.Unlock()
 		return history.JobSummary{}, ErrUnavailable
 	}
 
@@ -149,8 +152,11 @@ func (s *Service) StartDownload(rawURL string) (history.JobSummary, error) {
 		ProcessingStatus: string(job.Processing.Status),
 		CreatedAt: job.CreatedAt, UpdatedAt: job.UpdatedAt,
 	}
+	started := make(chan struct{})
+	go s.run(ctx, cancel, job.ID, job.RecordingURL, rawURL, started)
+	<-started
+	s.mu.Unlock()
 	s.events.Emit(EventJobUpdated, summary)
-	go s.run(ctx, cancel, job.ID, job.RecordingURL, rawURL)
 	return summary, nil
 }
 
@@ -181,9 +187,10 @@ func (s *Service) Shutdown() {
 	s.wg.Wait()
 }
 
-func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, safeURL, rawURL string) {
+func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, safeURL, rawURL string, started chan<- struct{}) {
 	defer s.wg.Done()
 	defer cancel()
+	close(started)
 	defer func() {
 		s.mu.Lock()
 		delete(s.active, jobID)
