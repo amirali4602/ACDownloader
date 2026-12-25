@@ -113,7 +113,7 @@ export default function App() {
   }, [refresh, selectedID])
 
   useEffect(() => {
-    if (!jobs.some((job) => job.acquisitionStatus === 'running')) return
+    if (!jobs.some((job) => job.acquisitionStatus === 'pending' || job.acquisitionStatus === 'running')) return
     const timer = window.setInterval(() => void refresh(), 1500)
     return () => window.clearInterval(timer)
   }, [jobs, refresh])
