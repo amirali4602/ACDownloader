@@ -188,6 +188,7 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 		s.mu.Lock()
 		delete(s.active, jobID)
 		delete(s.activeURLs, safeURL)
+		delete(s.progress, jobID)
 		s.mu.Unlock()
 	}()
 
