@@ -58,12 +58,12 @@ type Service struct {
 	events    EventEmitter
 	outputDir string
 
-	mu          sync.Mutex
-	active      map[string]context.CancelFunc
-	activeURLs  map[string]string
-	progress    map[string]Progress
+	mu           sync.Mutex
+	active       map[string]context.CancelFunc
+	activeURLs   map[string]string
+	progress     map[string]Progress
 	shuttingDown bool
-	wg          sync.WaitGroup
+	wg           sync.WaitGroup
 }
 
 func NewService(downloads DownloadRunner, store JobStore, history JobHistory, events EventEmitter, outputDir string) (*Service, error) {
