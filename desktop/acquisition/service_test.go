@@ -20,6 +20,9 @@ type fakeRunner struct {
 }
 
 func (f *fakeRunner) DownloadBatch(ctx context.Context, request app.DownloadRequest) (app.DownloadBatchResult, error) {
+	if request.OnJobStarted != nil && len(request.JobIDs) > 0 {
+		request.OnJobStarted(0, request.JobIDs[0])
+	}
 	if request.ProgressFor != nil {
 		request.ProgressFor(0, request.URLs[0])(512, 1024)
 	}
