@@ -202,3 +202,8 @@ The desktop acquisition adapter tracks cancellable contexts by job ID, rejects d
 The default desktop output root is the current user's `Downloads/ACDownloader`; each job gets a unique job-ID subdirectory so repeated recordings cannot collide or overwrite each other by default. The current downloader progress callback reports video-transfer bytes only; other acquisition phases do not have a meaningful percentage. The UI therefore renders an indeterminate state until a known total is available. Progress events are throttled, and the frontend also polls persisted job state while newly queued or running acquisitions are present.
 
 Cancellation is wired to the active context and the existing tracked-download service records the resulting cancelled state. Retry scheduling, byte-range resume, processing execution, SQLite and media reconstruction remain outside this issue. Acquisition success continues to leave processing pending.
+
+
+### Persisted recording URL redaction
+
+The downloader's `metadata.json` records a source URL with userinfo, query values and fragments removed. The raw session-bearing URL is used only for the active acquisition request and is not copied into persisted job records, metadata source fields, UI DTOs or emitted desktop events.
