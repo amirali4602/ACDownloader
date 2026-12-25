@@ -482,6 +482,7 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 		}
 	}
 
+	// Preserve context cancellation so tracked jobs persist the correct terminal state.
 	if result.MP4Path == "" && result.ZipPath == "" {
 		if err := ctx.Err(); err != nil {
 			return result, err
