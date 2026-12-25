@@ -130,6 +130,11 @@ func TestStartDownloadPersistsSanitizedJobAndSupportsCancellation(t *testing.T) 
 	}
 	service.Shutdown()
 
+	progressSnapshot := service.GetProgress(summary.ID)
+	if progressSnapshot == nil || progressSnapshot.DownloadedBytes != 512 || progressSnapshot.TotalBytes != 1024 || !progressSnapshot.TotalKnown {
+		t.Fatalf("unexpected progress snapshot: %#v", progressSnapshot)
+	}
+
 	foundProgress := false
 	for _, event := range events.snapshot() {
 		if event.name != EventDownloadProgress {
