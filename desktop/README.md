@@ -1,6 +1,6 @@
 # ACDownloader Desktop
 
-The desktop shell is a read-only Wails v3 + React/TypeScript view over the existing Go job-history application service. It does not start downloads, change job state, or process media.
+The desktop app is a Wails v3 + React/TypeScript client over shared Go application services. It provides persistent job history and desktop acquisition; media processing is a separate, not-yet-wired workflow.
 
 ## Requirements
 
