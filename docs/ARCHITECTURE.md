@@ -210,3 +210,6 @@ The downloader's `metadata.json` records a source URL with userinfo, query value
 
 
 The inherited downloader sanitizes remote recording titles before using them as output directory names. Dot-only names (`.` and `..`), including names reduced to those values after invalid-character replacement, fall back to `recording` so a remote title cannot escape the selected output root.
+
+
+The downloader preserves `context.Canceled`/deadline errors at its final result boundary, including cancellation before any rendition is discovered. The tracked application service can therefore persist cancellation rather than misclassifying an empty partial acquisition as a generic failure.
