@@ -11,6 +11,7 @@ import (
 
 	"github.com/amirali4602/ACDownloader/desktop/history"
 	"github.com/amirali4602/ACDownloader/internal/app"
+	"github.com/amirali4602/ACDownloader/internal/downloader"
 	"github.com/amirali4602/ACDownloader/internal/jobs"
 )
 
@@ -202,5 +203,61 @@ func TestShutdownCancelsActiveDownload(t *testing.T) {
 	}
 	if err := service.CancelDownload(summary.ID); !errors.Is(err, ErrDownloadNotRunning) {
 		t.Fatalf("CancelDownload after shutdown = %v, want ErrDownloadNotRunning", err)
+	}
+}
+
+type blockingDownloader struct {
+	started chan struct{}
+}
+
+func (d *blockingDownloader) Download(ctx context.Context, _ string, _ downloader.Options) (downloader.Result, error) {
+	close(d.started)
+	<-ctx.Done()
+	return downloader.Result{}, ctx.Err()
+}
+
+func TestCancellationPersistsThroughSharedTrackedDownloadService(t *testing.T) {
+	store, err := jobs.NewStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	historyReader, err := app.NewJobHistoryService(store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	historyService := history.NewService(historyReader)
+	downloaderFake := &blockingDownloader{started: make(chan struct{})}
+	downloadService, err := app.NewTrackedDownloadService(downloaderFake, store, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	service, err := NewService(downloadService, store, historyService, &memoryEvents{}, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	summary, err := service.StartDownload("https://connect.example.com/persist-cancel-test/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-downloaderFake.started:
+	case <-time.After(time.Second):
+		t.Fatal("shared downloader did not start")
+	}
+	if err := service.CancelDownload(summary.ID); err != nil {
+		t.Fatalf("CancelDownload: %v", err)
+	}
+	service.Shutdown()
+
+	details, err := historyService.GetJob(summary.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if details.Acquisition.Status != string(jobs.StatusCancelled) {
+		t.Fatalf("acquisition status = %q, want cancelled", details.Acquisition.Status)
+	}
+	if details.Processing.Status != string(jobs.StatusPending) {
+		t.Fatalf("processing status = %q, want pending", details.Processing.Status)
 	}
 }
