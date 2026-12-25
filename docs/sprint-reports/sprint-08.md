@@ -46,7 +46,7 @@ Extend the Sprint 7 Wails desktop foundation so users can create and manage real
 
 ## Acceptance still required
 
-- [ ] Exact-head Desktop workflow passes: frontend tests/build, adapter race tests/vet, Go formatting and native Windows build.
+- [ ] Exact-head Desktop workflow for the latest PR head passes: frontend tests/build, adapter race tests/vet, Go formatting and native Windows build.
 - [ ] Exact-head root Go quality gates and lint pass.
 - [ ] Inspect generated Wails bindings and review all changed files.
 - [ ] Confirm cancellation is persisted as cancelled through the real tracked application service.
