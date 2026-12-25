@@ -172,6 +172,7 @@ func TestSanitizeOutputNames(t *testing.T) {
 		{input: "   ", want: "recording"},
 		{input: ".", want: "recording"},
 		{input: "..", want: "recording"},
+		{input: "../", want: "recording"},
 	}
 	for _, tt := range tests {
 		t.Run(fmt.Sprintf("%q", tt.input), func(t *testing.T) {
