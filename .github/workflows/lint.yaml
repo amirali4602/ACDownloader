@@ -24,7 +24,7 @@ jobs:
           cache: true
 
       - name: Validate GitHub Actions workflow syntax
-        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -color
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -color -ignore 'label "ubuntu-26.04" is unknown'
 
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9
