@@ -324,3 +324,27 @@ func TestPageDiscoveryLogsRedactSessionAndSignedURL(t *testing.T) {
 		}
 	}
 }
+func TestWriteMetadataSanitizesSourceURL(t *testing.T) {
+	root := t.TempDir()
+	info := recordingInfo{
+		Source:   "https://user:password@example.com/recording/?session=TOP_SECRET&other=value#fragment",
+		ID:       "recording",
+		Hostname: "example.com",
+	}
+	if err := writeMetadata(root, info, Result{Title: "Recording"}); err != nil {
+		t.Fatalf("writeMetadata: %v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, "metadata.json"))
+	if err != nil {
+		t.Fatalf("read metadata: %v", err)
+	}
+	content := string(data)
+	for _, secret := range []string{"user", "password", "TOP_SECRET", "other=value", "fragment"} {
+		if strings.Contains(content, secret) {
+			t.Fatalf("metadata contains sensitive URL component %q: %s", secret, content)
+		}
+	}
+	if !strings.Contains(content, `"source_url": "https://example.com/recording/"`) {
+		t.Fatalf("metadata does not contain sanitized recording URL: %s", content)
+	}
+}
