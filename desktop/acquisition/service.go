@@ -213,7 +213,7 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 		Concurrency:  1,
 		Options:      downloader.Options{OutputDir: filepath.Join(s.outputDir, jobID)},
 		OnJobStarted: func(_ int, _ string) { signalStarted() },
-		ProgressFor:  func(_ int, _ string) downloader.ProgressCallback {
+		ProgressFor: func(_ int, _ string) downloader.ProgressCallback {
 			lastEmit := time.Time{}
 			return func(downloaded, total int64) {
 				value := Progress{
@@ -239,10 +239,10 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 
 	if details, err := s.history.GetJob(jobID); err == nil {
 		s.events.Emit(EventJobUpdated, history.JobSummary{
-			ID:                details.ID, Name:              details.Name,
+			ID: details.ID, Name: details.Name,
 			AcquisitionStatus: details.Acquisition.Status,
 			ProcessingStatus:  details.Processing.Status,
-			CreatedAt:         details.CreatedAt, UpdatedAt:         details.UpdatedAt,
+			CreatedAt:         details.CreatedAt, UpdatedAt: details.UpdatedAt,
 		})
 	}
 }
