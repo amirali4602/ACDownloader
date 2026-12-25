@@ -610,3 +610,8 @@ Sprint 8 review discovered the inherited downloader persisted raw `recordingInfo
 ### Filesystem safety hardening — remote output titles
 
 Sprint 8 review also found that `sanitize` could return `..` for a title reduced to dot-only text after invalid-character replacement. `internal/downloader/helpers.go` now falls back to `recording` for `.`, `..` after cleanup; `internal/downloader/characterization_test.go` covers `.`, `..` and `../`. Keep this change and its tests in the final exact-head validation.
+
+
+### Real downloader cancellation regression
+
+A real HTTP-level regression was found: when cancellation occurred before page/asset discovery, the downloader could return the generic no-assets error and the tracked service would persist `failed` instead of `cancelled`. `internal/downloader/downloader.go` now returns `ctx.Err()` before no-assets or success returns; `internal/downloader/characterization_test.go` adds `TestDownloadReturnsContextCancellationWhenNoAssetsArrive`. Ensure this runs in final exact-head Go quality gates.
