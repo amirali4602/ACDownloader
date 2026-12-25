@@ -537,11 +537,11 @@ Refresh live `main` SHA, PR #38 and PR #39 state/head SHA, Issues #36 and #37, o
 - Issue #36: https://github.com/amirali4602/ACDownloader/issues/36
 - Branch: `feat/sprint-08-desktop-download-jobs`
 - Draft PR #39: https://github.com/amirali4602/ACDownloader/pull/39
-- Last known head: `92b1f07c61135698ad6a91ecc1fea38709a3ab5c` (includes docs updates; refresh before acting).
+- Latest known head: `ccf28e21da110cdc0e5a44ac08e5a799eb7042ab` (includes docs updates; refresh before acting).
 - Adds an Add a recording form; uses the existing tracked `internal/app.DownloadService` and shared JSON job store; persists a sanitized pending record before network work; uses raw URL only in memory; emits safe job/progress events; supports context-backed cancel and normal-shutdown cancellation/waiting; rejects duplicate active URLs; caps active desktop jobs at two.
 - The GUI refreshes pending/running jobs, displays video-transfer byte progress only where known, and keeps acquisition and processing separate. Default output is the user's `Downloads/ACDownloader`.
 - Tests added for sanitized persistence, duplicate submission, progress event/snapshot, cancellation and invalid URL. Desktop CI was expanded to run race/vet on both `history` and `acquisition` and verify gofmt.
-- Exact-head CI on the latest docs-updated PR head was not yet visible at last poll. Earlier PR head checks were queued/in progress. Refresh all workflows and fix failures before changing PR #39 from draft.
+- Exact-head CI on the latest PR head was queued at last poll. Refresh all workflows and fix failures before changing PR #39 from draft.
 - Manual Windows smoke test is still required: add an authorized recording, observe acquisition/progress, cancel a job, restart and verify persistent history. Do not merge without explicit user approval.
 - Do not add media processing, retries/resume, SQLite or FLV/F4V reconstruction to this issue.
 
@@ -550,9 +550,9 @@ Refresh live `main` SHA, PR #38 and PR #39 state/head SHA, Issues #36 and #37, o
 - Issue #37: https://github.com/amirali4602/ACDownloader/issues/37
 - Branch: `ci/windows-desktop-release-assets`
 - PR #38: https://github.com/amirali4602/ACDownloader/pull/38
-- Last known head: `9e54f4201f2a9c4e734a48604e0d6de66788c56f`.
+- Latest known head: `9e54f4201f2a9c4e734a48604e0d6de66788c56f`.
 - Adds `.github/workflows/release-desktop.yaml`: triggered only by a published `v*` release; checks out the exact tag; builds/tests the Wails Windows x64 app; verifies ZIP and SHA-256; uploads the ZIP and checksum manifest to the GoReleaser-created release.
-- It does not create tags or publish releases. Actionlint validation was added to the shared lint workflow; the first actionlint run exposed the repo's existing `ubuntu-26.04` runner labels as unknown to actionlint. The command now ignores that runner-label false positive; refresh the latest run to confirm syntax validation passes.
+- It does not create tags or publish releases. Actionlint validation was added to the shared lint workflow; all five checks including actionlint passed on this exact head. The command ignores only actionlint's false-positive unknown-label warning for the repo's existing `ubuntu-26.04` hosted runner.
 - Never merge PR #38 without explicit user approval. No versioned release has been published.
 
 ### Non-negotiable constraints
