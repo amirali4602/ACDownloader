@@ -18,10 +18,10 @@ type fakeRunner struct {
 }
 
 func (f *fakeRunner) DownloadBatch(ctx context.Context, request app.DownloadRequest) (app.DownloadBatchResult, error) {
-	f.entered <- request
 	if request.ProgressFor != nil {
 		request.ProgressFor(0, request.URLs[0])(512, 1024)
 	}
+	f.entered <- request
 	<-ctx.Done()
 	return app.DownloadBatchResult{}, ctx.Err()
 }
