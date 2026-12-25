@@ -65,7 +65,7 @@ The Windows workflow verifies the ZIP by extracting it and comparing the executa
 
 The desktop app now provides an **Add a recording** form. Submitting an authorized Adobe Connect recording URL creates a pending record in the same JSON job store used by the CLI, then starts acquisition through the shared `internal/app.DownloadService`. The UI does not implement a second downloader.
 
-By default, desktop downloads are written under the current user's `Downloads/ACDownloader` directory, with a unique job-ID subdirectory per acquisition to avoid accidental collisions or overwrites between recordings. The raw URL is retained only in memory for the active request; persisted job URLs and UI DTOs omit query values and fragments. Do not paste a session-bearing URL into screenshots or issue reports.
+By default, desktop downloads are written under the current user's `Downloads/ACDownloader` directory, with a unique job-ID subdirectory per acquisition to avoid accidental collisions or overwrites between recordings. The raw URL is retained only in memory for the active request; persisted job URLs, `metadata.json` source URLs and UI DTOs omit userinfo, query values and fragments. Do not paste a session-bearing URL into screenshots or issue reports.
 
 The Jobs screen refreshes active acquisition state, shows video-transfer byte progress when the downloader can report it, and offers cancellation while a job is running. The downloader does not currently expose a meaningful percentage for every acquisition phase, so the UI must show an indeterminate state when the total byte count is unavailable. Desktop concurrency is intentionally capped at two active recording jobs.
 
