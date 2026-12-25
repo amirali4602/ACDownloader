@@ -125,6 +125,11 @@ func TestStartDownloadPersistsSanitizedJobAndSupportsCancellation(t *testing.T) 
 		t.Fatalf("duplicate active URL error = %v, want ErrDownloadAlreadyRunning", err)
 	}
 
+	progressSnapshot := service.GetProgress(summary.ID)
+	if progressSnapshot == nil || progressSnapshot.DownloadedBytes != 512 || progressSnapshot.TotalBytes != 1024 || !progressSnapshot.TotalKnown {
+		t.Fatalf("unexpected progress snapshot: %#v", progressSnapshot)
+	}
+
 	if err := service.CancelDownload(summary.ID); err != nil {
 		t.Fatalf("CancelDownload: %v", err)
 	}
