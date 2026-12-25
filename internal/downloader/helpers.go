@@ -226,7 +226,7 @@ func extractZip(zipPath, dest string) error {
 func writeMetadata(root string, info recordingInfo, res Result) error {
 	m := metadata{
 		Title:        res.Title,
-		SourceURL:    info.Source,
+		SourceURL:    sanitizeMetadataURL(info.Source),
 		RecordingID:  info.ID,
 		Hostname:     info.Hostname,
 		MP4Path:      res.MP4Path,
@@ -240,6 +240,18 @@ func writeMetadata(root string, info recordingInfo, res Result) error {
 		return err
 	}
 	return os.WriteFile(filepath.Join(root, "metadata.json"), data, 0o644)
+}
+
+// sanitizeMetadataURL removes URL credentials, query values and fragments before persistence.
+func sanitizeMetadataURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "[invalid URL]"
+	}
+	u.User = nil
+	u.RawQuery = ""
+	u.Fragment = ""
+	return u.String()
 }
 
 // copyFile copies a file from src to dst.
