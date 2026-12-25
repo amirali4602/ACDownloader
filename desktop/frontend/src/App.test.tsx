@@ -98,7 +98,7 @@ describe('desktop download jobs', () => {
     expect(cancelDownload).toHaveBeenCalledWith(summary.id)
   })
 
-  it('shows known transfer progress and keeps unknown totals indeterminate', async () => {
+  it('shows known transfer progress as a percentage', async () => {
     const runningDetails = {
       ...details,
       acquisition: { ...details.acquisition, status: 'running' },
@@ -114,17 +114,28 @@ describe('desktop download jobs', () => {
       totalKnown: true,
     } as never)
 
-    const { rerender } = render(<App />)
+    render(<App />)
     expect(await screen.findByText('50% · 512 B / 1.0 KB')).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Video download progress' })).toHaveAttribute('aria-valuenow', '50')
+  })
 
+  it('shows indeterminate progress when the server does not report a total', async () => {
+    const runningDetails = {
+      ...details,
+      acquisition: { ...details.acquisition, status: 'running' },
+    }
+    vi.mocked(listJobs).mockResolvedValue([{
+      ...summary, acquisitionStatus: 'running',
+    }] as never)
+    vi.mocked(getJob).mockResolvedValue(runningDetails as never)
     vi.mocked(getProgress).mockResolvedValue({
       jobId: summary.id,
       downloadedBytes: 512,
       totalBytes: 0,
       totalKnown: false,
     } as never)
-    rerender(<App />)
+
+    render(<App />)
     expect(await screen.findByText('512 B')).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Video download progress' })).not.toHaveAttribute('aria-valuenow')
   })
