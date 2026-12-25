@@ -70,7 +70,8 @@ The inherited upstream code is distributed under MIT. Preserve its original noti
 
 ## Current repository checkpoint — 2026-12-25
 
-- Current `main` at this checkpoint: `351bde59e5fb4a385c5d08ed0c4387cdc57f51a5`; the latest Go quality-gates and lint runs passed on this exact SHA.
-- Sprint 7 PR #35 / Issue #34 is merged and closed.
-- Sprint 8 desktop acquisition is in draft [PR #39](https://github.com/amirali4602/ACDownloader/pull/39), implementing [Issue #36](https://github.com/amirali4602/ACDownloader/issues/36). Validate the exact latest PR head before review.
-- Windows desktop release asset automation is in [PR #38](https://github.com/amirali4602/ACDownloader/pull/38), implementing [Issue #37](https://github.com/amirali4602/ACDownloader/issues/37). It attaches a verified desktop ZIP to a future GoReleaser-published release; it does not create tags or publish releases.
+- Current `main` SHA: `3663caf919ba54decb66d60a233bc89ba2ef90c8` (PR #38 merge).
+- Sprint 7 PR #35 / Issue #34 is merged and closed; the Windows Jobs shell was manually tested by the project owner.
+- Sprint 8 desktop acquisition is in draft [PR #39](https://github.com/amirali4602/ACDownloader/pull/39), implementing [Issue #36](https://github.com/amirali4602/ACDownloader/issues/36). Its first exact-head CI run exposed a TypeScript nullability error and a gofmt alignment issue; both were fixed in commits `f08ccc55ed7e2983dae6f2802337228dc9502079` and `76caf9302b1683d91e28b9402d697f001e8c4de3`. Fresh exact-head CI is running; manual Windows acquisition testing remains required.
+- Windows desktop release asset automation [PR #38](https://github.com/amirali4602/ACDownloader/pull/38) is merged and [Issue #37](https://github.com/amirali4602/ACDownloader/issues/37) is closed. It attaches a verified desktop ZIP and checksum manifest to a future GoReleaser-published release; it does not create tags or publish releases.
+- No versioned GitHub Release or tag has been published.
