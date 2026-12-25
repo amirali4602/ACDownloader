@@ -169,3 +169,34 @@ func TestStartDownloadRejectsInvalidURL(t *testing.T) {
 	}
 	service.Shutdown()
 }
+
+func TestShutdownCancelsActiveDownload(t *testing.T) {
+	runner := &fakeRunner{entered: make(chan app.DownloadRequest, 1)}
+	service, err := NewService(runner, &memoryStore{}, fakeHistory{}, &memoryEvents{}, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	summary, err := service.StartDownload("https://connect.example.com/shutdown-test/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-runner.entered:
+	case <-time.After(time.Second):
+		t.Fatal("download runner was not started")
+	}
+
+	done := make(chan struct{})
+	go func() {
+		service.Shutdown()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("Shutdown did not cancel and wait for the active download")
+	}
+	if err := service.CancelDownload(summary.ID); !errors.Is(err, ErrDownloadNotRunning) {
+		t.Fatalf("CancelDownload after shutdown = %v, want ErrDownloadNotRunning", err)
+	}
+}
