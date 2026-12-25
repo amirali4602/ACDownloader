@@ -14,16 +14,16 @@ import (
 )
 
 var (
-	ErrUnavailable             = errors.New("desktop downloads are unavailable")
-	ErrInvalidRecordingURL     = errors.New("enter a valid Adobe Connect recording URL")
-	ErrDownloadAlreadyRunning  = errors.New("this recording is already downloading")
-	ErrDownloadNotRunning      = errors.New("this download is not currently running")
-	ErrTooManyActiveDownloads  = errors.New("the desktop download limit has been reached")
+	ErrUnavailable            = errors.New("desktop downloads are unavailable")
+	ErrInvalidRecordingURL    = errors.New("enter a valid Adobe Connect recording URL")
+	ErrDownloadAlreadyRunning = errors.New("this recording is already downloading")
+	ErrDownloadNotRunning     = errors.New("this download is not currently running")
+	ErrTooManyActiveDownloads = errors.New("the desktop download limit has been reached")
 )
 
 const (
-	EventJobUpdated       = "desktop:job-updated"
-	EventDownloadProgress = "desktop:download-progress"
+	EventJobUpdated        = "desktop:job-updated"
+	EventDownloadProgress  = "desktop:download-progress"
 	maxConcurrentDownloads = 2
 )
 
