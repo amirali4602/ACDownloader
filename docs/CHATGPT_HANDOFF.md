@@ -600,3 +600,8 @@ Repository: https://github.com/amirali4602/ACDownloader
 - Never expose signed URL query values, local paths or raw diagnostics to UI/events/logs.
 - Acquisition success is not processing success. Never infer FLV/F4V ordering, clock mapping, stream identity or synchronization.
 - Keep PROJECT_STATE, ROADMAP, ARCHITECTURE, sprint report, README and this handoff synchronized; provide a complete next-chat prompt after each milestone.
+
+
+### Security review addition — metadata URL persistence
+
+Sprint 8 review discovered the inherited downloader persisted raw `recordingInfo.Source` in `metadata.json`. This was fixed in `internal/downloader/helpers.go` by applying `sanitizeMetadataURL` (remove userinfo, query and fragment) and adding `TestWriteMetadataSanitizesSourceURL` in `internal/downloader/characterization_test.go`. Include this regression test in the exact-head Go quality-gates validation; do not claim credentials stay out of all persisted artifacts unless this change is present.
