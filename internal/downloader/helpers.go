@@ -163,6 +163,7 @@ func parseHTMLTitle(r io.Reader) (string, error) {
 }
 
 // sanitize removes invalid filesystem characters from a name.
+// sanitize returns a safe filesystem component; dot-only titles must never escape the output root.
 func sanitize(name string) string {
 	name = strings.TrimSpace(name)
 	re := regexp.MustCompile(`[<>:"/\\|?*\x00-\x1F]+`)
