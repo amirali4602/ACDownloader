@@ -488,3 +488,14 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - No permanent versioned GitHub Release or version tag has been published yet.
 - Sprint 8 report: `docs/sprint-reports/sprint-08.md`. See `docs/ROADMAP.md` for the revised remaining sequence: desktop acquisition, desktop processing workflow, integration/fixture testing, packaging/releases, optional AI.
 - Preserve all existing media evidence constraints. Never infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization. Never merge PRs or publish releases without explicit user approval.
+
+
+## Live checkpoint — 2026-12-25 (supersedes earlier pending-release notes)
+
+- Live `main`: `3663caf919ba54decb66d60a233bc89ba2ef90c8`.
+- PR #38 (`ci/windows-desktop-release-assets`) merged as this SHA; Issue #37 is closed. The release-published workflow is on `main`; no tag or versioned release has been created.
+- PR #39 (`feat/sprint-08-desktop-download-jobs`) remains open and draft; Issue #36 remains open. Latest reviewed code commits: `f08ccc55ed7e2983dae6f2802337228dc9502079` (frontend nullable progress guard) and `76caf9302b1683d91e28b9402d697f001e8c4de3` (gofmt alignment).
+- Initial exact-head CI failure causes were confirmed from logs: `App.tsx` dereferenced nullable progress in a derived-percentage branch, and `internal/app/download.go` had a gofmt mismatch. Both fixes are committed. New exact-head Desktop, Go quality-gates and lint runs must be checked on the final updated PR head before acceptance; lint has passed on `76caf9302b1683d91e28b9402d697f001e8c4de3`, while Desktop and Go quality gates were still running at the last poll.
+- Sprint 8 is not accepted yet. A fresh Windows preview and owner-run manual acquisition smoke test (authorized URL, progress, cancellation, duplicate prevention, output folder, restart/history, processing remains pending) are still required. Keep PR #39 draft and unmerged until acceptance and explicit approval.
+- Sprint 9 is desktop processing workflow: surface existing inspection, plan-gated validation and byte-preserving MP4 publication in the GUI; only enable processing strategies supported by current evidence. Sprint 10 is end-to-end fixtures/platform integration; Sprint 11 is packaging and releases; Sprint 12 is optional AI.
+- Preserve all constraints: no URL credential/path/raw diagnostic leakage; acquisition success is not processing success; no guessed FLV/F4V ordering, clock mapping, stream identity or synchronization; never merge or publish without explicit user approval.
