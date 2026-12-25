@@ -76,3 +76,5 @@ Extend the Sprint 7 Wails desktop foundation so users can create and manage real
 Code review found that the inherited downloader wrote the raw source URL into `metadata.json`. The writer now strips userinfo, query values and fragments before persistence, and `TestWriteMetadataSanitizesSourceURL` protects this boundary. This complements sanitized job records and frontend/event DTOs.
 
 - The same security pass also hardens title-derived output directory names: `.` and `..` (including values that become dot-only after invalid-character replacement) now fall back to `recording`, preventing the remote title from escaping its per-job output directory. Regression cases cover `.`, `..` and `../`.
+
+- A real downloader cancellation regression was found: cancellation before page/asset discovery could be returned as a generic "no assets" error and persisted as failed. `Download` now checks its context before returning no-assets or success, and `TestDownloadReturnsContextCancellationWhenNoAssetsArrive` verifies `context.Canceled` survives this path.
