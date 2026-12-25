@@ -63,10 +63,10 @@ jobs:
         run: npm run build
 
       - name: Test desktop history adapter
-        run: go test -race ./history
+        run: go test -race ./history ./acquisition
 
       - name: Vet desktop history adapter
-        run: go vet ./history
+        run: go vet ./history ./acquisition
 
       - name: Audit Go dependency licenses
         run: go run github.com/google/go-licenses@v1.6.0 report ./...
