@@ -501,3 +501,5 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - Preserve all constraints: no URL credential/path/raw diagnostic leakage; acquisition success is not processing success; no guessed FLV/F4V ordering, clock mapping, stream identity or synchronization; never merge or publish without explicit user approval.
 
 - Sprint 8 security review found that inherited downloader `metadata.json` persisted the raw `SourceURL`; this is now sanitized by removing userinfo, query values and fragments before writing metadata, with a regression test in `internal/downloader/characterization_test.go`.
+
+- Output-title sanitization now rejects `.`/`..` after invalid-character cleanup, preventing a recording title from resolving outside its per-job output folder; regression cases cover dot and traversal-shaped titles.
