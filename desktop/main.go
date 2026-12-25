@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/amirali4602/ACDownloader/desktop/acquisition"
 	"github.com/amirali4602/ACDownloader/desktop/history"
@@ -45,7 +46,7 @@ func main() {
 	transport := &http.Transport{
 		MaxIdleConns:        32,
 		MaxIdleConnsPerHost: 8,
-		IdleConnTimeout:     90,
+		IdleConnTimeout:     90 * time.Second,
 		DisableCompression:  true,
 	}
 	client := &http.Client{Transport: transport}
