@@ -3,6 +3,7 @@ package acquisition
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -141,6 +142,9 @@ func TestStartDownloadPersistsSanitizedJobAndSupportsCancellation(t *testing.T) 
 
 	foundProgress := false
 	for _, event := range events.snapshot() {
+		if strings.Contains(fmt.Sprintf("%#v", event.data), "TOP_SECRET") || strings.Contains(fmt.Sprintf("%#v", event.data), "OTHER_SECRET") {
+			t.Fatalf("event leaked a recording URL credential: %#v", event.data)
+		}
 		if event.name != EventDownloadProgress {
 			continue
 		}
