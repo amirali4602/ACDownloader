@@ -19,7 +19,7 @@ adobeconnectdl --jobs-dir ./acdownloader-jobs jobs list
 adobeconnectdl --jobs-dir ./acdownloader-jobs download <recording-url>
 ```
 
-Recording URL userinfo, query values and fragments are removed before persistence. Raw error messages are not stored. Acquisition and processing states are separate: successful download does not mean media processing is complete.
+Recording URL userinfo, query values and fragments are removed before persistence, including the `source_url` field written to each download's `metadata.json`. Raw error messages are not stored. Acquisition and processing states are separate: successful download does not mean media processing is complete.
 
 ## Build and test
 
@@ -42,11 +42,15 @@ go run . jobs --help
 
 GitHub Actions runs Go quality gates (tests/race, Windows runtime, Windows cross-compilation, module/license checks, vet and build) and golangci-lint. Check the [Actions tab](https://github.com/amirali4602/ACDownloader/actions) for the exact current commit.
 
-## Desktop application (Sprint 7)
+## Desktop application (Sprint 7–8)
 
-A first Wails v3 + React/TypeScript desktop shell is under review in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), implementing [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34). It provides a read-only Jobs screen backed by `internal/app.JobHistoryService`, with explicit refresh and separate acquisition/processing status. It does not start downloads or process media.
+The Wails v3 + React/TypeScript desktop app is built as a separate Go module under `desktop/`, keeping the CLI on Go 1.25 while the desktop module uses Go 1.26+.
 
-The desktop app is isolated in its own Go module so the existing CLI remains on Go 1.25. See [`desktop/README.md`](desktop/README.md) for Wails v3 prerequisites and build/run instructions.
+- Sprint 7 [PR #35](https://github.com/amirali4602/ACDownloader/pull/35) is merged. It established the Windows desktop shell and safe persisted job history.
+- Sprint 8 [Issue #36](https://github.com/amirali4602/ACDownloader/issues/36) is being implemented in [draft PR #39](https://github.com/amirali4602/ACDownloader/pull/39). It adds desktop recording URL submission, acquisition through the shared Go application service, job status refresh, available byte progress and context-backed cancellation.
+- Desktop downloads currently use the user's `Downloads/ACDownloader` directory and allow up to two active recording jobs.
+
+The GUI is not the final media-processing workflow yet. Successful acquisition remains separate from processing. Retry scheduling, resume controls and media reconstruction are not part of this desktop acquisition slice. See [desktop/README.md](desktop/README.md) and [desktop/TESTING-WINDOWS.md](desktop/TESTING-WINDOWS.md) for platform requirements and smoke-test steps.
 
 See [Project state](PROJECT_STATE.md), [Architecture](docs/ARCHITECTURE.md), [Requirements](docs/REQUIREMENTS.md), [Roadmap](docs/ROADMAP.md), [Testing](docs/TESTING.md), [Supported recordings](docs/SUPPORTED_RECORDINGS.md), and [Licensing](docs/LICENSING.md).
 
@@ -64,8 +68,10 @@ Use ACDownloader only for recordings and materials you are authorized to access.
 
 The inherited upstream code is distributed under MIT. Preserve its original notice. Third-party dependencies and tools have separate license obligations; see [DEPENDENCIES.md](DEPENDENCIES.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [docs/LICENSING.md](docs/LICENSING.md).
 
-## Current repository checkpoint — 2026-12-23
+## Current repository checkpoint — 2026-12-25
 
-- `main` baseline: `588cfe3418e0160685839209934c2d26cbbb4aa4`; Go quality gates and lint both passed on this exact SHA.
-- Sprint 6 PR #33 / Issue #32 is merged and closed.
-- Sprint 7 [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is being implemented in [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35), branch `feat/sprint-07-wails-job-history`. The PR is intentionally unmerged; validate the final PR head before review.
+- Current `main` SHA: `3663caf919ba54decb66d60a233bc89ba2ef90c8` (PR #38 merge).
+- Sprint 7 PR #35 / Issue #34 is merged and closed; the Windows Jobs shell was manually tested by the project owner.
+- Sprint 8 desktop acquisition is in draft [PR #39](https://github.com/amirali4602/ACDownloader/pull/39), implementing [Issue #36](https://github.com/amirali4602/ACDownloader/issues/36). Its first exact-head CI run exposed a TypeScript nullability error and a gofmt alignment issue; both were fixed in commits `f08ccc55ed7e2983dae6f2802337228dc9502079` and `76caf9302b1683d91e28b9402d697f001e8c4de3`. Fresh exact-head CI is running; manual Windows acquisition testing remains required.
+- Windows desktop release asset automation [PR #38](https://github.com/amirali4602/ACDownloader/pull/38) is merged and [Issue #37](https://github.com/amirali4602/ACDownloader/issues/37) is closed. It attaches a verified desktop ZIP and checksum manifest to a future GoReleaser-published release; it does not create tags or publish releases.
+- No versioned GitHub Release or tag has been published.

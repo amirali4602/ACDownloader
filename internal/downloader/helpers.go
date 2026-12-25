@@ -163,12 +163,13 @@ func parseHTMLTitle(r io.Reader) (string, error) {
 }
 
 // sanitize removes invalid filesystem characters from a name.
+// sanitize returns a safe filesystem component; dot-only titles must never escape the output root.
 func sanitize(name string) string {
 	name = strings.TrimSpace(name)
 	re := regexp.MustCompile(`[<>:"/\\|?*\x00-\x1F]+`)
 	name = re.ReplaceAllString(name, " ")
 	name = strings.TrimSpace(name)
-	if name == "" {
+	if name == "" || name == "." || name == ".." {
 		return "recording"
 	}
 	return name
@@ -226,7 +227,7 @@ func extractZip(zipPath, dest string) error {
 func writeMetadata(root string, info recordingInfo, res Result) error {
 	m := metadata{
 		Title:        res.Title,
-		SourceURL:    info.Source,
+		SourceURL:    sanitizeMetadataURL(info.Source),
 		RecordingID:  info.ID,
 		Hostname:     info.Hostname,
 		MP4Path:      res.MP4Path,
@@ -240,6 +241,18 @@ func writeMetadata(root string, info recordingInfo, res Result) error {
 		return err
 	}
 	return os.WriteFile(filepath.Join(root, "metadata.json"), data, 0o644)
+}
+
+// sanitizeMetadataURL removes URL credentials, query values and fragments before persistence.
+func sanitizeMetadataURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "[invalid URL]"
+	}
+	u.User = nil
+	u.RawQuery = ""
+	u.Fragment = ""
+	return u.String()
 }
 
 // copyFile copies a file from src to dst.

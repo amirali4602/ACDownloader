@@ -471,3 +471,47 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - All five post-merge checks passed on the exact merge commit: frontend-and-adapter, golangci-lint, windows-downloader, test, and windows-native-build. Runs: [Desktop](https://github.com/amirali4602/ACDownloader/actions/runs/51600038298), [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51600038376), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51600038481).
 - Windows x64 Actions preview artifact remains available until 2027-01-23; it is a temporary CI artifact, not a versioned GitHub Release.
 - Next decision: ask the user to explicitly confirm whether to publish a permanent versioned Windows GitHub Release. Do not infer release approval solely from the user's confirmation that PR #35 was merged.
+
+
+## Authoritative current checkpoint — 2026-12-25
+
+- Live `main` baseline at the start of this work: `351bde59e5fb4a385c5d08ed0c4387cdc57f51a5`. Go quality-gates and lint both passed on this exact SHA.
+- Sprint 7 [PR #35](https://github.com/amirali4602/ACDownloader/pull/35) / [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34) is merged/closed. The project owner manually confirmed the Windows app launches and renders the Jobs screen. Sprint 7 was a read-only history foundation, not the final desktop product.
+- Sprint 8 [Issue #36](https://github.com/amirali4602/ACDownloader/issues/36) is in progress in draft [PR #39](https://github.com/amirali4602/ACDownloader/pull/39), branch `feat/sprint-08-desktop-download-jobs`.
+  - Adds a desktop URL form, shared tracked acquisition through `internal/app.DownloadService`, persisted pending jobs, safe job/progress events, progress snapshots, context-backed cancellation, shutdown cancellation/waiting, duplicate active URL rejection and a two-active-job limit.
+  - Desktop output defaults to the user's `Downloads/ACDownloader` directory.
+  - The raw URL is only held for the active in-memory request; job persistence and UI DTOs remain sanitized. Successful acquisition leaves processing pending.
+  - Frontend and backend tests, formatting check, exact-head CI and manual Windows acquisition smoke test remain pending. Keep PR #39 draft and unmerged until all acceptance gates pass and the project owner explicitly approves merge.
+- Release automation [Issue #37](https://github.com/amirali4602/ACDownloader/issues/37) is in progress in [PR #38](https://github.com/amirali4602/ACDownloader/pull/38), branch `ci/windows-desktop-release-assets`.
+  - Adds `.github/workflows/release-desktop.yaml`, triggered only after a published `v*` GitHub Release. It checks out the exact tag, builds/tests the Wails Windows x64 app, verifies the ZIP and SHA-256, then uploads the ZIP and standalone checksum manifest to the existing GoReleaser release.
+  - It does not create tags or publish releases. All five PR checks, including actionlint workflow syntax validation, passed on exact head `9e54f4201f2a9c4e734a48604e0d6de66788c56f`; PR review and explicit merge approval remain pending. Do not merge without explicit user approval.
+- No permanent versioned GitHub Release or version tag has been published yet.
+- Sprint 8 report: `docs/sprint-reports/sprint-08.md`. See `docs/ROADMAP.md` for the revised remaining sequence: desktop acquisition, desktop processing workflow, integration/fixture testing, packaging/releases, optional AI.
+- Preserve all existing media evidence constraints. Never infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization. Never merge PRs or publish releases without explicit user approval.
+
+
+## Live checkpoint — 2026-12-25 (supersedes earlier pending-release notes)
+
+- Live `main`: `3663caf919ba54decb66d60a233bc89ba2ef90c8`.
+- PR #38 (`ci/windows-desktop-release-assets`) merged as this SHA; Issue #37 is closed. The release-published workflow is on `main`; no tag or versioned release has been created.
+- PR #39 (`feat/sprint-08-desktop-download-jobs`) remains open and draft; Issue #36 remains open. Latest reviewed code commits: `f08ccc55ed7e2983dae6f2802337228dc9502079` (frontend nullable progress guard) and `76caf9302b1683d91e28b9402d697f001e8c4de3` (gofmt alignment).
+- Initial exact-head CI failure causes were confirmed from logs: `App.tsx` dereferenced nullable progress in a derived-percentage branch, and `internal/app/download.go` had a gofmt mismatch. Both fixes are committed. New exact-head Desktop, Go quality-gates and lint runs must be checked on the final updated PR head before acceptance; lint has passed on `76caf9302b1683d91e28b9402d697f001e8c4de3`, while Desktop and Go quality gates were still running at the last poll.
+- Sprint 8 is not accepted yet. A fresh Windows preview and owner-run manual acquisition smoke test (authorized URL, progress, cancellation, duplicate prevention, output folder, restart/history, processing remains pending) are still required. Keep PR #39 draft and unmerged until acceptance and explicit approval.
+- Sprint 9 is desktop processing workflow: surface existing inspection, plan-gated validation and byte-preserving MP4 publication in the GUI; only enable processing strategies supported by current evidence. Sprint 10 is end-to-end fixtures/platform integration; Sprint 11 is packaging and releases; Sprint 12 is optional AI.
+- Preserve all constraints: no URL credential/path/raw diagnostic leakage; acquisition success is not processing success; no guessed FLV/F4V ordering, clock mapping, stream identity or synchronization; never merge or publish without explicit user approval.
+
+- Sprint 8 security review found that inherited downloader `metadata.json` persisted the raw `SourceURL`; this is now sanitized by removing userinfo, query values and fragments before writing metadata, with a regression test in `internal/downloader/characterization_test.go`.
+
+- Output-title sanitization now rejects `.`/`..` after invalid-character cleanup, preventing a recording title from resolving outside its per-job output folder; regression cases cover dot and traversal-shaped titles.
+
+- Real downloader cancellation is now preserved when cancellation occurs before page/asset discovery; `Download` returns the context error instead of a generic no-assets failure, with an HTTP-server regression test.
+
+
+## Final Sprint 8 implementation checkpoint — 2026-12-25
+
+- Latest PR #39 head: `3240577e796e5a4cab0717a2231789bb086b593b`; PR remains open/draft and Issue #36 remains open. Feature branch is 0 commits behind `main` (`3663caf919ba54decb66d60a233bc89ba2ef90c8`).
+- Exact-head CI is green: Desktop run `51791321334`, Go quality-gates run `51791321336`, and lint run `51791321352` all completed successfully on the exact head.
+- Windows x64 preview artifact `ACDownloader-Windows-x64` (artifact ID `17850816415`) was uploaded from Desktop run `51791321334`. The ZIP contains `ACDownloader.exe`, `TESTING-WINDOWS.md`, and `SHA256SUMS.txt`; ZIP integrity and executable SHA-256 verification passed. Executable SHA-256: `5a435baa029ad577b160d841115a72a492bb0f371307ffea6076a7198e11b3b4`. Artifact expires 2027-01-24.
+- Additional Sprint 8 hardening: sanitized persisted `metadata.json` source URLs; safe dot-only output title handling; preserved real downloader context cancellation; fixed nullable progress rendering, Go formatting and desktop Go composite literals. Regression tests cover each security/lifecycle case.
+- Implementation and CI are ready for owner testing, but Sprint 8 is not accepted until the owner runs the Windows smoke test in `desktop/TESTING-WINDOWS.md` and reports results. Keep PR #39 draft and unmerged. Never merge without explicit approval.
+- Next milestone after Windows acceptance and merge: Sprint 9 desktop processing workflow (inspection, plan-gated validation and validated MP4 publishing), keeping acquisition and processing states separate and enabling only evidence-supported processing.
