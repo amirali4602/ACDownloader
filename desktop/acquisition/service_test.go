@@ -99,8 +99,8 @@ func TestStartDownloadPersistsSanitizedJobAndSupportsCancellation(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if summary.AcquisitionStatus != string(jobs.StatusPending) {
-		t.Fatalf("initial acquisition status = %q, want pending", summary.AcquisitionStatus)
+	if summary.AcquisitionStatus != string(jobs.StatusRunning) {
+		t.Fatalf("initial acquisition status = %q, want running after persisted start", summary.AcquisitionStatus)
 	}
 
 	store.mu.Lock()
