@@ -74,14 +74,14 @@ func NewService(downloads DownloadRunner, store JobStore, history JobHistory, ev
 		return nil, errors.New("desktop download output directory is required")
 	}
 	return &Service{
-		downloads: downloads,
-		store: store,
-		history: history,
-		events: events,
-		outputDir: filepath.Clean(outputDir),
-		active: make(map[string]context.CancelFunc),
+		downloads:  downloads,
+		store:      store,
+		history:    history,
+		events:     events,
+		outputDir:  filepath.Clean(outputDir),
+		active:     make(map[string]context.CancelFunc),
 		activeURLs: make(map[string]string),
-		progress: make(map[string]Progress),
+		progress:   make(map[string]Progress),
 	}, nil
 }
 
@@ -147,20 +147,20 @@ func (s *Service) StartDownload(rawURL string) (history.JobSummary, error) {
 	s.wg.Add(1)
 
 	summary := history.JobSummary{
-		ID: job.ID, Name: job.Name,
+		ID:                job.ID, Name:              job.Name,
 		AcquisitionStatus: string(job.Acquisition.Status),
-		ProcessingStatus: string(job.Processing.Status),
-		CreatedAt: job.CreatedAt, UpdatedAt: job.UpdatedAt,
+		ProcessingStatus:  string(job.Processing.Status),
+		CreatedAt:         job.CreatedAt, UpdatedAt:         job.UpdatedAt,
 	}
 	started := make(chan struct{})
 	go s.run(ctx, cancel, job.ID, job.RecordingURL, rawURL, started)
 	<-started
 	if details, err := s.history.GetJob(job.ID); err == nil {
 		summary = history.JobSummary{
-			ID: details.ID, Name: details.Name,
+			ID:                details.ID, Name:              details.Name,
 			AcquisitionStatus: details.Acquisition.Status,
-			ProcessingStatus: details.Processing.Status,
-			CreatedAt: details.CreatedAt, UpdatedAt: details.UpdatedAt,
+			ProcessingStatus:  details.Processing.Status,
+			CreatedAt:         details.CreatedAt, UpdatedAt:         details.UpdatedAt,
 		}
 	}
 	s.mu.Unlock()
@@ -208,19 +208,19 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 	}()
 
 	_, _ = s.downloads.DownloadBatch(ctx, app.DownloadRequest{
-		URLs: []string{rawURL},
-		JobIDs: []string{jobID},
-		Concurrency: 1,
-		Options: downloader.Options{OutputDir: filepath.Join(s.outputDir, jobID)},
+		URLs:         []string{rawURL},
+		JobIDs:       []string{jobID},
+		Concurrency:  1,
+		Options:      downloader.Options{OutputDir: filepath.Join(s.outputDir, jobID)},
 		OnJobStarted: func(_ int, _ string) { signalStarted() },
-		ProgressFor: func(_ int, _ string) downloader.ProgressCallback {
+		ProgressFor:  func(_ int, _ string) downloader.ProgressCallback {
 			lastEmit := time.Time{}
 			return func(downloaded, total int64) {
 				value := Progress{
-					JobID: jobID,
+					JobID:           jobID,
 					DownloadedBytes: downloaded,
-					TotalBytes: total,
-					TotalKnown: total > 0,
+					TotalBytes:      total,
+					TotalKnown:      total > 0,
 				}
 				s.mu.Lock()
 				s.progress[jobID] = value
@@ -239,10 +239,10 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 
 	if details, err := s.history.GetJob(jobID); err == nil {
 		s.events.Emit(EventJobUpdated, history.JobSummary{
-			ID: details.ID, Name: details.Name,
+			ID:                details.ID, Name:              details.Name,
 			AcquisitionStatus: details.Acquisition.Status,
-			ProcessingStatus: details.Processing.Status,
-			CreatedAt: details.CreatedAt, UpdatedAt: details.UpdatedAt,
+			ProcessingStatus:  details.Processing.Status,
+			CreatedAt:         details.CreatedAt, UpdatedAt:         details.UpdatedAt,
 		})
 	}
 }
