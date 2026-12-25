@@ -352,6 +352,7 @@ func TestWriteMetadataSanitizesSourceURL(t *testing.T) {
 		t.Fatalf("metadata does not contain sanitized recording URL: %s", content)
 	}
 }
+// Both the page and ZIP requests must observe the same cancelled context.
 func TestDownloadReturnsContextCancellationWhenNoAssetsArrive(t *testing.T) {
 	started := make(chan struct{}, 2)
 	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
