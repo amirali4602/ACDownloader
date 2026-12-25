@@ -68,7 +68,7 @@ type DownloadRequest struct {
 	JobIDs      []string
 	Options     downloader.Options
 	Concurrency int
-	ProgressFor  func(index int, url string) downloader.ProgressCallback
+	ProgressFor func(index int, url string) downloader.ProgressCallback
 	// OnJobStarted runs after the tracked job has been persisted as running.
 	OnJobStarted func(index int, jobID string)
 }
