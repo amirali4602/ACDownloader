@@ -59,10 +59,10 @@ func main() {
 	applicationInstance := application.New(application.Options{
 		Name:        "ACDownloader",
 		Description: "Adobe Connect recording downloader",
-		Services: []application.Service{
+		Services:    []application.Service{
 			application.NewService(historyService),
 		},
-		Assets: application.AssetOptions{
+		Assets:      application.AssetOptions{
 			Handler: application.BundledAssetFileServer(frontend),
 		},
 	})
