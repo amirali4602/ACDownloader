@@ -3,9 +3,14 @@ package main
 import (
 	"embed"
 	"log"
+	"net/http"
+	"os"
+	"path/filepath"
 
+	"github.com/amirali4602/ACDownloader/desktop/acquisition"
 	"github.com/amirali4602/ACDownloader/desktop/history"
 	"github.com/amirali4602/ACDownloader/internal/app"
+	"github.com/amirali4602/ACDownloader/internal/downloader"
 	"github.com/amirali4602/ACDownloader/internal/jobs"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -14,7 +19,42 @@ import (
 var frontend embed.FS
 
 func main() {
-	historyService := newJobHistoryService()
+	storeDir, err := jobs.DefaultStoreDir()
+	if err != nil {
+		log.Fatal("initialize job history: ", err)
+	}
+	store, err := jobs.NewStore(storeDir)
+	if err != nil {
+		log.Fatal("initialize job history: ", err)
+	}
+	historyReader, err := app.NewJobHistoryService(store)
+	if err != nil {
+		log.Fatal("initialize job history: ", err)
+	}
+	historyService := history.NewService(historyReader)
+
+	home, err := os.UserHomeDir()
+	if err != nil {
+		log.Fatal("resolve user home directory: ", err)
+	}
+	outputDir := filepath.Join(home, "Downloads", "ACDownloader")
+	if err := os.MkdirAll(outputDir, 0o755); err != nil {
+		log.Fatal("initialize download output directory: ", err)
+	}
+
+	transport := &http.Transport{
+		MaxIdleConns:        32,
+		MaxIdleConnsPerHost: 8,
+		IdleConnTimeout:     90,
+		DisableCompression:  true,
+	}
+	client := &http.Client{Transport: transport}
+	recordingDownloader := downloader.New(client)
+	downloadService, err := app.NewTrackedDownloadService(recordingDownloader, store, nil)
+	if err != nil {
+		log.Fatal("initialize download service: ", err)
+	}
+
 	applicationInstance := application.New(application.Options{
 		Name:        "ACDownloader",
 		Description: "Adobe Connect recording downloader",
@@ -25,6 +65,18 @@ func main() {
 			Handler: application.BundledAssetFileServer(frontend),
 		},
 	})
+	acquisitionService, err := acquisition.NewService(
+		downloadService, store, historyService, applicationInstance.Event, outputDir,
+	)
+	if err != nil {
+		log.Fatal("initialize desktop acquisition: ", err)
+	}
+	applicationInstance.RegisterService(application.NewService(acquisitionService))
+	applicationInstance.OnShutdown(func() {
+		acquisitionService.Shutdown()
+		transport.CloseIdleConnections()
+	})
+
 	applicationInstance.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:  "ACDownloader",
 		Width:  1180,
@@ -33,20 +85,4 @@ func main() {
 	if err := applicationInstance.Run(); err != nil {
 		log.Fatal(err)
 	}
-}
-
-func newJobHistoryService() *history.JobHistoryService {
-	dir, err := jobs.DefaultStoreDir()
-	if err != nil {
-		return history.NewService(nil)
-	}
-	store, err := jobs.NewStore(dir)
-	if err != nil {
-		return history.NewService(nil)
-	}
-	service, err := app.NewJobHistoryService(store)
-	if err != nil {
-		return history.NewService(nil)
-	}
-	return history.NewService(service)
 }
