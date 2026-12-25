@@ -53,7 +53,7 @@ func (fakeHistory) GetJob(id string) (history.JobDetails, error) {
 	now := time.Now().UTC()
 	return history.JobDetails{
 		ID: id, Name: "Recording",
-		Acquisition: history.StageView{Status: string(jobs.StatusCancelled), UpdatedAt: now},
+		Acquisition: history.StageView{Status: string(jobs.StatusRunning), UpdatedAt: now},
 		Processing: history.StageView{Status: string(jobs.StatusPending), UpdatedAt: now},
 		CreatedAt: now, UpdatedAt: now,
 	}, nil
