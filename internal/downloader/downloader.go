@@ -483,7 +483,13 @@ func (d *Downloader) Download(ctx context.Context, rawURL string, opts Options) 
 	}
 
 	if result.MP4Path == "" && result.ZipPath == "" {
+		if err := ctx.Err(); err != nil {
+			return result, err
+		}
 		return result, errors.New("no assets could be downloaded (MP4 and ZIP unavailable)")
+	}
+	if err := ctx.Err(); err != nil {
+		return result, err
 	}
 
 	if err := writeMetadata(rootDir, info, result); err != nil {
