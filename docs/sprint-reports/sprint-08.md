@@ -69,3 +69,8 @@ Extend the Sprint 7 Wails desktop foundation so users can create and manage real
 - Fix commits: `f08ccc55ed7e2983dae6f2802337228dc9502079` uses null-safe progress byte fallbacks; `76caf9302b1683d91e28b9402d697f001e8c4de3` applies gofmt alignment. Lint passed on the latter exact SHA; Desktop and Go quality-gates were running at the last poll. Refresh all three on the final PR head before recording acceptance.
 - The earlier failing Desktop run had 8/8 frontend behavior tests passing; type-check/build stopped on the nullability error before adapter race/vet/license checks and Windows build/preview packaging. The earlier Go quality-gates workflow passed, including Linux tests and Windows downloader runtime.
 - Manual Windows acquisition acceptance is still required. Do not mark Sprint 8 complete or merge until the preview is built, the owner verifies adding/downloading/cancelling/restarting, and explicit merge approval is received.
+
+
+### Additional credential-persistence hardening
+
+Code review found that the inherited downloader wrote the raw source URL into `metadata.json`. The writer now strips userinfo, query values and fragments before persistence, and `TestWriteMetadataSanitizesSourceURL` protects this boundary. This complements sanitized job records and frontend/event DTOs.
