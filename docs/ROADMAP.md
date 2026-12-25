@@ -163,9 +163,10 @@ The remaining delivery sequence is now:
 | Phase | Focus | Exit outcome |
 |---|---|---|
 | Sprint 8 | Desktop acquisition workflow | Add recording URL, create persisted job through shared application service, show acquisition status/progress, cancel safely, retain processing separation |
-| Sprint 9 | Integration and fixture testing | Exercise acquisition, inspection, validation, publication and desktop flows across supported platforms; preserve known recording-structure limits |
-| Sprint 10 | Packaging, releases and documentation | Reproducible CLI and desktop release assets, checksum verification, SemVer tags, installation/testing docs and licensing review |
-| Sprint 11 (optional) | AI-assisted features | Opt-in transcription, summaries, categorization and transcript search |
+| Sprint 9 | Desktop processing workflow | Expose the existing inspect/validate/publish pipeline in the GUI and orchestrate supported canonical-MP4 processing without speculative reconstruction |
+| Sprint 10 | Integration and fixture testing | Exercise acquisition and processing end to end across representative fixtures and supported platforms; preserve recording-structure limits |
+| Sprint 11 | Packaging, releases and documentation | Reproducible CLI and desktop release assets, checksum verification, SemVer tags, installation/testing docs and licensing review |
+| Sprint 12 (optional) | AI-assisted features | Opt-in transcription, summaries, categorization and transcript search |
 
 ### Sprint 8 — Desktop acquisition (in progress)
 
@@ -174,7 +175,7 @@ The remaining delivery sequence is now:
 - The adapter persists a sanitized pending job before network work, emits safe job/progress events, supports context-backed cancellation and shutdown cleanup, rejects duplicate active URLs and caps desktop concurrency at two.
 - The frontend refreshes active jobs, shows video-transfer byte progress only where available, and leaves processing as a separate stage.
 - Exact-head CI, final review and manual Windows acquisition smoke test remain pending. Do not merge without explicit user approval.
-- Retry scheduling, byte-range resume, processing execution and FLV/F4V reconstruction are not in this issue.
+- Retry scheduling, byte-range resume, processing execution and FLV/F4V reconstruction are not in this issue. Sprint 9 is the next user-facing phase: wire the existing evidence-driven inspection, validation and byte-preserving publication capabilities into the desktop and add an explicit processing workflow for supported canonical MP4s. Do not promise generic reconstruction for unsupported recording structures.
 
 ### Windows desktop release asset workflow
 
