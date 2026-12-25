@@ -192,3 +192,10 @@ The remaining delivery sequence is now:
 - Release automation [PR #38](https://github.com/amirali4602/ACDownloader/pull/38) / Issue #37 is merged/closed. It attaches a verified Windows desktop ZIP to an already-published versioned release; no version tag/release has yet been published.
 - Sprint 9: desktop processing workflow; Sprint 10: end-to-end fixtures and cross-platform integration; Sprint 11: packaging/permanent releases; Sprint 12: optional AI-assisted features.
 - Never enable speculative FLV/F4V reconstruction or merge/publish without explicit user approval.
+
+
+## Final Sprint 8 checkpoint — 2026-12-25
+
+- Desktop acquisition implementation and exact-head CI are complete on PR #39 head `3240577e796e5a4cab0717a2231789bb086b593b`; Desktop, Go quality-gates and lint all pass.
+- A verified Windows x64 preview is available from [Actions run #51791321334](https://github.com/amirali4602/ACDownloader/actions/runs/51791321334). The project owner must complete the manual smoke test before Sprint 8 is accepted or PR #39 is merged.
+- Sprint 9 begins after acceptance/merge: desktop processing workflow with inspection, evidence-backed planning, plan-gated validation and validated MP4 publishing. Keep acquisition and processing separate; do not invent media synchronization or segment ordering.

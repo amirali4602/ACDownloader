@@ -78,3 +78,11 @@ Code review found that the inherited downloader wrote the raw source URL into `m
 - The same security pass also hardens title-derived output directory names: `.` and `..` (including values that become dot-only after invalid-character replacement) now fall back to `recording`, preventing the remote title from escaping its per-job output directory. Regression cases cover `.`, `..` and `../`.
 
 - A real downloader cancellation regression was found: cancellation before page/asset discovery could be returned as a generic "no assets" error and persisted as failed. `Download` now checks its context before returning no-assets or success, and `TestDownloadReturnsContextCancellationWhenNoAssetsArrive` verifies `context.Canceled` survives this path.
+
+
+## Final exact-head CI and preview — 2026-12-25
+
+- PR #39 final implementation head at this checkpoint: `3240577e796e5a4cab0717a2231789bb086b593b`.
+- Exact-head workflows all passed: Desktop `51791321334`; Go quality-gates `51791321336` (including Linux tests, Windows cross-compilation, vet/build and Windows downloader runtime); lint `51791321352` (including actionlint and golangci-lint).
+- Windows preview artifact `ACDownloader-Windows-x64` (artifact ID `17850816415`) was uploaded by the successful Windows native-build job. It includes `ACDownloader.exe`, `TESTING-WINDOWS.md`, `SHA256SUMS.txt`; ZIP integrity and executable checksum verification passed. Executable SHA-256: `5a435baa029ad577b160d841115a72a492bb0f371307ffea6076a7198e11b3b4`. [Open the Actions run and download the artifact](https://github.com/amirali4602/ACDownloader/actions/runs/51791321334). Artifact retention ends 2027-01-24.
+- Remaining acceptance gate: owner-run Windows smoke test, especially add URL, persisted job state, progress/indeterminate state, cancellation, duplicate prevention, two-job cap, output location, restart/history, URL redaction and processing remaining pending. Do not merge until feedback and explicit approval.

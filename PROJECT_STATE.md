@@ -505,3 +505,13 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - Output-title sanitization now rejects `.`/`..` after invalid-character cleanup, preventing a recording title from resolving outside its per-job output folder; regression cases cover dot and traversal-shaped titles.
 
 - Real downloader cancellation is now preserved when cancellation occurs before page/asset discovery; `Download` returns the context error instead of a generic no-assets failure, with an HTTP-server regression test.
+
+
+## Final Sprint 8 implementation checkpoint — 2026-12-25
+
+- Latest PR #39 head: `3240577e796e5a4cab0717a2231789bb086b593b`; PR remains open/draft and Issue #36 remains open. Feature branch is 0 commits behind `main` (`3663caf919ba54decb66d60a233bc89ba2ef90c8`).
+- Exact-head CI is green: Desktop run `51791321334`, Go quality-gates run `51791321336`, and lint run `51791321352` all completed successfully on the exact head.
+- Windows x64 preview artifact `ACDownloader-Windows-x64` (artifact ID `17850816415`) was uploaded from Desktop run `51791321334`. The ZIP contains `ACDownloader.exe`, `TESTING-WINDOWS.md`, and `SHA256SUMS.txt`; ZIP integrity and executable SHA-256 verification passed. Executable SHA-256: `5a435baa029ad577b160d841115a72a492bb0f371307ffea6076a7198e11b3b4`. Artifact expires 2027-01-24.
+- Additional Sprint 8 hardening: sanitized persisted `metadata.json` source URLs; safe dot-only output title handling; preserved real downloader context cancellation; fixed nullable progress rendering, Go formatting and desktop Go composite literals. Regression tests cover each security/lifecycle case.
+- Implementation and CI are ready for owner testing, but Sprint 8 is not accepted until the owner runs the Windows smoke test in `desktop/TESTING-WINDOWS.md` and reports results. Keep PR #39 draft and unmerged. Never merge without explicit approval.
+- Next milestone after Windows acceptance and merge: Sprint 9 desktop processing workflow (inspection, plan-gated validation and validated MP4 publishing), keeping acquisition and processing states separate and enabling only evidence-supported processing.

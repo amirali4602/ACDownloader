@@ -615,3 +615,43 @@ Sprint 8 review also found that `sanitize` could return `..` for a title reduced
 ### Real downloader cancellation regression
 
 A real HTTP-level regression was found: when cancellation occurred before page/asset discovery, the downloader could return the generic no-assets error and the tracked service would persist `failed` instead of `cancelled`. `internal/downloader/downloader.go` now returns `ctx.Err()` before no-assets or success returns; `internal/downloader/characterization_test.go` adds `TestDownloadReturnsContextCancellationWhenNoAssetsArrive`. Ensure this runs in final exact-head Go quality gates.
+
+
+## Final authoritative handoff — 2026-12-25
+
+Repository: https://github.com/amirali4602/ACDownloader
+
+### Exact live state
+
+- `main`: `3663caf919ba54decb66d60a233bc89ba2ef90c8`.
+- PR #38 merged; Issue #37 closed. PR #39 remains open/draft; Issue #36 remains open.
+- PR #39 branch: `feat/sprint-08-desktop-download-jobs`; latest head `3240577e796e5a4cab0717a2231789bb086b593b`; branch is 0 commits behind main.
+- Exact-head checks all passed: Desktop `51791321334`; Go quality-gates `51791321336`; lint `51791321352`.
+- Windows preview: artifact `ACDownloader-Windows-x64`, ID `17850816415`, run https://github.com/amirali4602/ACDownloader/actions/runs/51791321334. Contents: `ACDownloader.exe`, `TESTING-WINDOWS.md`, `SHA256SUMS.txt`. Package integrity and executable SHA-256 verified; SHA-256 `5a435baa029ad577b160d841115a72a492bb0f371307ffea6076a7198e11b3b4`. Expires 2027-01-24.
+
+### Implementation review and hardening
+
+- Desktop submission uses shared Go application/download services and the existing job store; pending job is persisted before network work.
+- Supports safe URL persistence, live job/progress events, actual context cancellation, shutdown cancellation/waiting, active duplicate prevention and maximum two active desktop jobs.
+- Output is organized under `Downloads/ACDownloader/<job-id>/...`.
+- Regression hardening strips userinfo/query/fragment from `metadata.json` source URLs; rejects dot-only remote output names; preserves context cancellation before asset discovery. Tests cover those cases.
+- Frontend tests, typecheck/build, Go formatting, desktop adapter race tests, vet, dependency license audit, root Go tests, Windows cross-compilation and Windows downloader tests passed on the exact head.
+
+### Immediate next step — owner Windows acceptance
+
+Ask the project owner to download the artifact from the Actions run above, extract it, verify the executable against `SHA256SUMS.txt`, and follow `desktop/TESTING-WINDOWS.md`. Specifically test authorized URL submission, pending/running/succeeded states, byte progress or indeterminate progress, cancellation, duplicate active URL rejection, two-job cap, output folder, restart/history persistence, no URL/path/diagnostic leakage, and processing remaining pending. Do not merge PR #39. Wait for the owner's feedback and explicit merge approval.
+
+### After manual acceptance
+
+1. Fix any reported Windows issues on the same feature branch and rerun all checks on the exact new head.
+2. Update the sprint report and handoff with manual results.
+3. Ask for explicit approval before merging PR #39.
+4. After merge, start Sprint 9: desktop processing workflow exposing inspection, evidence-based processing plans, plan-gated validation and validated MP4 publishing. Keep acquisition/processing states separate; no speculative FLV/F4V ordering, stream identity, clock mapping or synchronization.
+
+### Rules
+
+- Never merge or publish a release without explicit approval.
+- Never expose signed URL query values, local paths or raw diagnostics in UI/events/logs.
+- Acquisition success is not processing success.
+- Do not invent media ordering, stream identity, clock mapping or synchronization.
+- Keep project state, roadmap, architecture, README, sprint report and this handoff synchronized.
