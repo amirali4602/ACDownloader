@@ -562,4 +562,4 @@ Refresh live `main` SHA, PR #38 and PR #39 state/head SHA, Issues #36 and #37, o
 - Preserve sanitized URL and DTO boundaries; never emit recording URL query values, local paths or raw diagnostics.
 - Acquisition success is not processing success.
 - Never infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization.
-- Keep README, architecture, roadmap, project state, sprint report and this handoff synchronized.
+- After Sprint 8, do not stop at downloads: Sprint 9 is the desktop processing workflow, exposing existing inspect/validate/byte-preserving publish capabilities and supported canonical-MP4 processing. Sprint 10 is end-to-end fixture/platform integration testing; Sprint 11 is packaging/release; Sprint 12 is optional AI. Keep README, architecture, roadmap, project state, sprint report and this handoff synchronized.
