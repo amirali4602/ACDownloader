@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Events } from '@wailsio/runtime'
 import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'
 
 type JobSummary = NonNullable<Awaited<ReturnType<typeof listJobs>>>[number]
@@ -98,6 +99,18 @@ export default function App() {
     initialLoadStarted.current = true
     void refresh()
   }, [refresh])
+
+  useEffect(() => {
+    const stopJobUpdates = Events.On('desktop:job-updated', () => void refresh())
+    const stopProgressUpdates = Events.On('desktop:download-progress', () => {
+      if (!selectedID) return
+      void getProgress(selectedID).then((value) => setProgress(value ?? null)).catch(() => undefined)
+    })
+    return () => {
+      stopJobUpdates()
+      stopProgressUpdates()
+    }
+  }, [refresh, selectedID])
 
   useEffect(() => {
     if (!jobs.some((job) => job.acquisitionStatus === 'running')) return
