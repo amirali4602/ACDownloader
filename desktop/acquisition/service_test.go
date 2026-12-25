@@ -261,3 +261,28 @@ func TestCancellationPersistsThroughSharedTrackedDownloadService(t *testing.T) {
 		t.Fatalf("processing status = %q, want pending", details.Processing.Status)
 	}
 }
+
+func TestDesktopAcquisitionCapsConcurrentJobs(t *testing.T) {
+	runner := &fakeRunner{entered: make(chan app.DownloadRequest, 2)}
+	service, err := NewService(runner, &memoryStore{}, fakeHistory{}, &memoryEvents{}, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.StartDownload("https://connect.example.com/recording-one/"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.StartDownload("https://connect.example.com/recording-two/"); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		select {
+		case <-runner.entered:
+		case <-time.After(time.Second):
+			t.Fatal("expected both permitted downloads to start")
+		}
+	}
+	if _, err := service.StartDownload("https://connect.example.com/recording-three/"); !errors.Is(err, ErrTooManyActiveDownloads) {
+		t.Fatalf("third active download error = %v, want ErrTooManyActiveDownloads", err)
+	}
+	service.Shutdown()
+}
