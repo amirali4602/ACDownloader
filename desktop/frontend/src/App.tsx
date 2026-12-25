@@ -1,4 +1,5 @@
-import { FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
 import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'
 
 type JobSummary = NonNullable<Awaited<ReturnType<typeof listJobs>>>[number]
