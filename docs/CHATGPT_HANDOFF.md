@@ -563,3 +563,40 @@ Refresh live `main` SHA, PR #38 and PR #39 state/head SHA, Issues #36 and #37, o
 - Acquisition success is not processing success.
 - Never infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization.
 - After Sprint 8, do not stop at downloads: Sprint 9 is the desktop processing workflow, exposing existing inspect/validate/byte-preserving publish capabilities and supported canonical-MP4 processing. Sprint 10 is end-to-end fixture/platform integration testing; Sprint 11 is packaging/release; Sprint 12 is optional AI. Keep README, architecture, roadmap, project state, sprint report and this handoff synchronized.
+
+
+## Authoritative continuation — 2026-12-25, Sprint 8
+
+Repository: https://github.com/amirali4602/ACDownloader
+
+### Live state at last refresh
+
+- `main`: `3663caf919ba54decb66d60a233bc89ba2ef90c8`.
+- PR #38 merged at that SHA; Issue #37 closed. `.github/workflows/release-desktop.yaml` is now on main. It runs only for a published `v*` Release, builds the Windows desktop app from the exact tag, verifies ZIP/checksum and uploads assets. It does not create tags or releases. No versioned release/tag exists.
+- PR #39 remains open/draft on `feat/sprint-08-desktop-download-jobs`; Issue #36 remains open.
+- Latest code fixes at last checkpoint: `f08ccc55ed7e2983dae6f2802337228dc9502079` (null-safe progress rendering) and `76caf9302b1683d91e28b9402d697f001e8c4de3` (gofmt). Lint passed on the latter; Desktop and Go quality-gates were still running. Refresh live PR head and exact-head runs before any further action.
+
+### Diagnosed first CI failures
+
+- Desktop workflow run `51787016891` failed `npm run build`: `desktop/frontend/src/App.tsx` dereferenced nullable `progress` after checking the derived `progressPercent`; fixed with null-safe byte fallbacks.
+- Lint run `51787016939` failed gofmt on `internal/app/download.go` `DownloadRequest.ProgressFor` field alignment; fixed.
+- The same failed Desktop run had all 8 frontend behavior tests passing. Adapter tests, vet, license audit, native Windows build and artifact packaging were skipped after type-check failure.
+- Go quality-gates run `51787016901` passed its Linux test/build/vet/cross-compile and Windows downloader jobs.
+
+### Required next steps
+
+1. Refresh PR #39 current head and Desktop, Go quality-gates, and lint runs for that exact SHA. Do not rely on the older `76caf...` if docs commits have advanced the branch.
+2. If checks pass, verify a Windows x64 preview artifact exists for that exact commit. If not, diagnose the workflow and rerun after a fix.
+3. Review generated Wails bindings and all 18 changed files; particularly check cancellation lifecycle, shutdown, URL sanitization, output paths, duplicate submissions, two-job limit, progress semantics and error persistence.
+4. Provide the exact Windows artifact and testing instructions. Wait for the project owner's manual test results; do not merge.
+5. After the owner confirms the Windows acquisition test, update acceptance docs and ask for explicit merge approval.
+6. Sprint 9 is desktop processing: expose existing inspect, plan-gated validate and byte-preserving publish capabilities; keep processing separate from acquisition. No unsupported FLV/F4V reconstruction.
+
+### Non-negotiable rules
+
+- Root CLI stays on Go 1.25; desktop remains an independent Go 1.26+ module.
+- Use GitHub Actions for validation when local Go/runtime is unavailable; verify exact commit SHA.
+- Never merge a PR or publish a release without explicit user approval.
+- Never expose signed URL query values, local paths or raw diagnostics to UI/events/logs.
+- Acquisition success is not processing success. Never infer FLV/F4V ordering, clock mapping, stream identity or synchronization.
+- Keep PROJECT_STATE, ROADMAP, ARCHITECTURE, sprint report, README and this handoff synchronized; provide a complete next-chat prompt after each milestone.
