@@ -18,11 +18,13 @@ var (
 	ErrInvalidRecordingURL     = errors.New("enter a valid Adobe Connect recording URL")
 	ErrDownloadAlreadyRunning  = errors.New("this recording is already downloading")
 	ErrDownloadNotRunning      = errors.New("this download is not currently running")
+	ErrTooManyActiveDownloads  = errors.New("the desktop download limit has been reached")
 )
 
 const (
 	EventJobUpdated       = "desktop:job-updated"
 	EventDownloadProgress = "desktop:download-progress"
+	maxConcurrentDownloads = 2
 )
 
 type DownloadRunner interface {
@@ -126,6 +128,9 @@ func (s *Service) StartDownload(rawURL string) (history.JobSummary, error) {
 	if s.shuttingDown {
 		return history.JobSummary{}, ErrUnavailable
 	}
+	if len(s.active) >= maxConcurrentDownloads {
+		return history.JobSummary{}, ErrTooManyActiveDownloads
+	}
 	if _, exists := s.activeURLs[job.RecordingURL]; exists {
 		return history.JobSummary{}, ErrDownloadAlreadyRunning
 	}
@@ -192,6 +197,7 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 		Concurrency: 1,
 		Options: downloader.Options{OutputDir: s.outputDir},
 		ProgressFor: func(_ int, _ string) downloader.ProgressCallback {
+			lastEmit := time.Time{}
 			return func(downloaded, total int64) {
 				value := Progress{
 					JobID: jobID,
@@ -201,8 +207,14 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 				}
 				s.mu.Lock()
 				s.progress[jobID] = value
+				shouldEmit := time.Since(lastEmit) >= 250*time.Millisecond || (total > 0 && downloaded >= total)
+				if shouldEmit {
+					lastEmit = time.Now()
+				}
 				s.mu.Unlock()
-				s.events.Emit(EventDownloadProgress, value)
+				if shouldEmit {
+					s.events.Emit(EventDownloadProgress, value)
+				}
 			}
 		},
 	})
