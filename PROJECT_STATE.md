@@ -486,5 +486,5 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
   - Adds `.github/workflows/release-desktop.yaml`, triggered only after a published `v*` GitHub Release. It checks out the exact tag, builds/tests the Wails Windows x64 app, verifies the ZIP and SHA-256, then uploads the ZIP and standalone checksum manifest to the existing GoReleaser release.
   - It does not create tags or publish releases. All five PR checks, including actionlint workflow syntax validation, passed on exact head `9e54f4201f2a9c4e734a48604e0d6de66788c56f`; PR review and explicit merge approval remain pending. Do not merge without explicit user approval.
 - No permanent versioned GitHub Release or version tag has been published yet.
-- Sprint 8 report: `docs/sprint-reports/sprint-08.md`. See `docs/ROADMAP.md` for the revised remaining sequence: desktop acquisition, integration/fixture testing, packaging/releases, optional AI.
+- Sprint 8 report: `docs/sprint-reports/sprint-08.md`. See `docs/ROADMAP.md` for the revised remaining sequence: desktop acquisition, desktop processing workflow, integration/fixture testing, packaging/releases, optional AI.
 - Preserve all existing media evidence constraints. Never infer FLV/F4V segment ordering, clock mapping, stream identity or synchronization. Never merge PRs or publish releases without explicit user approval.
