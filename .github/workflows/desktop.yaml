@@ -62,7 +62,10 @@ jobs:
         working-directory: desktop/frontend
         run: npm run build
 
-      - name: Test desktop history adapter
+      - name: Verify Go formatting
+        run: test -z "$(gofmt -l .)"
+
+      - name: Test desktop history and acquisition adapters
         run: go test -race ./history ./acquisition
 
       - name: Vet desktop history adapter
