@@ -503,3 +503,5 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - Sprint 8 security review found that inherited downloader `metadata.json` persisted the raw `SourceURL`; this is now sanitized by removing userinfo, query values and fragments before writing metadata, with a regression test in `internal/downloader/characterization_test.go`.
 
 - Output-title sanitization now rejects `.`/`..` after invalid-character cleanup, preventing a recording title from resolving outside its per-job output folder; regression cases cover dot and traversal-shaped titles.
+
+- Real downloader cancellation is now preserved when cancellation occurs before page/asset discovery; `Download` returns the context error instead of a generic no-assets failure, with an HTTP-server regression test.
