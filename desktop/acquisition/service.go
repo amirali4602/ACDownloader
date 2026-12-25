@@ -211,7 +211,7 @@ func (s *Service) run(ctx context.Context, cancel context.CancelFunc, jobID, saf
 		URLs: []string{rawURL},
 		JobIDs: []string{jobID},
 		Concurrency: 1,
-		Options: downloader.Options{OutputDir: s.outputDir},
+		Options: downloader.Options{OutputDir: filepath.Join(s.outputDir, jobID)},
 		OnJobStarted: func(_ int, _ string) { signalStarted() },
 		ProgressFor: func(_ int, _ string) downloader.ProgressCallback {
 			lastEmit := time.Time{}
