@@ -69,6 +69,7 @@ type DownloadRequest struct {
 	Options     downloader.Options
 	Concurrency int
 	ProgressFor func(index int, url string) downloader.ProgressCallback
+	OnJobStarted func(index int, jobID string)
 }
 
 // DownloadItemResult preserves the input index and URL alongside its outcome.
@@ -130,7 +131,7 @@ func (s *DownloadService) DownloadBatch(
 						if index < len(request.JobIDs) {
 							jobID = request.JobIDs[index]
 						}
-						item = s.downloadTracked(ctx, item, options, jobID)
+						item = s.downloadTracked(ctx, item, options, jobID, request.OnJobStarted)
 					} else {
 						item.Result, item.Err = s.downloader.Download(ctx, item.URL, options)
 					}
@@ -173,6 +174,7 @@ func (s *DownloadService) downloadTracked(
 	item DownloadItemResult,
 	options downloader.Options,
 	jobID string,
+	onJobStarted func(index int, jobID string),
 ) DownloadItemResult {
 	var job jobs.Job
 	var err error
@@ -217,6 +219,9 @@ func (s *DownloadService) downloadTracked(
 	if err := s.jobStore.Save(context.Background(), job); err != nil {
 		item.Err = fmt.Errorf("persist running download job: %w", err)
 		return item
+	}
+	if onJobStarted != nil {
+		onJobStarted(item.Index, item.JobID)
 	}
 
 	item.Result, item.Err = s.downloader.Download(ctx, item.URL, options)
