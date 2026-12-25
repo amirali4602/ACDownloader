@@ -131,7 +131,7 @@ func TestStartDownloadPersistsSanitizedJobAndSupportsCancellation(t *testing.T) 
 		t.Fatalf("download output directory = %q, want per-job directory ending in %q", request.Options.OutputDir, summary.ID)
 	}
 
-	if err := service.StartDownload("https://connect.example.com/recording-123/?session=OTHER_SECRET"); !errors.Is(err, ErrDownloadAlreadyRunning) {
+	if _, err := service.StartDownload("https://connect.example.com/recording-123/?session=OTHER_SECRET"); !errors.Is(err, ErrDownloadAlreadyRunning) {
 		t.Fatalf("duplicate active URL error = %v, want ErrDownloadAlreadyRunning", err)
 	}
 
