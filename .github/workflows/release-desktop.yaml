@@ -1,0 +1,101 @@
+name: Attach Windows Desktop Release
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: write
+
+jobs:
+  windows-desktop:
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+
+    steps:
+      - name: Check out the exact published release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.10"
+          cache: true
+          cache-dependency-path: desktop/go.sum
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22.16.0"
+
+      - name: Download Go dependencies
+        run: go mod download
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+
+      - name: Generate TypeScript bindings
+        run: wails3 generate bindings -ts -i
+
+      - name: Install frontend dependencies
+        working-directory: desktop/frontend
+        run: npm install --no-audit --no-fund
+
+      - name: Run frontend behavior tests
+        working-directory: desktop/frontend
+        run: npm test
+
+      - name: Type-check and build frontend
+        working-directory: desktop/frontend
+        run: npm run build
+
+      - name: Build native Windows desktop application
+        run: |
+          New-Item -ItemType Directory -Force -Path bin | Out-Null
+          go build -trimpath -ldflags "-s -w" -o bin/ACDownloader.exe .
+
+      - name: Package and verify release ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $stage = Join-Path $env:RUNNER_TEMP "ACDownloader-Windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item bin/ACDownloader.exe $stage/
+          Copy-Item TESTING-WINDOWS.md $stage/
+          $hash = (Get-FileHash (Join-Path $stage "ACDownloader.exe") -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  ACDownloader.exe" | Set-Content (Join-Path $stage "SHA256SUMS.txt") -Encoding ascii
+
+          $archive = Join-Path $PWD "bin/ACDownloader-Windows-x64.zip"
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $archive -CompressionLevel Optimal -Force
+
+          $verify = Join-Path $env:RUNNER_TEMP "ACDownloader-Windows-x64-verify"
+          Expand-Archive -Path $archive -DestinationPath $verify -Force
+          $expected = ((Get-Content (Join-Path $verify "SHA256SUMS.txt") -Raw).Trim()).Split(" ")[0]
+          $actual = (Get-FileHash (Join-Path $verify "ACDownloader.exe") -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Packaged executable SHA-256 verification failed." }
+          Write-Host "Verified Windows desktop release ZIP. Executable SHA-256: $actual"
+
+      - name: Verify published GitHub Release exists
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release view "$env:RELEASE_TAG" --repo "$env:GITHUB_REPOSITORY"
+
+      - name: Upload Windows desktop assets to the published release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$env:RELEASE_TAG" `
+            "bin/ACDownloader-Windows-x64.zip" `
+            "$env:RUNNER_TEMP/ACDownloader-Windows-x64/SHA256SUMS.txt" `
+            --repo "$env:GITHUB_REPOSITORY" --clobber
