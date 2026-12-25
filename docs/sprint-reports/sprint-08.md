@@ -19,7 +19,7 @@ Extend the Sprint 7 Wails desktop foundation so users can create and manage real
 - Delegates to the existing `internal/app.DownloadService` / `DownloadBatch` with the persisted job ID, preserving the existing tracked acquisition lifecycle.
 - Raw recording URLs are retained only in the active in-memory request. Persisted job URLs and emitted event payloads do not include query values or fragments.
 - Added safe job-update and progress event payloads. Progress is based on the downloader's existing video byte callback; unknown totals remain indeterminate.
-- Added context-backed cancellation, normal-shutdown cancellation/waiting, duplicate-active-URL rejection and a two-active-job limit.
+- Added context-backed cancellation, normal-shutdown cancellation/waiting, duplicate-active-URL rejection and a two-active-job limit. The shared app service exposes an OnJobStarted callback after persisting running state; the desktop adapter waits for it before returning the new job to the UI.
 - Progress events are throttled; progress snapshots are removed when the job finishes.
 - The desktop defaults to the current user's `Downloads/ACDownloader` directory.
 
