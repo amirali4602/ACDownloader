@@ -190,7 +190,7 @@ export default function App() {
       setInspection(report)
       setInspectionJobID(selected.id)
       if (inspectionJobID !== selected.id) {
-        setOutputName(`${selected.name}.mp4`)
+        setOutputName(selected.name.toLowerCase().endsWith('.mp4') ? selected.name : `${selected.name}.mp4`)
         setOverwrite(false)
         setVideoCount('')
         setAudioCount('')
@@ -408,7 +408,7 @@ export default function App() {
                     </button>
                   </div>
                   <p className="processing-hint">Inspection is read-only. ACDownloader will only publish a canonical MP4 when the evidence plan selects one unambiguous candidate and explicit validation succeeds.</p>
-                  {processingError && <p className="processing-message" role="status">{processingError}</p>}
+                  {processingError && <p className={processingError.startsWith("Published ") ? "processing-success" : "processing-message"} role="status">{processingError}</p>}
                   {publishing && <div className="processing-running" role="status">Publishing validated MP4… <button className="cancel-button" type="button" onClick={() => void cancelSelectedProcessing()}>Cancel processing</button></div>}
                   {currentInspection && (
                     <>
