@@ -13,6 +13,7 @@ import (
 	"github.com/amirali4602/ACDownloader/internal/app"
 	"github.com/amirali4602/ACDownloader/internal/jobs"
 	"github.com/amirali4602/ACDownloader/internal/media"
+	"github.com/amirali4602/ACDownloader/internal/recording"
 )
 
 var (
@@ -38,6 +39,17 @@ type Validator interface {
 
 type Publisher interface {
 	PublishMP4(context.Context, app.PublishRequest) (app.PublishReport, error)
+}
+
+// InspectionView is the deliberately narrow frontend projection of the shared
+// inspection report. Raw XML observations and correlation payloads stay in Go.
+type InspectionView struct {
+	SchemaVersion    int                              `json:"schema_version"`
+	Manifest         recording.Manifest               `json:"manifest"`
+	XMLEvidenceCount int                              `json:"xml_evidence_count"`
+	Media            []recording.InspectedMediaAsset  `json:"media_inspections"`
+	Plan             *recording.ProcessingPlan        `json:"processing_plan,omitempty"`
+	Diagnostics      []app.InspectionDiagnostic       `json:"diagnostics"`
 }
 
 type Service struct {
@@ -68,15 +80,26 @@ func NewService(store JobStore, inspector Inspector, validator Validator, publis
 
 // InspectRecording is read-only. Reports contain recording-relative asset paths;
 // the persisted absolute asset directory is never returned to the frontend.
-func (s *Service) InspectRecording(jobID string) (app.InspectionReport, error) {
+func (s *Service) InspectRecording(jobID string) (InspectionView, error) {
 	if s == nil || s.store == nil || s.inspector == nil {
-		return app.InspectionReport{}, ErrUnavailable
+		return InspectionView{}, ErrUnavailable
 	}
 	job, err := s.loadReadyJob(jobID)
 	if err != nil {
-		return app.InspectionReport{}, err
+		return InspectionView{}, err
 	}
-	return s.inspector.Inspect(context.Background(), app.InspectRequest{Directory: job.AssetDir})
+	report, err := s.inspector.Inspect(context.Background(), app.InspectRequest{Directory: job.AssetDir})
+	if err != nil {
+		return InspectionView{}, err
+	}
+	return InspectionView{
+		SchemaVersion: report.SchemaVersion,
+		Manifest: report.Manifest,
+		XMLEvidenceCount: len(report.XMLEvidence),
+		Media: report.Media,
+		Plan: report.Plan,
+		Diagnostics: report.Diagnostics,
+	}, nil
 }
 
 // ValidateMP4 re-runs the shared inspection/plan gate and validates only the
