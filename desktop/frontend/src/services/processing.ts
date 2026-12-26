@@ -1,4 +1,5 @@
-import { Service as DesktopProcessing } from '../../bindings/github.com/amirali4602/ACDownloader/desktop/processing'\nimport type { OutputExpectation as GeneratedOutputExpectation } from '../../bindings/github.com/amirali4602/ACDownloader/internal/media/models'
+import { Service as DesktopProcessing } from '../../bindings/github.com/amirali4602/ACDownloader/desktop/processing'
+import type { OutputExpectation as GeneratedOutputExpectation } from '../../bindings/github.com/amirali4602/ACDownloader/internal/media/models'
 
 export interface OutputExpectation {
   container: string
