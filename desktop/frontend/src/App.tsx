@@ -459,9 +459,9 @@ export default function App() {
                           <h4>Validate the selected MP4</h4>
                           <p>Provide expected stream counts from the recording requirements. They are never inferred from filenames.</p>
                           <div className="expectation-grid">
-                            <label>Video streams<input aria-label="Expected video streams" type="number" min="0" value={videoCount} onChange={(event) => setVideoCount(event.target.value)} /></label>
-                            <label>Audio streams<input aria-label="Expected audio streams" type="number" min="0" value={audioCount} onChange={(event) => setAudioCount(event.target.value)} /></label>
-                            <label>Subtitle streams<input aria-label="Expected subtitle streams" type="number" min="0" value={subtitleCount} onChange={(event) => setSubtitleCount(event.target.value)} /></label>
+                            <label>Video streams<input aria-label="Expected video streams" type="number" min="0" value={videoCount} onChange={(event) => { setVideoCount(event.target.value); setValidation(null) }} /></label>
+                            <label>Audio streams<input aria-label="Expected audio streams" type="number" min="0" value={audioCount} onChange={(event) => { setAudioCount(event.target.value); setValidation(null) }} /></label>
+                            <label>Subtitle streams<input aria-label="Expected subtitle streams" type="number" min="0" value={subtitleCount} onChange={(event) => { setSubtitleCount(event.target.value); setValidation(null) }} /></label>
                           </div>
                           <button className="refresh-button" type="button" onClick={() => void validateSelected()} disabled={processingBusy}>Validate selected MP4</button>
                           {validationSucceeded && <p className="processing-success" role="status">MP4 validation passed. The source remains unchanged.</p>}
