@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Events } from '@wailsio/runtime'
-import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'
+import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'\nimport { cancelProcessing, inspectRecording, publishMP4, validateMP4 } from './services/processing'\nimport type { OutputExpectation } from './services/processing'
 
 type JobSummary = NonNullable<Awaited<ReturnType<typeof listJobs>>>[number]
 type JobDetails = Awaited<ReturnType<typeof getJob>>
@@ -150,6 +150,100 @@ export default function App() {
     }
   }
 
+  const currentInspection = inspectionJobID === selected?.id ? inspection : null
+  const plan = currentInspection?.processing_plan
+  const candidatePath = plan?.selected_input_paths?.length === 1 ? plan.selected_input_paths[0] : ''
+  const validationSucceeded = Boolean(validation?.validation && validation.diagnostics.length === 0 && validation.candidate_path === candidatePath)
+
+  const makeExpectation = (): OutputExpectation | null => {
+    const streamCounts: Record<string, number> = {}
+    for (const [kind, value] of [['video', videoCount], ['audio', audioCount], ['subtitle', subtitleCount]] as const) {
+      if (!value.trim()) continue
+      const count = Number(value)
+      if (!Number.isInteger(count) || count < 0) return null
+      streamCounts[kind] = count
+    }
+    if (Object.keys(streamCounts).length === 0 || Object.values(streamCounts).every((count) => count === 0)) return null
+    return { container: 'mp4', streamCounts, minDuration: 0, maxDuration: 0 }
+  }
+
+  const inspectSelected = async () => {
+    if (!selected) return
+    setProcessingBusy(true)
+    setProcessingError('')
+    setValidation(null)
+    try {
+      const report = await inspectRecording(selected.id)
+      setInspection(report)
+      setInspectionJobID(selected.id)
+      setOutputName((current) => current.trim() ? current : `${selected.name}.mp4`)
+    } catch {
+      setProcessingError('Unable to inspect this recording. Check that the download completed and FFprobe is installed.')
+    } finally {
+      setProcessingBusy(false)
+    }
+  }
+
+  const validateSelected = async () => {
+    if (!selected || !candidatePath) return
+    const expectation = makeExpectation()
+    if (!expectation) {
+      setProcessingError('Enter explicit, valid stream counts. At least one expected stream is required.')
+      return
+    }
+    setProcessingBusy(true)
+    setProcessingError('')
+    setValidation(null)
+    try {
+      const report = await validateMP4(selected.id, candidatePath, expectation)
+      setValidation(report)
+      if (!report.validation || report.diagnostics.length > 0) {
+        setProcessingError(report.diagnostics.map((item) => item.message).join(' ') || 'The MP4 did not pass validation.')
+      }
+    } catch {
+      setProcessingError('MP4 validation could not be completed. Check FFprobe and the recording assets.')
+    } finally {
+      setProcessingBusy(false)
+    }
+  }
+
+  const publishSelected = async () => {
+    if (!selected || !candidatePath || !validationSucceeded) return
+    const expectation = makeExpectation()
+    if (!expectation) {
+      setProcessingError('Enter explicit, valid stream counts before publishing.')
+      return
+    }
+    if (overwrite && !window.confirm('Replace the existing published MP4 if one already exists?')) return
+    setProcessingBusy(true)
+    setPublishing(true)
+    setProcessingError('')
+    try {
+      const report = await publishMP4(selected.id, candidatePath, outputName, expectation, overwrite)
+      if (report.diagnostics.length > 0) {
+        setProcessingError(report.diagnostics.map((item) => item.message).join(' '))
+      } else {
+        setProcessingError(`Published ${report.output_name} · ${report.size_bytes} bytes · SHA-256 ${report.sha256}`)
+      }
+      await refresh()
+      await loadDetails(selected.id)
+    } catch {
+      setProcessingError('MP4 publication failed. Source files were preserved; review the destination and try again.')
+    } finally {
+      setProcessingBusy(false)
+      setPublishing(false)
+    }
+  }
+
+  const cancelSelectedProcessing = async () => {
+    if (!selected) return
+    try {
+      await cancelProcessing(selected.id)
+    } catch {
+      setProcessingError('No cancellable processing operation is currently running.')
+    }
+  }
+
   const isSelectedRunning = selected?.acquisition.status === 'running'
   const progressPercent = progress?.totalKnown && progress.totalBytes > 0
     ? Math.min(100, Math.floor((progress.downloadedBytes / progress.totalBytes) * 100))
@@ -281,6 +375,93 @@ export default function App() {
                 <div><span>Last updated</span><strong>{formatDate(selected.updatedAt)}</strong></div>
               </div>
               <p className="safety-note">Acquisition and processing are separate. A successful download does not mean media processing is complete.</p>
+
+              {selected.acquisition.status === 'succeeded' && (
+                <section className="processing-workspace" aria-label="Media processing">
+                  <div className="processing-heading">
+                    <div>
+                      <p className="eyebrow">PROCESSING WORKFLOW</p>
+                      <h3>Inspect and publish media</h3>
+                    </div>
+                    <button className="start-button" type="button" onClick={() => void inspectSelected()} disabled={processingBusy}>
+                      {processingBusy && !publishing ? 'Working…' : 'Inspect recording'}
+                    </button>
+                  </div>
+                  <p className="processing-hint">Inspection is read-only. ACDownloader will only publish a canonical MP4 when the evidence plan selects one unambiguous candidate and explicit validation succeeds.</p>
+                  {processingError && <p className="processing-message" role="status">{processingError}</p>}
+                  {publishing && <div className="processing-running" role="status">Publishing validated MP4… <button className="cancel-button" type="button" onClick={() => void cancelSelectedProcessing()}>Cancel processing</button></div>}
+                  {currentInspection && (
+                    <>
+                      <div className="processing-stats">
+                        <span><strong>{currentInspection.manifest.assets.length}</strong> assets discovered</span>
+                        <span><strong>{currentInspection.media_inspections.length}</strong> media files inspected</span>
+                        <span><strong>{currentInspection.xml_evidence.length}</strong> XML evidence files parsed</span>
+                      </div>
+                      <div className="processing-subsection">
+                        <h4>Recording assets</h4>
+                        <ul className="asset-list">
+                          {currentInspection.manifest.assets.map((asset) => (
+                            <li key={asset.path}><span>{asset.path}</span><small>{asset.kind} · {formatBytes(asset.size_bytes)}</small></li>
+                          ))}
+                        </ul>
+                      </div>
+                      {currentInspection.media_inspections.length > 0 && (
+                        <div className="processing-subsection">
+                          <h4>Media inspection</h4>
+                          <ul className="asset-list">
+                            {currentInspection.media_inspections.map((media) => (
+                              <li key={media.source_path}>
+                                <span>{media.source_path}</span>
+                                <small>{media.inspection.format.name || 'Unknown container'} · {media.inspection.streams.length} streams</small>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      <div className="processing-subsection">
+                        <h4>Processing plan</h4>
+                        {plan ? (
+                          <>
+                            <span className={statusClass(plan.status)}>{statusLabel(plan.status.replaceAll('_', ' '))}</span>
+                            {plan.strategy && <p>Supported strategy: <strong>{plan.strategy}</strong></p>}
+                            {plan.candidates.map((candidate) => <p className="plan-candidate" key={candidate.source_path}>{candidate.source_path} · {candidate.kind}</p>)}
+                            {plan.reasons.map((reason, index) => <p className="plan-reason" key={`${reason.code}-${index}`}>{reason.detail}</p>)}
+                          </>
+                        ) : <p className="plan-reason">A processing plan is unavailable because required evidence could not be inspected.</p>}
+                      </div>
+                      {currentInspection.diagnostics.length > 0 && (
+                        <div className="processing-subsection">
+                          <h4>Inspection diagnostics</h4>
+                          {currentInspection.diagnostics.map((item, index) => <p className="plan-reason" key={`${item.code}-${index}`}>{item.source_path ? `${item.source_path}: ` : ''}{item.message}</p>)}
+                        </div>
+                      )}
+                      {plan?.status === 'validation_required' && candidatePath && (
+                        <div className="processing-controls">
+                          <h4>Validate the selected MP4</h4>
+                          <p>Provide expected stream counts from the recording requirements. They are never inferred from filenames.</p>
+                          <div className="expectation-grid">
+                            <label>Video streams<input aria-label="Expected video streams" type="number" min="0" value={videoCount} onChange={(event) => setVideoCount(event.target.value)} /></label>
+                            <label>Audio streams<input aria-label="Expected audio streams" type="number" min="0" value={audioCount} onChange={(event) => setAudioCount(event.target.value)} /></label>
+                            <label>Subtitle streams<input aria-label="Expected subtitle streams" type="number" min="0" value={subtitleCount} onChange={(event) => setSubtitleCount(event.target.value)} /></label>
+                          </div>
+                          <button className="refresh-button" type="button" onClick={() => void validateSelected()} disabled={processingBusy}>Validate selected MP4</button>
+                          {validationSucceeded && <p className="processing-success" role="status">MP4 validation passed. The source remains unchanged.</p>}
+                          {validation?.validation && <p className="processing-hint">Container: {validation.validation.format_name} · Duration: {validation.validation.duration_seconds.toFixed(2)} seconds</p>}
+                          <div className="publish-controls">
+                            <h4>Publish validated copy</h4>
+                            <label>Output file name<input aria-label="Published MP4 file name" value={outputName} onChange={(event) => setOutputName(event.target.value)} placeholder="Lecture.mp4" /></label>
+                            <label className="overwrite-option"><input type="checkbox" checked={overwrite} onChange={(event) => setOverwrite(event.target.checked)} /> Allow replacing an existing published MP4</label>
+                            <button className="start-button" type="button" onClick={() => void publishSelected()} disabled={processingBusy || !validationSucceeded || !outputName.trim()}>
+                              {publishing ? 'Publishing…' : 'Publish MP4'}
+                            </button>
+                            <p className="processing-hint">Published copies are saved under Downloads/ACDownloader/Published. Original recording assets are retained.</p>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </section>
+              )}
             </>
           ) : null}
         </section>
