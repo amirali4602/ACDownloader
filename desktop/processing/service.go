@@ -118,10 +118,6 @@ func (s *Service) PublishMP4(jobID, candidatePath, outputName string, expectatio
 		s.mu.Unlock()
 		return app.PublishReport{}, ErrProcessingRunning
 	}
-	if job.Processing.Status == jobs.StatusRunning {
-		s.mu.Unlock()
-		return app.PublishReport{}, ErrProcessingRunning
-	}
 	ctx, cancel := context.WithCancel(context.Background())
 	s.active[jobID] = cancel
 	s.wg.Add(1)
