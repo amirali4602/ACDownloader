@@ -414,7 +414,7 @@ export default function App() {
                       <div className="processing-stats">
                         <span><strong>{currentInspection.manifest.assets.length}</strong> assets discovered</span>
                         <span><strong>{currentInspection.media_inspections.length}</strong> media files inspected</span>
-                        <span><strong>{currentInspection.xml_evidence.length}</strong> XML evidence files parsed</span>
+                        <span><strong>{currentInspection.xml_evidence_count}</strong> XML evidence files parsed</span>
                       </div>
                       <div className="processing-subsection">
                         <h4>Recording assets</h4>
