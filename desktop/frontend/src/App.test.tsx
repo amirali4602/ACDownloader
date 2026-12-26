@@ -163,7 +163,7 @@ describe('desktop download jobs', () => {
     vi.mocked(inspectRecording).mockResolvedValue({
       schema_version: 1,
       manifest: { assets: [{ path: 'cameraVoip_1_4.flv', kind: 'media_segment', size_bytes: 4096 }] },
-      xml_evidence: [],
+      xml_evidence_count: 0,
       media_inspections: [{ source_path: 'cameraVoip_1_4.flv', inspection: { format: { name: 'flv' }, streams: [] } }],
       diagnostics: [],
       processing_plan: {
@@ -189,7 +189,7 @@ describe('desktop download jobs', () => {
     vi.mocked(inspectRecording).mockResolvedValue({
       schema_version: 1,
       manifest: { assets: [{ path: 'lecture.mp4', kind: 'canonical_media', size_bytes: 4096 }] },
-      xml_evidence: [],
+      xml_evidence_count: 0,
       media_inspections: [{ source_path: 'lecture.mp4', inspection: { format: { name: 'mov,mp4,m4a' }, streams: [] } }],
       diagnostics: [],
       processing_plan: {
