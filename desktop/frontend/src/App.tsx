@@ -236,6 +236,7 @@ export default function App() {
     if (overwrite && !window.confirm('Replace the existing published MP4 if one already exists?')) return
     setProcessingBusy(true)
     setPublishing(true)
+    setSelected((current) => current ? { ...current, processing: { ...current.processing, status: 'running' } } : current)
     setProcessingError('')
     try {
       const report = await publishMP4(selected.id, candidatePath, outputName, expectation, overwrite)
@@ -244,11 +245,11 @@ export default function App() {
       } else {
         setProcessingError(`Published ${report.output_name} · ${report.size_bytes} bytes · SHA-256 ${report.sha256}`)
       }
-      await refresh()
-      await loadDetails(selected.id)
     } catch {
       setProcessingError('MP4 publication failed. Source files were preserved; review the destination and try again.')
     } finally {
+      await refresh()
+      await loadDetails(selected.id)
       setProcessingBusy(false)
       setPublishing(false)
     }
