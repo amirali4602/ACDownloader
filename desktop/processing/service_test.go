@@ -9,6 +9,7 @@ import (
 	"github.com/amirali4602/ACDownloader/internal/app"
 	"github.com/amirali4602/ACDownloader/internal/jobs"
 	"github.com/amirali4602/ACDownloader/internal/media"
+	"github.com/amirali4602/ACDownloader/internal/recording"
 )
 
 type memoryStore struct {
@@ -88,6 +89,30 @@ func newTestService(t *testing.T, store *memoryStore, publisher Publisher) *Serv
 		t.Fatal(err)
 	}
 	return service
+}
+
+func TestInspectReturnsNarrowViewWithEvidenceCount(t *testing.T) {
+	job := readyJob(t)
+	store := &memoryStore{job: job}
+	inspector := fakeInspector{report: app.InspectionReport{
+		SchemaVersion: 1,
+		XMLEvidence: []recording.XMLEvidence{{SourcePath: "meeting.xml"}},
+		Diagnostics: []app.InspectionDiagnostic{},
+	}}
+	service, err := NewService(store, inspector, fakeValidator{}, fakePublisher{}, t.TempDir(), time.Now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := service.InspectRecording(job.ID)
+	if err != nil {
+		t.Fatalf("InspectRecording error = %v", err)
+	}
+	if view.XMLEvidenceCount != 1 {
+		t.Fatalf("XML evidence count = %d, want 1", view.XMLEvidenceCount)
+	}
+	if view.SchemaVersion != 1 {
+		t.Fatalf("inspection schema version = %d, want 1", view.SchemaVersion)
+	}
 }
 
 func TestInspectAndValidateRequireSuccessfulAcquisition(t *testing.T) {
