@@ -98,9 +98,9 @@ func TestInspectReturnsNarrowViewWithEvidenceCount(t *testing.T) {
 	store := &memoryStore{job: job}
 	inspector := fakeInspector{report: app.InspectionReport{
 		SchemaVersion: 1,
-		XMLEvidence: []recording.XMLEvidence{{
+		XMLEvidence:   []recording.XMLEvidence{{
 			SourcePath: "meeting.xml",
-			Header: recording.XMLHeader{Signature: "private-xml-signature"},
+			Header:      recording.XMLHeader{Signature: "private-xml-signature"},
 		}},
 		Diagnostics: []app.InspectionDiagnostic{},
 	}}
