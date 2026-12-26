@@ -62,11 +62,20 @@ jobs:
         working-directory: desktop/frontend
         run: npm run build
 
-      - name: Test desktop history adapter
-        run: go test -race ./history
+      - name: Verify Go formatting
+        run: |
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then
+            printf '%s\n' "$files"
+            gofmt -d .
+            exit 1
+          fi
+
+      - name: Test desktop history and acquisition adapters
+        run: go test -race ./history ./acquisition
 
       - name: Vet desktop history adapter
-        run: go vet ./history
+        run: go vet ./history ./acquisition
 
       - name: Audit Go dependency licenses
         run: go run github.com/google/go-licenses@v1.6.0 report ./...

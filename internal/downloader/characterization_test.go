@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestParseRecordingURLCases(t *testing.T) {
@@ -170,6 +171,9 @@ func TestSanitizeOutputNames(t *testing.T) {
 		{input: `Lecture: Intro/Part\One?*`, want: "Lecture  Intro Part One"},
 		{input: "name\x00with\ncontrols", want: "name with controls"},
 		{input: "   ", want: "recording"},
+		{input: ".", want: "recording"},
+		{input: "..", want: "recording"},
+		{input: "../", want: "recording"},
 	}
 	for _, tt := range tests {
 		t.Run(fmt.Sprintf("%q", tt.input), func(t *testing.T) {
@@ -322,5 +326,64 @@ func TestPageDiscoveryLogsRedactSessionAndSignedURL(t *testing.T) {
 		if strings.Contains(logged, secret) {
 			t.Errorf("log output contains secret %q: %s", secret, logged)
 		}
+	}
+}
+func TestWriteMetadataSanitizesSourceURL(t *testing.T) {
+	root := t.TempDir()
+	info := recordingInfo{
+		Source:   "https://user:password@example.com/recording/?session=TOP_SECRET&other=value#fragment",
+		ID:       "recording",
+		Hostname: "example.com",
+	}
+	if err := writeMetadata(root, info, Result{Title: "Recording"}); err != nil {
+		t.Fatalf("writeMetadata: %v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, "metadata.json"))
+	if err != nil {
+		t.Fatalf("read metadata: %v", err)
+	}
+	content := string(data)
+	for _, secret := range []string{"user", "password", "TOP_SECRET", "other=value", "fragment"} {
+		if strings.Contains(content, secret) {
+			t.Fatalf("metadata contains sensitive URL component %q: %s", secret, content)
+		}
+	}
+	if !strings.Contains(content, `"source_url": "https://example.com/recording/"`) {
+		t.Fatalf("metadata does not contain sanitized recording URL: %s", content)
+	}
+}
+
+// Both the page and ZIP requests must observe the same cancelled context.
+// This keeps the fixture deterministic without waiting for a network timeout.
+func TestDownloadReturnsContextCancellationWhenNoAssetsArrive(t *testing.T) {
+	started := make(chan struct{}, 2)
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		started <- struct{}{}
+		<-r.Context().Done()
+	}))
+	defer server.Close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	d := New(server.Client())
+	done := make(chan error, 1)
+	go func() {
+		_, err := d.Download(ctx, server.URL+"/recording/", Options{OutputDir: t.TempDir()})
+		done <- err
+	}()
+
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("download did not start its HTTP requests")
+	}
+	cancel()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("Download error = %v, want context.Canceled", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("download did not return after cancellation")
 	}
 }

@@ -259,3 +259,42 @@ func TestTrackedDownloadBatchPersistsEachInputAndPartialFailure(t *testing.T) {
 		t.Fatalf("failure state = %#v", failure.Acquisition)
 	}
 }
+
+func TestTrackedDownloadSignalsOnlyAfterRunningStateIsPersisted(t *testing.T) {
+	store, err := jobs.NewStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	service, err := NewTrackedDownloadService(&fakeRecordingDownloader{}, store, time.Now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type startedInfo struct {
+		index int
+		id    string
+		state jobs.Status
+	}
+	started := make(chan startedInfo, 1)
+	result, err := service.DownloadBatch(context.Background(), DownloadRequest{
+		URLs:        []string{"https://example.com/started-callback"},
+		Concurrency: 1,
+		OnJobStarted: func(index int, id string) {
+			job, loadErr := store.Load(context.Background(), id)
+			if loadErr != nil {
+				started <- startedInfo{index: index, id: id}
+				return
+			}
+			started <- startedInfo{index: index, id: id, state: job.Acquisition.Status}
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	info := <-started
+	if info.index != 0 || info.id == "" || info.state != jobs.StatusRunning {
+		t.Fatalf("start callback observed %#v, want input 0 with persisted running job", info)
+	}
+	if len(result.Items) != 1 || result.Items[0].JobID != info.id {
+		t.Fatalf("result does not match started job: %#v", result.Items)
+	}
+}

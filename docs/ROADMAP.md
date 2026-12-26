@@ -152,3 +152,50 @@ Sprint 7 Issue #34 is closed as completed after the project owner confirmed the 
 ## Sprint 7 — post-merge status (2026-12-24)
 
 Sprint 7 PR #35 has been merged. Merge commit/current main checkpoint: `f6f2c35acf0355c6543838af6617045a955f6648`. Issue #34 is closed, and the project owner confirmed the Windows x64 preview launches and the Jobs screen works. All five post-merge checks passed on the exact merge SHA: frontend-and-adapter, golangci-lint, windows-downloader, test and windows-native-build ([Desktop](https://github.com/amirali4602/ACDownloader/actions/runs/51600038298), [Go quality gates](https://github.com/amirali4602/ACDownloader/actions/runs/51600038376), [Lint](https://github.com/amirali4602/ACDownloader/actions/runs/51600038481)). The Actions ZIP is still a temporary preview artifact. A permanent versioned Windows GitHub Release is a separate step and requires explicit user confirmation.
+
+
+## Authoritative roadmap update — 2026-12-25
+
+Sprint 7 is complete: [PR #35](https://github.com/amirali4602/ACDownloader/pull/35) merged and the project owner confirmed the Windows app launches and renders the Jobs screen. The read-only history screen was a foundation, not the final desktop product.
+
+The remaining delivery sequence is now:
+
+| Phase | Focus | Exit outcome |
+|---|---|---|
+| Sprint 8 | Desktop acquisition workflow | Add recording URL, create persisted job through shared application service, show acquisition status/progress, cancel safely, retain processing separation |
+| Sprint 9 | Desktop processing workflow | Expose the existing inspect/validate/publish pipeline in the GUI and orchestrate supported canonical-MP4 processing without speculative reconstruction |
+| Sprint 10 | Integration and fixture testing | Exercise acquisition and processing end to end across representative fixtures and supported platforms; preserve recording-structure limits |
+| Sprint 11 | Packaging, releases and documentation | Reproducible CLI and desktop release assets, checksum verification, SemVer tags, installation/testing docs and licensing review |
+| Sprint 12 (optional) | AI-assisted features | Opt-in transcription, summaries, categorization and transcript search |
+
+### Sprint 8 — Desktop acquisition (in progress)
+
+- [Issue #36](https://github.com/amirali4602/ACDownloader/issues/36) is implemented in draft [PR #39](https://github.com/amirali4602/ACDownloader/pull/39), branch `feat/sprint-08-desktop-download-jobs`.
+- The Wails UI now has a recording URL form and uses the existing tracked `internal/app.DownloadService`; it does not duplicate acquisition logic.
+- The adapter persists a sanitized pending job before network work, emits safe job/progress events, supports context-backed cancellation and shutdown cleanup, rejects duplicate active URLs and caps desktop concurrency at two.
+- The frontend refreshes active jobs, shows video-transfer byte progress only where available, and leaves processing as a separate stage.
+- Exact-head CI, final review and manual Windows acquisition smoke test remain pending. Do not merge without explicit user approval.
+- Retry scheduling, byte-range resume, processing execution and FLV/F4V reconstruction are not in this issue. Sprint 9 is the next user-facing phase: wire the existing evidence-driven inspection, validation and byte-preserving publication capabilities into the desktop and add an explicit processing workflow for supported canonical MP4s. Do not promise generic reconstruction for unsupported recording structures.
+
+### Windows desktop release asset workflow
+
+- [Issue #37](https://github.com/amirali4602/ACDownloader/issues/37) is implemented in [PR #38](https://github.com/amirali4602/ACDownloader/pull/38), branch `ci/windows-desktop-release-assets`.
+- The workflow is triggered only by a published `v*` GitHub Release, checks out the exact release tag, builds and tests the Wails Windows x64 app, verifies the ZIP and SHA-256, then uploads the ZIP and checksum manifest to the existing GoReleaser release.
+- It does not create tags or publish releases. Exact-head validation and PR review remain pending.
+- A permanent versioned release should be published only after the product acceptance gates are satisfied and the project owner explicitly approves the release.
+
+
+## Live roadmap checkpoint — 2026-12-25
+
+- Sprint 7 is complete and manually verified by the project owner.
+- Sprint 8 is in progress in draft [PR #39](https://github.com/amirali4602/ACDownloader/pull/39), Issue #36. Desktop acquisition now has URL submission, persisted shared-service jobs, live state/progress, context cancellation, duplicate protection and a two-job cap. Exact-head CI is being rerun after fixing a frontend nullable-progress type error and a Go formatting issue. Windows manual acquisition testing is still outstanding.
+- Release automation [PR #38](https://github.com/amirali4602/ACDownloader/pull/38) / Issue #37 is merged/closed. It attaches a verified Windows desktop ZIP to an already-published versioned release; no version tag/release has yet been published.
+- Sprint 9: desktop processing workflow; Sprint 10: end-to-end fixtures and cross-platform integration; Sprint 11: packaging/permanent releases; Sprint 12: optional AI-assisted features.
+- Never enable speculative FLV/F4V reconstruction or merge/publish without explicit user approval.
+
+
+## Final Sprint 8 checkpoint — 2026-12-25
+
+- Desktop acquisition implementation and exact-head CI are complete on PR #39 head `3240577e796e5a4cab0717a2231789bb086b593b`; Desktop, Go quality-gates and lint all pass.
+- A verified Windows x64 preview is available from [Actions run #51791321334](https://github.com/amirali4602/ACDownloader/actions/runs/51791321334). The project owner must complete the manual smoke test before Sprint 8 is accepted or PR #39 is merged.
+- Sprint 9 begins after acceptance/merge: desktop processing workflow with inspection, evidence-backed planning, plan-gated validation and validated MP4 publishing. Keep acquisition and processing separate; do not invent media synchronization or segment ordering.

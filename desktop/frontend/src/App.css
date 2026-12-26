@@ -60,3 +60,25 @@ h1, h2, h3, p { margin-top: 0; }
 .inline-error { margin-bottom: 16px; color: #fca5a5; font-size: 12px; }
 .app-footer { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid #253149; color: #61728d; font-size: 10px; }
 @media (max-width: 900px) { .app-shell { padding-inline: 18px; } .workspace { grid-template-columns: 280px minmax(0, 1fr); gap: 12px; } .detail-panel { padding: 22px 18px; } .stage-grid { grid-template-columns: 1fr; } }
+
+
+.add-download-form { display: flex; flex-direction: column; gap: 9px; padding: 16px 18px; border-bottom: 1px solid #253149; background: #0d1728a8; }
+.add-download-form label { color: #dbeafe; font-size: 12px; font-weight: 700; }
+.add-download-form input { width: 100%; min-width: 0; border: 1px solid #334155; border-radius: 8px; padding: 10px 11px; outline: none; color: #e2e8f0; background: #0b1424; font: inherit; font-size: 11px; }
+.add-download-form input:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px #2563eb30; }
+.add-download-form input::placeholder { color: #60728e; }
+.start-button { border: 1px solid #2563eb; border-radius: 8px; padding: 10px 12px; color: #eff6ff; background: #1d4ed8; font-size: 12px; font-weight: 700; cursor: pointer; }
+.start-button:hover:not(:disabled) { background: #2563eb; }
+.start-button:disabled { opacity: .55; cursor: wait; }
+.form-error { margin: 0; color: #fca5a5; font-size: 11px; }
+.form-hint { margin: 0; color: #7184a2; font-size: 10px; line-height: 1.5; }
+.detail-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.cancel-button { border: 1px solid #854d0e; border-radius: 8px; padding: 8px 11px; color: #fde68a; background: #451a03; font-size: 11px; font-weight: 700; cursor: pointer; }
+.cancel-button:hover { background: #78350f; }
+.progress-card { margin-bottom: 16px; padding: 17px; border: 1px solid #2a3952; border-radius: 11px; background: #0d1728; }
+.progress-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: #dbeafe; font-size: 11px; }
+.progress-heading span { color: #93c5fd; font-variant-numeric: tabular-nums; }
+.progress-track { height: 8px; overflow: hidden; border-radius: 99px; background: #26364f; }
+.progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2563eb, #14b8a6); transition: width .2s ease; }
+.progress-card p { margin: 10px 0 0; color: #7184a2; font-size: 10px; line-height: 1.5; }
+@media (max-width: 900px) { .add-download-form { padding-inline: 12px; } .detail-actions { align-items: flex-start; } }

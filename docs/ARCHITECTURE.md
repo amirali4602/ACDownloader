@@ -190,3 +190,26 @@ The DTOs include the stable job ID, a sanitized display name, timestamps, acquis
 The React/TypeScript screen is a presentation layer: it lists jobs, loads selected-job details, explicitly refreshes, and renders loading, empty and error states. Acquisition and processing remain separate; successful acquisition remains processing-pending. The UI does not start, cancel, retry or resume downloads.
 
 The desktop dependency graph and build prerequisites are isolated in `desktop/README.md`; frontend and adapter CI run on Ubuntu, while the native Wails binary is built on Windows. The current build job is not an interactive GUI smoke test. See [draft PR #35](https://github.com/amirali4602/ACDownloader/pull/35) and [Issue #34](https://github.com/amirali4602/ACDownloader/issues/34).
+
+## Desktop acquisition service — Sprint 8 (Issue #36 / PR #39)
+
+The Wails desktop service exposes the same `internal/app.DownloadService` used by the CLI. It creates a new job in the shared JSON store before starting the request, then invokes `DownloadBatch` with that persisted job ID so the existing acquisition state transitions, URL sanitization and stable error-code handling remain authoritative.
+
+The raw recording URL is retained only for the in-memory active request. The job store removes URL userinfo, query values and fragments; frontend DTOs and Wails events contain only the job ID, safe display name, acquisition/processing states, timestamps and transfer byte counters. Local output paths and raw errors are not sent to the frontend.
+
+The desktop acquisition adapter tracks cancellable contexts by job ID, rejects duplicate active URLs after sanitization, and caps active recording jobs at two. It waits for the shared application service's OnJobStarted callback, which fires only after the running state is persisted, before returning the new job to the UI; this prevents normal shutdown from cancelling a context before the tracked lifecycle has started. A normal application shutdown cancels active contexts and waits for the acquisition goroutines before closing idle HTTP connections. A forced process termination cannot guarantee a final persisted state and remains a recovery concern for a future job-lifecycle task.
+
+The default desktop output root is the current user's `Downloads/ACDownloader`; each job gets a unique job-ID subdirectory so repeated recordings cannot collide or overwrite each other by default. The current downloader progress callback reports video-transfer bytes only; other acquisition phases do not have a meaningful percentage. The UI therefore renders an indeterminate state until a known total is available. Progress events are throttled, and the frontend also polls persisted job state while newly queued or running acquisitions are present.
+
+Cancellation is wired to the active context and the existing tracked-download service records the resulting cancelled state. Retry scheduling, byte-range resume, processing execution, SQLite and media reconstruction remain outside this issue. Acquisition success continues to leave processing pending.
+
+
+### Persisted recording URL redaction
+
+The downloader's `metadata.json` records a source URL with userinfo, query values and fragments removed. The raw session-bearing URL is used only for the active acquisition request and is not copied into persisted job records, metadata source fields, UI DTOs or emitted desktop events.
+
+
+The inherited downloader sanitizes remote recording titles before using them as output directory names. Dot-only names (`.` and `..`), including names reduced to those values after invalid-character replacement, fall back to `recording` so a remote title cannot escape the selected output root.
+
+
+The downloader preserves `context.Canceled`/deadline errors at its final result boundary, including cancellation before any rendition is discovered. The tracked application service can therefore persist cancellation rather than misclassifying an empty partial acquisition as a generic failure.
