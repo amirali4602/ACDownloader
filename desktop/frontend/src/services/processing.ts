@@ -1,10 +1,57 @@
 import { Service as DesktopProcessing } from '../../bindings/github.com/amirali4602/ACDownloader/desktop/processing'
 
-export const inspectRecording = (jobID: string) => DesktopProcessing.InspectRecording(jobID)
-export const validateMP4 = (jobID: string, candidatePath: string, expectation: OutputExpectation) =>
-  DesktopProcessing.ValidateMP4(jobID, candidatePath, expectation)
-export const publishMP4 = (jobID: string, candidatePath: string, outputName: string, expectation: OutputExpectation, overwrite: boolean) =>
-  DesktopProcessing.PublishMP4(jobID, candidatePath, outputName, expectation, overwrite)
-export const cancelProcessing = (jobID: string) => DesktopProcessing.CancelProcessing(jobID)
+export interface OutputExpectation {
+  container: string
+  streamCounts: Record<string, number>
+  minDuration: number
+  maxDuration: number
+}
 
-export type OutputExpectation = Parameters<typeof DesktopProcessing.ValidateMP4>[2]
+export interface InspectionReport {
+  manifest: { assets: Array<{ path: string; kind: string; size_bytes: number }> }
+  xml_evidence: unknown[]
+  media_inspections: Array<{
+    source_path: string
+    inspection: {
+      format: { name?: string }
+      streams: Array<{
+        codec_type?: string
+        codec_name?: string
+        width_pixels?: number
+        height_pixels?: number
+        channels?: number
+      }>
+    }
+  }>
+  processing_plan?: {
+    status: string
+    strategy?: string
+    candidates: Array<{ source_path: string; kind: string; size_bytes: number }>
+    selected_input_paths: string[]
+    reasons: Array<{ code: string; detail: string }>
+  }
+  diagnostics: Array<{ code: string; source_path?: string; message: string }>
+}
+
+export interface ValidationReport {
+  candidate_path: string
+  validation?: { format_name: string; duration_seconds: number; stream_counts: Record<string, number> }
+  diagnostics: Array<{ code: string; message: string }>
+}
+
+export interface PublishReport {
+  output_name: string
+  size_bytes: number
+  sha256: string
+  diagnostics: Array<{ code: string; message: string }>
+}
+
+type GeneratedExpectation = Parameters<typeof DesktopProcessing.ValidateMP4>[2]
+
+export const inspectRecording = (jobID: string): Promise<InspectionReport> =>
+  DesktopProcessing.InspectRecording(jobID) as Promise<InspectionReport>
+export const validateMP4 = (jobID: string, candidatePath: string, expectation: OutputExpectation): Promise<ValidationReport> =>
+  DesktopProcessing.ValidateMP4(jobID, candidatePath, expectation as GeneratedExpectation) as Promise<ValidationReport>
+export const publishMP4 = (jobID: string, candidatePath: string, outputName: string, expectation: OutputExpectation, overwrite: boolean): Promise<PublishReport> =>
+  DesktopProcessing.PublishMP4(jobID, candidatePath, outputName, expectation as GeneratedExpectation, overwrite) as Promise<PublishReport>
+export const cancelProcessing = (jobID: string) => DesktopProcessing.CancelProcessing(jobID)
