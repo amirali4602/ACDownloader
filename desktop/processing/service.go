@@ -44,12 +44,12 @@ type Publisher interface {
 // InspectionView is the deliberately narrow frontend projection of the shared
 // inspection report. Raw XML observations and correlation payloads stay in Go.
 type InspectionView struct {
-	SchemaVersion    int                              `json:"schema_version"`
-	Manifest         recording.Manifest               `json:"manifest"`
-	XMLEvidenceCount int                              `json:"xml_evidence_count"`
-	Media            []recording.InspectedMediaAsset  `json:"media_inspections"`
-	Plan             *recording.ProcessingPlan        `json:"processing_plan,omitempty"`
-	Diagnostics      []app.InspectionDiagnostic       `json:"diagnostics"`
+	SchemaVersion    int                             `json:"schema_version"`
+	Manifest         recording.Manifest              `json:"manifest"`
+	XMLEvidenceCount int                             `json:"xml_evidence_count"`
+	Media            []recording.InspectedMediaAsset `json:"media_inspections"`
+	Plan             *recording.ProcessingPlan       `json:"processing_plan,omitempty"`
+	Diagnostics      []app.InspectionDiagnostic      `json:"diagnostics"`
 }
 
 type Service struct {
@@ -93,12 +93,12 @@ func (s *Service) InspectRecording(jobID string) (InspectionView, error) {
 		return InspectionView{}, err
 	}
 	return InspectionView{
-		SchemaVersion: report.SchemaVersion,
-		Manifest: report.Manifest,
+		SchemaVersion:    report.SchemaVersion,
+		Manifest:         report.Manifest,
 		XMLEvidenceCount: len(report.XMLEvidence),
-		Media: report.Media,
-		Plan: report.Plan,
-		Diagnostics: report.Diagnostics,
+		Media:            report.Media,
+		Plan:             report.Plan,
+		Diagnostics:      report.Diagnostics,
 	}, nil
 }
 
