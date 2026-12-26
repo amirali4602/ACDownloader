@@ -9,7 +9,7 @@ export interface OutputExpectation {
 
 export interface InspectionReport {
   manifest: { assets: Array<{ path: string; kind: string; size_bytes: number }> }
-  xml_evidence: unknown[]
+  xml_evidence_count: number
   media_inspections: Array<{
     source_path: string
     inspection: {
