@@ -431,7 +431,7 @@ export default function App() {
                             {currentInspection.media_inspections.map((media) => (
                               <li key={media.source_path}>
                                 <span>{media.source_path}</span>
-                                <small>{media.inspection.format.name || 'Unknown container'} · {media.inspection.streams.length} streams · {media.inspection.streams.map((stream) => `${stream.codec_type || 'stream'}: ${stream.codec_name || 'unknown'}${stream.width_pixels && stream.height_pixels ? ` ${stream.width_pixels}×${stream.height_pixels}` : ''}${stream.channels ? ` ${stream.channels}ch` : ''}`).join(' · ')}</small>
+                                <small>{media.inspection.format.name || 'Unknown container'} · {media.inspection.streams?.length ?? 0} streams · {(media.inspection.streams ?? []).map((stream) => `${stream.codec_type || 'stream'}: ${stream.codec_name || 'unknown'}${stream.width_pixels && stream.height_pixels ? ` ${stream.width_pixels}×${stream.height_pixels}` : ''}${stream.channels ? ` ${stream.channels}ch` : ''}`).join(' · ')}</small>
                               </li>
                             ))}
                           </ul>
@@ -443,8 +443,8 @@ export default function App() {
                           <>
                             <span className={statusClass(plan.status)}>{statusLabel(plan.status.replaceAll('_', ' '))}</span>
                             {plan.strategy && <p>Supported strategy: <strong>{plan.strategy}</strong></p>}
-                            {plan.candidates.map((candidate) => <p className="plan-candidate" key={candidate.source_path}>{candidate.source_path} · {candidate.kind}</p>)}
-                            {plan.reasons.map((reason, index) => <p className="plan-reason" key={`${reason.code}-${index}`}>{reason.detail}</p>)}
+                            {(plan.candidates ?? []).map((candidate) => <p className="plan-candidate" key={candidate.source_path}>{candidate.source_path} · {candidate.kind}</p>)}
+                            {(plan.reasons ?? []).map((reason, index) => <p className="plan-reason" key={`${reason.code}-${index}`}>{reason.detail}</p>)}
                           </>
                         ) : <p className="plan-reason">A processing plan is unavailable because required evidence could not be inspected.</p>}
                       </div>
