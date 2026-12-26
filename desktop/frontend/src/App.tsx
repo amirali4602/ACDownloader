@@ -176,7 +176,7 @@ export default function App() {
       const report = await inspectRecording(selected.id)
       setInspection(report)
       setInspectionJobID(selected.id)
-      setOutputName((current) => current.trim() ? current : `${selected.name}.mp4`)
+      if (inspectionJobID !== selected.id) {\n        setOutputName(`${selected.name}.mp4`)\n        setOverwrite(false)\n        setVideoCount('')\n        setAudioCount('')\n        setSubtitleCount('')\n      }
     } catch {
       setProcessingError('Unable to inspect this recording. Check that the download completed and FFprobe is installed.')
     } finally {
@@ -412,7 +412,7 @@ export default function App() {
                             {currentInspection.media_inspections.map((media) => (
                               <li key={media.source_path}>
                                 <span>{media.source_path}</span>
-                                <small>{media.inspection.format.name || 'Unknown container'} · {media.inspection.streams.length} streams</small>
+                                <small>{media.inspection.format.name || 'Unknown container'} · {media.inspection.streams.length} streams · {media.inspection.streams.map((stream) => `${stream.codec_type || 'stream'}: ${stream.codec_name || 'unknown'}${stream.width_pixels && stream.height_pixels ? ` ${stream.width_pixels}×${stream.height_pixels}` : ''}${stream.channels ? ` ${stream.channels}ch` : ''}`).join(' · ')}</small>
                               </li>
                             ))}
                           </ul>
