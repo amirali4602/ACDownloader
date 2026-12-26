@@ -35,7 +35,7 @@ This is a pre-release test build of the ACDownloader Wails desktop app. It is no
 
 When reporting a failure, include Windows version, whether WebView2 is installed, the exact visible error, and the step that failed. Do not include recording URLs, session tokens, signed query values, local recording paths or private diagnostics.
 
-The desktop app can start and cancel acquisition jobs. It does not yet provide processing/reconstruction, retry scheduling or resume.
+The desktop app supports acquisition plus inspection, validation and publication of an existing canonical MP4. It does not reconstruct FLV/F4V recordings, and retry scheduling or byte-range resume remain out of scope.
 
 
 ## Acquisition smoke test (Sprint 8)
