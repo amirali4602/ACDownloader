@@ -2,7 +2,9 @@ package processing
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -96,7 +98,10 @@ func TestInspectReturnsNarrowViewWithEvidenceCount(t *testing.T) {
 	store := &memoryStore{job: job}
 	inspector := fakeInspector{report: app.InspectionReport{
 		SchemaVersion: 1,
-		XMLEvidence: []recording.XMLEvidence{{SourcePath: "meeting.xml"}},
+		XMLEvidence: []recording.XMLEvidence{{
+			SourcePath: "meeting.xml",
+			Header: recording.XMLHeader{Signature: "private-xml-signature"},
+		}},
 		Diagnostics: []app.InspectionDiagnostic{},
 	}}
 	service, err := NewService(store, inspector, fakeValidator{}, fakePublisher{}, t.TempDir(), time.Now)
@@ -112,6 +117,13 @@ func TestInspectReturnsNarrowViewWithEvidenceCount(t *testing.T) {
 	}
 	if view.SchemaVersion != 1 {
 		t.Fatalf("inspection schema version = %d, want 1", view.SchemaVersion)
+	}
+	encoded, err := json.Marshal(view)
+	if err != nil {
+		t.Fatalf("marshal inspection view: %v", err)
+	}
+	if strings.Contains(string(encoded), job.AssetDir) || strings.Contains(string(encoded), "private-xml-signature") {
+		t.Fatalf("inspection view leaked a local path or raw XML evidence: %s", encoded)
 	}
 }
 
