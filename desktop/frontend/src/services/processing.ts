@@ -51,7 +51,7 @@ type GeneratedExpectation = Parameters<typeof DesktopProcessing.ValidateMP4>[2]
 export const inspectRecording = (jobID: string): Promise<InspectionReport> =>
   DesktopProcessing.InspectRecording(jobID) as Promise<InspectionReport>
 export const validateMP4 = (jobID: string, candidatePath: string, expectation: OutputExpectation): Promise<ValidationReport> =>
-  DesktopProcessing.ValidateMP4(jobID, candidatePath, expectation as GeneratedExpectation) as Promise<ValidationReport>
+  DesktopProcessing.ValidateMP4(jobID, candidatePath, expectation as unknown as GeneratedExpectation) as Promise<ValidationReport>
 export const publishMP4 = (jobID: string, candidatePath: string, outputName: string, expectation: OutputExpectation, overwrite: boolean): Promise<PublishReport> =>
   DesktopProcessing.PublishMP4(jobID, candidatePath, outputName, expectation as GeneratedExpectation, overwrite) as Promise<PublishReport>
 export const cancelProcessing = (jobID: string) => DesktopProcessing.CancelProcessing(jobID)
