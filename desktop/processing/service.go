@@ -134,6 +134,16 @@ func (s *Service) PublishMP4(jobID, candidatePath, outputName string, expectatio
 		s.wg.Done()
 	}()
 
+	if job.Processing.Status == jobs.StatusRunning {
+		// A running state without an in-process active operation is an interrupted
+		// publication from a previous app lifetime. Persist that fact before retry.
+		if err := job.Transition(jobs.StageProcessing, jobs.StatusFailed, "interrupted", s.now()); err != nil {
+			return app.PublishReport{}, ErrUnavailable
+		}
+		if err := s.store.Save(context.Background(), job); err != nil {
+			return app.PublishReport{}, ErrUnavailable
+		}
+	}
 	if job.Processing.Status == jobs.StatusFailed || job.Processing.Status == jobs.StatusCancelled {
 		if err := job.Transition(jobs.StageProcessing, jobs.StatusPending, "", s.now()); err != nil {
 			return app.PublishReport{}, ErrUnavailable
