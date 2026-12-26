@@ -72,3 +72,16 @@ The Jobs screen refreshes active acquisition state, shows video-transfer byte pr
 Cancellation is context-based and persisted by the shared acquisition lifecycle. On normal application shutdown, active jobs are cancelled and the service waits for their acquisition goroutines to finish. A forced process termination cannot guarantee a final persisted state; a job left running after an abnormal termination must be treated as interrupted and recovered in a future lifecycle task.
 
 This is still an acquisition workflow, not the finished media pipeline. Successful acquisition leaves processing pending. Media processing, reconstruction, retry scheduling and resume are not added by Sprint 8. FLV/F4V segment ordering, clock mapping, stream identity and synchronization must never be guessed.
+
+
+## Desktop processing workflow (Sprint 9 — in progress)
+
+The selected completed job now has an **Inspect recording** workflow. It calls the existing shared `internal/app.InspectService` and displays discovered assets, allowlisted FFprobe media facts, parsed XML evidence counts, the evidence-based processing plan, and safe diagnostics. It does not modify the downloaded recording.
+
+The processing plan is authoritative. Only a plan with status `validation_required`, strategy `validate_existing_mp4`, and exactly one selected input enables MP4 validation. The user must enter explicit expected video/audio/subtitle stream counts; the UI does not infer expectations from filenames or stream metadata. The shared validator re-inspects the current recording and plan before validating.
+
+After validation succeeds, **Publish MP4** delegates to the shared `internal/app.PublishService`. It makes a byte-for-byte copy, independently validates source and staged output, verifies SHA-256 and size, and atomically publishes the result. The desktop adapter accepts a filename only and writes beneath `Downloads/ACDownloader/Published/<job-id>/`. An explicit overwrite option and confirmation protect existing published files. Source assets are retained.
+
+Acquisition and processing remain separate persisted stages. Processing is marked running during publication and transitions to succeeded, failed or cancelled. Active publication can be cancelled; normal shutdown cancels and waits. An interrupted running state from a previous application lifetime is marked interrupted and can be retried.
+
+FLV/F4V-only or ambiguous structures remain blocked with the planner's documented reasons. The desktop does not concatenate segments or infer ordering, clock mapping, stream identity or synchronization. No media transformation is currently enabled.
