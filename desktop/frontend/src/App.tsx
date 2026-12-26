@@ -49,6 +49,17 @@ export default function App() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [actionError, setActionError] = useState('')
+  const [inspection, setInspection] = useState<Awaited<ReturnType<typeof inspectRecording>> | null>(null)
+  const [inspectionJobID, setInspectionJobID] = useState('')
+  const [validation, setValidation] = useState<Awaited<ReturnType<typeof validateMP4>> | null>(null)
+  const [processingBusy, setProcessingBusy] = useState(false)
+  const [publishing, setPublishing] = useState(false)
+  const [processingError, setProcessingError] = useState('')
+  const [outputName, setOutputName] = useState('')
+  const [overwrite, setOverwrite] = useState(false)
+  const [videoCount, setVideoCount] = useState('')
+  const [audioCount, setAudioCount] = useState('')
+  const [subtitleCount, setSubtitleCount] = useState('')
   const initialLoadStarted = useRef(false)
 
   const loadDetails = useCallback(async (id: string) => {
