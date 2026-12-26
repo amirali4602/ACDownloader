@@ -53,3 +53,22 @@ Use only a recording you are authorized to access. If the recording requires a s
 9. Confirm a successful acquisition still shows processing as pending.
 
 Do not interpret a successful download as proof that media reconstruction is complete. No FLV/F4V segment ordering, clock mapping, stream identity or synchronization is inferred.
+
+
+## Processing workflow smoke test (Sprint 9 — draft)
+
+Use a recording you are authorized to access and which has completed acquisition in the Jobs list.
+
+1. Select the completed job and choose **Inspect recording**.
+2. Confirm the UI shows discovered assets, media container/stream facts, XML evidence count, processing plan and safe diagnostics. Confirm no absolute local path is shown.
+3. For an FLV/F4V-only recording, confirm the plan remains reconstruction-blocked, shows reasons about unknown segment order/clock mapping/synchronization, and does not offer MP4 validation or publication.
+4. For a fixture/recording with exactly one canonical MP4, confirm the plan enables validation for that one candidate only.
+5. Enter explicit expected video/audio/subtitle stream counts from independent knowledge of the recording. Do not copy the counts automatically from the inspection display.
+6. Choose **Validate selected MP4**. Confirm the result shows container, duration and stream counts; a failure must not change source assets or mark processing succeeded.
+7. After validation succeeds, enter an output filename and choose **Publish MP4**. Confirm the processing stage transitions through running to succeeded and the published copy appears under Downloads/ACDownloader/Published/<job-id>/.
+8. Verify the published file is byte-identical to the authorized MP4 using SHA-256 and size; confirm all downloaded source files remain unchanged.
+9. If the destination already exists, confirm the default behavior preserves it. Enable overwrite only deliberately and accept the confirmation prompt.
+10. During a long publication, choose **Cancel processing** and confirm the stage becomes cancelled and no partial final output is published.
+11. Close/reopen the app and confirm acquisition and processing statuses remain separate and persisted.
+
+This workflow validates/publishes an existing canonical MP4 only. It does not reconstruct FLV/F4V segments.
