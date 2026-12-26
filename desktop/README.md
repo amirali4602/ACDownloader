@@ -1,6 +1,6 @@
 # ACDownloader Desktop
 
-The desktop app is a Wails v3 + React/TypeScript client over shared Go application services. It provides persistent job history and desktop acquisition; media processing is a separate, not-yet-wired workflow.
+The desktop app is a Wails v3 + React/TypeScript client over shared Go application services. It provides persistent job history, desktop acquisition, and an evidence-driven processing workflow for validating and publishing existing canonical MP4 files.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ The Vite development server is available at http://127.0.0.1:9245 for browser-on
 
 ## Safety and data boundary
 
-The UI calls only the read-only `internal/app.JobHistoryService`. Its DTOs intentionally omit recording URLs, URL query values, fragments, local asset/output paths and raw diagnostic strings. Acquisition and processing are displayed as separate stages. A successful acquisition remains processing-pending until a future, independently scoped processing workflow changes that state.
+The UI uses narrow history, acquisition and processing adapters over shared Go services. History DTOs omit recording URLs, query values, fragments, local asset/output paths and raw diagnostic strings. Processing reports expose only recording-relative asset paths, allowlisted FFprobe facts and safe diagnostics; absolute source and destination paths remain inside the Go adapter. Acquisition and processing are persisted and displayed as separate stages. A successful acquisition remains processing-pending until validated MP4 publication succeeds.
 
 ## Dependency and license review
 
