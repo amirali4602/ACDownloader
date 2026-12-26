@@ -46,8 +46,6 @@ export interface PublishReport {
   diagnostics: Array<{ code: string; message: string }>
 }
 
-type GeneratedExpectation = Parameters<typeof DesktopProcessing.ValidateMP4>[2]
-
 export const inspectRecording = (jobID: string): Promise<InspectionReport> =>
   DesktopProcessing.InspectRecording(jobID) as Promise<InspectionReport>
 export const validateMP4 = (jobID: string, candidatePath: string, expectation: OutputExpectation): Promise<ValidationReport> =>
