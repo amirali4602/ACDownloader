@@ -20,12 +20,11 @@ func (s *memoryStore) Save(_ context.Context, job jobs.Job) error { s.job = job;
 
 type fakeInspector struct { report app.InspectionReport; err error }
 func (f fakeInspector) Inspect(context.Context, app.InspectRequest) (app.InspectionReport, error) { return f.report, f.err }
-
 type fakeValidator struct { report app.ValidationReport; err error }
 func (f fakeValidator) Validate(context.Context, app.ValidateRequest) (app.ValidationReport, error) { return f.report, f.err }
-
-type fakePublisher struct { report app.PublishReport; err error; wait <-chan struct{} }
+type fakePublisher struct { report app.PublishReport; err error; wait <-chan struct{}; started chan<- struct{} }
 func (f fakePublisher) PublishMP4(ctx context.Context, _ app.PublishRequest) (app.PublishReport, error) {
+	if f.started != nil { f.started <- struct{}{} }
 	if f.wait != nil { select { case <-ctx.Done(): return app.PublishReport{}, ctx.Err(); case <-f.wait: } }
 	return f.report, f.err
 }
@@ -38,7 +37,6 @@ func readyJob(t *testing.T) jobs.Job {
 	if err := job.Transition(jobs.StageAcquisition, jobs.StatusSucceeded, "", time.Now()); err != nil { t.Fatal(err) }
 	return job
 }
-
 func newTestService(t *testing.T, store *memoryStore, publisher Publisher) *Service {
 	t.Helper()
 	service, err := NewService(store, fakeInspector{}, fakeValidator{}, publisher, t.TempDir(), time.Now)
@@ -81,14 +79,18 @@ func TestCancelProcessingCancelsActivePublisher(t *testing.T) {
 	job := readyJob(t)
 	store := &memoryStore{job: job}
 	wait := make(chan struct{})
-	service := newTestService(t, store, fakePublisher{wait: wait})
+	started := make(chan struct{}, 1)
+	service := newTestService(t, store, fakePublisher{wait: wait, started: started})
 	done := make(chan error, 1)
 	go func() {
 		_, err := service.PublishMP4(job.ID, "lecture.mp4", "lecture.mp4", media.OutputExpectation{Container: "mp4", StreamCounts: map[string]int{"video": 1}}, false)
 		done <- err
 	}()
-	deadline := time.Now().Add(time.Second)
-	for store.job.Processing.Status != jobs.StatusRunning && time.Now().Before(deadline) { time.Sleep(time.Millisecond) }
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("publisher did not start")
+	}
 	if err := service.CancelProcessing(job.ID); err != nil { t.Fatalf("CancelProcessing error = %v", err) }
 	if err := <-done; !errors.Is(err, context.Canceled) { t.Fatalf("Publish error = %v, want cancellation", err) }
 	if store.job.Processing.Status != jobs.StatusCancelled { t.Fatalf("processing status = %s, want cancelled", store.job.Processing.Status) }
