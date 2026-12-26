@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Events } from '@wailsio/runtime'
-import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'\nimport { cancelProcessing, inspectRecording, publishMP4, validateMP4 } from './services/processing'\nimport type { OutputExpectation } from './services/processing'
+import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'
+import { cancelProcessing, inspectRecording, publishMP4, validateMP4 } from './services/processing'
+import type { OutputExpectation } from './services/processing'
 
 type JobSummary = NonNullable<Awaited<ReturnType<typeof listJobs>>>[number]
 type JobDetails = Awaited<ReturnType<typeof getJob>>
@@ -176,7 +178,13 @@ export default function App() {
       const report = await inspectRecording(selected.id)
       setInspection(report)
       setInspectionJobID(selected.id)
-      if (inspectionJobID !== selected.id) {\n        setOutputName(`${selected.name}.mp4`)\n        setOverwrite(false)\n        setVideoCount('')\n        setAudioCount('')\n        setSubtitleCount('')\n      }
+      if (inspectionJobID !== selected.id) {
+        setOutputName(`${selected.name}.mp4`)
+        setOverwrite(false)
+        setVideoCount('')
+        setAudioCount('')
+        setSubtitleCount('')
+      }
     } catch {
       setProcessingError('Unable to inspect this recording. Check that the download completed and FFprobe is installed.')
     } finally {
