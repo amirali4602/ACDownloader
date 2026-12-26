@@ -174,6 +174,25 @@ func TestCancelProcessingCancelsActivePublisher(t *testing.T) {
 	}
 }
 
+func TestPublishRecoversInterruptedProcessingState(t *testing.T) {
+	job := readyJob(t)
+	if err := job.Transition(jobs.StageProcessing, jobs.StatusRunning, "", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	store := &memoryStore{job: job}
+	service := newTestService(t, store, fakePublisher{report: app.PublishReport{
+		SchemaVersion: app.PublishReportSchemaVersion, OutputName: "lecture.mp4", SHA256: "abc",
+	}})
+	if _, err := service.PublishMP4(job.ID, "lecture.mp4", "lecture.mp4", media.OutputExpectation{
+		Container: "mp4", StreamCounts: map[string]int{"video": 1},
+	}, false); err != nil {
+		t.Fatalf("PublishMP4 error = %v", err)
+	}
+	if store.job.Processing.Status != jobs.StatusSucceeded || store.job.Processing.Attempts != 2 {
+		t.Fatalf("processing state = %#v, want succeeded after a recovered second attempt", store.job.Processing)
+	}
+}
+
 func TestSafeMP4Name(t *testing.T) {
 	for _, value := range []string{"", "../escape.mp4", "C:\\temp\\file.mp4", "bad?.mp4", ".", ".."} {
 		if _, err := safeMP4Name(value); err == nil {
