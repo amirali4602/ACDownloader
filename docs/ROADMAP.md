@@ -210,3 +210,13 @@ The remaining delivery sequence is now:
 - Exact-head CI is pending for the latest PR head. Do not mark Sprint 9 accepted or merge until all three workflows pass on the final SHA, a Windows preview is verified, and the owner completes manual testing.
 - FLV/F4V reconstruction remains blocked unless future authoritative evidence supports a safe strategy. No guessed ordering, stream identity, clock mapping or synchronization.
 - Sprint 10 remains end-to-end fixture/platform integration; Sprint 11 packaging and permanent releases; Sprint 12 optional AI. No tags/releases exist yet.
+
+## Final Sprint 9 implementation validation — 2026-12-26
+
+- Validated implementation commit: `0a898482dcb6480e111bd46762a995f2b8daef47`.
+- Exact-commit workflows all passed: Desktop (Wails + React) run [52000932675](https://github.com/amirali4602/ACDownloader/actions/runs/52000932675), Go quality gates [52000932658](https://github.com/amirali4602/ACDownloader/actions/runs/52000932658), and lint [52000932636](https://github.com/amirali4602/ACDownloader/actions/runs/52000932636).
+- Desktop run passed Wails binding generation, 10 frontend behavior tests, TypeScript build, Go formatting, race tests for history/acquisition/processing, vet, dependency license audit, Windows x64 native build, packaged ZIP checksum verification and artifact upload.
+- Windows preview artifact: `ACDownloader-Windows-x64`, artifact ID `17932707044`, 5,103,789 bytes, archive SHA-256 `992ec62e31d1c7759fddee71ef0d81a2b486a8cc5c2eeb8339276c9e1aa1ae8c`, expires 2027-01-25. Download from [successful Actions run](https://github.com/amirali4602/ACDownloader/actions/runs/52000932675).
+- The desktop processing adapter now returns a deliberately narrow `InspectionView`: asset manifest, XML evidence count, allowlisted media facts, evidence plan and safe diagnostics. Raw XML evidence and correlation payloads remain inside Go and are not serialized to the frontend.
+- PR #41 remains draft and unmerged. Issue #40 remains open until the project owner completes the manual Windows smoke test and explicitly approves merge.
+- Manual Windows acceptance remains outstanding: inspect a completed download, verify unsupported FLV/F4V remains blocked, validate and publish a supported single-MP4 case with explicit stream expectations, verify source preservation, overwrite protection, cancellation and persisted stage separation.
