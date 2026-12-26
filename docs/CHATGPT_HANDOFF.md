@@ -655,3 +655,46 @@ Ask the project owner to download the artifact from the Actions run above, extra
 - Acquisition success is not processing success.
 - Do not invent media ordering, stream identity, clock mapping or synchronization.
 - Keep project state, roadmap, architecture, README, sprint report and this handoff synchronized.
+
+
+## Authoritative continuation — Sprint 9 (2026-12-26)
+
+Repository: https://github.com/amirali4602/ACDownloader
+
+### Live baseline
+
+- `main`: `8a81d1bf23ac40ce1ea0c94067be4e3c97f398e6`.
+- Sprint 8 PR #39 merged; Issue #36 closed. Owner manually tested the Windows desktop acquisition workflow and confirmed it works.
+- Post-merge checks all passed on exact main SHA: Desktop run 51998264734, Go quality gates 51998264761, lint 51998264793.
+- No version tags or GitHub Releases exist. Release workflow only runs after a published v* release and does not create one.
+- Sprint 9 Issue #40 open; draft PR #41 open; branch `feat/sprint-09-desktop-processing-workflow`; latest recorded head at this update `de7d73a1204cf9f1b9cc67d99bdb99d20e76cc8d`. Refresh PR, branch and exact-head workflows before acting.
+
+### Sprint 9 implementation
+
+- New `desktop/processing/service.go` composes the existing shared `app.InspectService`, `app.ValidateService` and `app.PublishService`. It loads the persisted job internally and only allows processing after successful acquisition and a non-empty asset directory.
+- `InspectRecording` is read-only and returns the shared versioned inspection report with relative asset paths; absolute recording paths stay internal.
+- `ValidateMP4` delegates to the existing plan-gated validator and requires explicit `media.OutputExpectation` values. It cannot authorize ambiguous candidates or unsupported reconstruction.
+- `PublishMP4` delegates to the existing byte-preserving publisher, writes to `Downloads/ACDownloader/Published/<job-id>/<filename>.mp4`, rejects unsafe names, requires explicit overwrite consent, and updates the processing lifecycle independently of acquisition.
+- Processing cancellation and shutdown cancellation/waiting are supported. A persisted running processing stage with no active operation is marked interrupted before retry.
+- React workspace shows asset inventory, media container/stream facts, evidence plan and reasons, diagnostics, explicit expected video/audio/subtitle stream counts, validation outcome and publication result.
+- Desktop CI includes `go test -race` and `go vet` for `./processing`, alongside history/acquisition, frontend tests/build, Wails bindings generation, Windows native build and preview packaging.
+- The latest exact-head CI must be refreshed before acceptance. Do not infer success from a prior commit's runs.
+
+### Immediate next steps
+
+1. Refresh PR #41 head and all Desktop, Go quality-gates and lint runs for that exact SHA.
+2. Diagnose/fix all failures. Review generated Wails bindings, Go service lifecycle, path redaction, safe output name handling, plan gates, cancellation, stale-running recovery and frontend behavior.
+3. Verify Windows preview artifact and SHA-256 from the successful Desktop run on the exact final head.
+4. Update docs and tests after all implementation changes; rerun all checks on the final exact head.
+5. Give the owner the artifact and ask for manual Windows acceptance: inspect a completed download, verify an FLV/F4V-only plan stays blocked, validate a supported single-MP4 case using explicit expected stream counts, publish the MP4, verify SHA/size and ensure original source assets remain unchanged. Also test overwrite consent and cancellation.
+6. Wait for explicit owner approval before merging PR #41. Never merge automatically.
+
+### Safety/architecture rules
+
+- Do not duplicate inspection, validation, hashing, copy, or atomic publication logic in desktop.
+- No guessed FLV/F4V segment ordering, stream identity, clock mapping or synchronization; no arbitrary concatenation.
+- Acquisition success is not processing success. Keep stages separate.
+- Never expose recording URLs, local absolute paths, raw FFprobe stderr or raw diagnostic strings to frontend/events.
+- Keep root CLI Go version unchanged; desktop remains separate module.
+- Never merge a PR or publish a release without explicit approval.
+- After each milestone update PROJECT_STATE, ROADMAP, ARCHITECTURE, README, sprint report and this handoff. Provide the next-chat prompt.
