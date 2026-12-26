@@ -1,4 +1,4 @@
-import { Service as DesktopProcessing } from '../../bindings/github.com/amirali4602/ACDownloader/desktop/processing'
+import { Service as DesktopProcessing } from '../../bindings/github.com/amirali4602/ACDownloader/desktop/processing'\nimport type { OutputExpectation as GeneratedOutputExpectation } from '../../bindings/github.com/amirali4602/ACDownloader/internal/media/models'
 
 export interface OutputExpectation {
   container: string
@@ -46,10 +46,17 @@ export interface PublishReport {
   diagnostics: Array<{ code: string; message: string }>
 }
 
+const toGeneratedExpectation = (expectation: OutputExpectation): GeneratedOutputExpectation => ({
+  Container: expectation.container,
+  StreamCounts: expectation.streamCounts,
+  MinDuration: expectation.minDuration,
+  MaxDuration: expectation.maxDuration,
+})
+
 export const inspectRecording = (jobID: string): Promise<InspectionReport> =>
   DesktopProcessing.InspectRecording(jobID) as Promise<InspectionReport>
 export const validateMP4 = (jobID: string, candidatePath: string, expectation: OutputExpectation): Promise<ValidationReport> =>
-  DesktopProcessing.ValidateMP4(jobID, candidatePath, expectation as never) as Promise<ValidationReport>
+  DesktopProcessing.ValidateMP4(jobID, candidatePath, toGeneratedExpectation(expectation)) as Promise<ValidationReport>
 export const publishMP4 = (jobID: string, candidatePath: string, outputName: string, expectation: OutputExpectation, overwrite: boolean): Promise<PublishReport> =>
   DesktopProcessing.PublishMP4(jobID, candidatePath, outputName, expectation as never, overwrite) as Promise<PublishReport>
 export const cancelProcessing = (jobID: string) => DesktopProcessing.CancelProcessing(jobID)
