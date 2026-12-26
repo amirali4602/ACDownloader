@@ -59,5 +59,5 @@ export const inspectRecording = (jobID: string): Promise<InspectionReport> =>
 export const validateMP4 = (jobID: string, candidatePath: string, expectation: OutputExpectation): Promise<ValidationReport> =>
   DesktopProcessing.ValidateMP4(jobID, candidatePath, toGeneratedExpectation(expectation)) as Promise<ValidationReport>
 export const publishMP4 = (jobID: string, candidatePath: string, outputName: string, expectation: OutputExpectation, overwrite: boolean): Promise<PublishReport> =>
-  DesktopProcessing.PublishMP4(jobID, candidatePath, outputName, expectation as never, overwrite) as Promise<PublishReport>
+  DesktopProcessing.PublishMP4(jobID, candidatePath, outputName, toGeneratedExpectation(expectation), overwrite) as Promise<PublishReport>
 export const cancelProcessing = (jobID: string) => DesktopProcessing.CancelProcessing(jobID)
