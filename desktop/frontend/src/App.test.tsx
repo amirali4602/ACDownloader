@@ -3,9 +3,17 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'
+import { inspectRecording, publishMP4, validateMP4 } from './services/processing'
 
 vi.mock('@wailsio/runtime', () => ({
   Events: { On: vi.fn(() => vi.fn()) },
+}))
+
+vi.mock('./services/processing', () => ({
+  cancelProcessing: vi.fn(),
+  inspectRecording: vi.fn(),
+  publishMP4: vi.fn(),
+  validateMP4: vi.fn(),
 }))
 
 vi.mock('./services/jobHistory', () => ({
@@ -145,6 +153,79 @@ describe('desktop download jobs', () => {
     render(<App />)
     expect(await screen.findByRole('alert')).toHaveTextContent('Job history is unavailable')
     expect(screen.queryByText(/private|token=secret/i)).not.toBeInTheDocument()
+  })
+
+
+  it('explains why segmented FLV reconstruction is blocked', async () => {
+    const user = userEvent.setup()
+    vi.mocked(listJobs).mockResolvedValue([summary] as never)
+    vi.mocked(getJob).mockResolvedValue(details as never)
+    vi.mocked(inspectRecording).mockResolvedValue({
+      schema_version: 1,
+      manifest: { assets: [{ path: 'cameraVoip_1_4.flv', kind: 'media_segment', size_bytes: 4096 }] },
+      xml_evidence_count: 0,
+      media_inspections: [{ source_path: 'cameraVoip_1_4.flv', inspection: { format: { name: 'flv' }, streams: [] } }],
+      diagnostics: [],
+      processing_plan: {
+        status: 'reconstruction_blocked',
+        candidates: [{ source_path: 'cameraVoip_1_4.flv', kind: 'media_segment', size_bytes: 4096 }],
+        selected_input_paths: [],
+        reasons: [{ code: 'segment_order_unknown', detail: 'The available evidence does not establish a safe ordering of FLV/F4V segments.' }],
+      },
+    } as never)
+
+    render(<App />)
+    await user.click(await screen.findByRole('button', { name: 'Inspect recording' }))
+
+    expect(await screen.findByText('The available evidence does not establish a safe ordering of FLV/F4V segments.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Validate selected MP4' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Publish MP4' })).not.toBeInTheDocument()
+  })
+
+  it('requires explicit stream expectations before validation and publication', async () => {
+    const user = userEvent.setup()
+    vi.mocked(listJobs).mockResolvedValue([summary] as never)
+    vi.mocked(getJob).mockResolvedValue(details as never)
+    vi.mocked(inspectRecording).mockResolvedValue({
+      schema_version: 1,
+      manifest: { assets: [{ path: 'lecture.mp4', kind: 'canonical_media', size_bytes: 4096 }] },
+      xml_evidence_count: 0,
+      media_inspections: [{ source_path: 'lecture.mp4', inspection: { format: { name: 'mov,mp4,m4a' }, streams: [] } }],
+      diagnostics: [],
+      processing_plan: {
+        status: 'validation_required',
+        strategy: 'validate_existing_mp4',
+        candidates: [{ source_path: 'lecture.mp4', kind: 'canonical_media', size_bytes: 4096 }],
+        selected_input_paths: ['lecture.mp4'],
+        reasons: [{ code: 'single_mp4_candidate', detail: 'One MP4 candidate is available for non-destructive validation and preservation.' }],
+      },
+    } as never)
+    vi.mocked(validateMP4).mockResolvedValue({
+      candidate_path: 'lecture.mp4',
+      validation: { format_name: 'mov,mp4,m4a', duration_seconds: 12, stream_counts: { video: 1, audio: 1 } },
+      diagnostics: [],
+    } as never)
+    vi.mocked(publishMP4).mockResolvedValue({
+      output_name: 'Lecture 01.mp4', size_bytes: 4096, sha256: 'abc123', diagnostics: [],
+    } as never)
+
+    render(<App />)
+    await user.click(await screen.findByRole('button', { name: 'Inspect recording' }))
+    const publish = await screen.findByRole('button', { name: 'Publish MP4' })
+    expect(publish).toBeDisabled()
+    await user.type(screen.getByLabelText('Expected video streams'), '1')
+    await user.type(screen.getByLabelText('Expected audio streams'), '1')
+    await user.click(screen.getByRole('button', { name: 'Validate selected MP4' }))
+    expect(validateMP4).toHaveBeenCalledWith(summary.id, 'lecture.mp4', {
+      container: 'mp4', streamCounts: { video: 1, audio: 1 }, minDuration: 0, maxDuration: 0,
+    })
+    expect(await screen.findByText('MP4 validation passed. The source remains unchanged.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Publish MP4' })).toBeEnabled()
+    await user.click(screen.getByRole('button', { name: 'Publish MP4' }))
+    expect(publishMP4).toHaveBeenCalledWith(summary.id, 'lecture.mp4', 'Lecture 01.mp4', {
+      container: 'mp4', streamCounts: { video: 1, audio: 1 }, minDuration: 0, maxDuration: 0,
+    }, false)
+    expect(await screen.findByText(/Published Lecture 01.mp4/)).toBeInTheDocument()
   })
 
   it('refreshes history on explicit user action', async () => {

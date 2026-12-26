@@ -10,6 +10,7 @@ import (
 
 	"github.com/amirali4602/ACDownloader/desktop/acquisition"
 	"github.com/amirali4602/ACDownloader/desktop/history"
+	"github.com/amirali4602/ACDownloader/desktop/processing"
 	"github.com/amirali4602/ACDownloader/internal/app"
 	"github.com/amirali4602/ACDownloader/internal/downloader"
 	"github.com/amirali4602/ACDownloader/internal/jobs"
@@ -73,11 +74,21 @@ func main() {
 		log.Fatal("initialize desktop acquisition: ", err)
 	}
 	applicationInstance.RegisterService(application.NewService(acquisitionService))
+
+	processingService, err := processing.NewService(
+		store, app.NewInspectService(), app.NewValidateService(), app.NewPublishService(),
+		outputDir, nil,
+	)
+	if err != nil {
+		log.Fatal("initialize desktop processing: ", err)
+	}
+	applicationInstance.RegisterService(application.NewService(processingService))
+
 	applicationInstance.OnShutdown(func() {
+		processingService.Shutdown()
 		acquisitionService.Shutdown()
 		transport.CloseIdleConnections()
 	})
-
 	applicationInstance.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:  "ACDownloader",
 		Width:  1180,

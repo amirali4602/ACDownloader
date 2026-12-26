@@ -213,3 +213,26 @@ The inherited downloader sanitizes remote recording titles before using them as 
 
 
 The downloader preserves `context.Canceled`/deadline errors at its final result boundary, including cancellation before any rendition is discovered. The tracked application service can therefore persist cancellation rather than misclassifying an empty partial acquisition as a generic failure.
+
+
+## Desktop processing adapter — Sprint 9 / Issue #40 / PR #41
+
+The desktop module now has a thin `desktop/processing.Service` adapter over the shared `internal/app` inspection, validation and publication services. The adapter loads the persisted job from the existing JSON store and permits processing only after acquisition is succeeded and an asset directory is present. Absolute paths remain internal to the adapter; inspection reports use the existing recording-relative asset paths and allowlisted FFprobe facts.
+
+Inspection is read-only. The shared planner determines whether the recording has no media, ambiguous media candidates, one canonical MP4 eligible for validation, or a reconstruction-blocked segmented structure. The UI displays the planner's evidence and reasons; it does not invent a preferred candidate.
+
+Validation delegates to `app.ValidateService`, which rebuilds the current plan and only validates its single authorized MP4 using explicit caller-supplied container and stream-count expectations. Publication delegates to `app.PublishService`, which rebuilds the plan and uses the existing safe byte-preserving copy, SHA-256/size checks, source and staged-output FFprobe validation, and atomic promotion. The desktop adapter accepts only an output filename and places the result under `Downloads/ACDownloader/Published/<job-id>/`; it does not accept an arbitrary destination path from the frontend. Existing destinations are protected unless the user explicitly enables overwrite.
+
+The persisted acquisition and processing stage states remain separate. Publication transitions processing to running and then succeeded, failed or cancelled. A processing state left running without an active in-process operation is treated as interrupted and recovered before a retry. The adapter supports cancellation of active publication and cancels/waits on normal shutdown. Inspection and validation remain read-only and do not mark processing complete.
+
+No FFmpeg transformation, remux, transcode, FLV/F4V reconstruction, segment ordering, clock mapping, stream identity inference or synchronization is added. Successful acquisition remains distinct from successful processing. See [Issue #40](https://github.com/amirali4602/ACDownloader/issues/40) and [draft PR #41](https://github.com/amirali4602/ACDownloader/pull/41).
+
+## Final Sprint 9 implementation validation — 2026-12-26
+
+- Validated implementation commit: `0a898482dcb6480e111bd46762a995f2b8daef47`.
+- Exact-commit workflows all passed: Desktop (Wails + React) run [52000932675](https://github.com/amirali4602/ACDownloader/actions/runs/52000932675), Go quality gates [52000932658](https://github.com/amirali4602/ACDownloader/actions/runs/52000932658), and lint [52000932636](https://github.com/amirali4602/ACDownloader/actions/runs/52000932636).
+- Desktop run passed Wails binding generation, 10 frontend behavior tests, TypeScript build, Go formatting, race tests for history/acquisition/processing, vet, dependency license audit, Windows x64 native build, packaged ZIP checksum verification and artifact upload.
+- Windows preview artifact: `ACDownloader-Windows-x64`, artifact ID `17932707044`, 5,103,789 bytes, archive SHA-256 `992ec62e31d1c7759fddee71ef0d81a2b486a8cc5c2eeb8339276c9e1aa1ae8c`, expires 2027-01-25. Download from [successful Actions run](https://github.com/amirali4602/ACDownloader/actions/runs/52000932675).
+- The desktop processing adapter now returns a deliberately narrow `InspectionView`: asset manifest, XML evidence count, allowlisted media facts, evidence plan and safe diagnostics. Raw XML evidence and correlation payloads remain inside Go and are not serialized to the frontend.
+- PR #41 remains draft and unmerged. Issue #40 remains open until the project owner completes the manual Windows smoke test and explicitly approves merge.
+- Manual Windows acceptance remains outstanding: inspect a completed download, verify unsupported FLV/F4V remains blocked, validate and publish a supported single-MP4 case with explicit stream expectations, verify source preservation, overwrite protection, cancellation and persisted stage separation.

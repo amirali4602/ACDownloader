@@ -199,3 +199,24 @@ The remaining delivery sequence is now:
 - Desktop acquisition implementation and exact-head CI are complete on PR #39 head `3240577e796e5a4cab0717a2231789bb086b593b`; Desktop, Go quality-gates and lint all pass.
 - A verified Windows x64 preview is available from [Actions run #51791321334](https://github.com/amirali4602/ACDownloader/actions/runs/51791321334). The project owner must complete the manual smoke test before Sprint 8 is accepted or PR #39 is merged.
 - Sprint 9 begins after acceptance/merge: desktop processing workflow with inspection, evidence-backed planning, plan-gated validation and validated MP4 publishing. Keep acquisition and processing separate; do not invent media synchronization or segment ordering.
+
+
+## Sprint 9 live implementation — 2026-12-26
+
+- Sprint 8 PR #39 is merged; Issue #36 is closed. Owner confirmed the Windows acquisition workflow works. Post-merge Desktop, Go quality gates and lint all passed on main SHA `8a81d1bf23ac40ce1ea0c94067be4e3c97f398e6`.
+- Sprint 9 is active in Issue [#40](https://github.com/amirali4602/ACDownloader/issues/40) and draft PR [#41](https://github.com/amirali4602/ACDownloader/pull/41), branch `feat/sprint-09-desktop-processing-workflow`.
+- The first implementation wires existing shared inspection, plan-gated validation and byte-preserving publication services into a separate desktop processing adapter and React workspace. It presents inventory, media facts, plan reasons and safe diagnostics; requires explicit stream-count expectations; and writes validated MP4 copies to `Downloads/ACDownloader/Published/<job-id>/`.
+- Processing state is persisted independently. Publication cancellation and normal-shutdown cleanup are supported; stale running processing is recovered as interrupted before retry.
+- Exact-head CI is pending for the latest PR head. Do not mark Sprint 9 accepted or merge until all three workflows pass on the final SHA, a Windows preview is verified, and the owner completes manual testing.
+- FLV/F4V reconstruction remains blocked unless future authoritative evidence supports a safe strategy. No guessed ordering, stream identity, clock mapping or synchronization.
+- Sprint 10 remains end-to-end fixture/platform integration; Sprint 11 packaging and permanent releases; Sprint 12 optional AI. No tags/releases exist yet.
+
+## Final Sprint 9 implementation validation — 2026-12-26
+
+- Validated implementation commit: `0a898482dcb6480e111bd46762a995f2b8daef47`.
+- Exact-commit workflows all passed: Desktop (Wails + React) run [52000932675](https://github.com/amirali4602/ACDownloader/actions/runs/52000932675), Go quality gates [52000932658](https://github.com/amirali4602/ACDownloader/actions/runs/52000932658), and lint [52000932636](https://github.com/amirali4602/ACDownloader/actions/runs/52000932636).
+- Desktop run passed Wails binding generation, 10 frontend behavior tests, TypeScript build, Go formatting, race tests for history/acquisition/processing, vet, dependency license audit, Windows x64 native build, packaged ZIP checksum verification and artifact upload.
+- Windows preview artifact: `ACDownloader-Windows-x64`, artifact ID `17932707044`, 5,103,789 bytes, archive SHA-256 `992ec62e31d1c7759fddee71ef0d81a2b486a8cc5c2eeb8339276c9e1aa1ae8c`, expires 2027-01-25. Download from [successful Actions run](https://github.com/amirali4602/ACDownloader/actions/runs/52000932675).
+- The desktop processing adapter now returns a deliberately narrow `InspectionView`: asset manifest, XML evidence count, allowlisted media facts, evidence plan and safe diagnostics. Raw XML evidence and correlation payloads remain inside Go and are not serialized to the frontend.
+- PR #41 remains draft and unmerged. Issue #40 remains open until the project owner completes the manual Windows smoke test and explicitly approves merge.
+- Manual Windows acceptance remains outstanding: inspect a completed download, verify unsupported FLV/F4V remains blocked, validate and publish a supported single-MP4 case with explicit stream expectations, verify source preservation, overwrite protection, cancellation and persisted stage separation.

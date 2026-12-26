@@ -515,3 +515,29 @@ Scope exclusions: no new retry scheduler/resume policy, processing-stage executo
 - Additional Sprint 8 hardening: sanitized persisted `metadata.json` source URLs; safe dot-only output title handling; preserved real downloader context cancellation; fixed nullable progress rendering, Go formatting and desktop Go composite literals. Regression tests cover each security/lifecycle case.
 - Implementation and CI are ready for owner testing, but Sprint 8 is not accepted until the owner runs the Windows smoke test in `desktop/TESTING-WINDOWS.md` and reports results. Keep PR #39 draft and unmerged. Never merge without explicit approval.
 - Next milestone after Windows acceptance and merge: Sprint 9 desktop processing workflow (inspection, plan-gated validation and validated MP4 publishing), keeping acquisition and processing states separate and enabling only evidence-supported processing.
+
+
+## Authoritative live checkpoint — Sprint 9 started (2026-12-26)
+
+- Live `main`: `8a81d1bf23ac40ce1ea0c94067be4e3c97f398e6`. Sprint 8 PR #39 is merged and Issue #36 is closed. The project owner confirmed the Windows acquisition workflow worked.
+- Exact post-merge checks on `main` SHA `8a81d1bf23ac40ce1ea0c94067be4e3c97f398e6` passed: Desktop run [51998264734](https://github.com/amirali4602/ACDownloader/actions/runs/51998264734), Go quality gates [51998264761](https://github.com/amirali4602/ACDownloader/actions/runs/51998264761), and lint [51998264793](https://github.com/amirali4602/ACDownloader/actions/runs/51998264793).
+- PR #39 merged; Issue #36 closed. No version tags or GitHub Releases currently exist. Release automation remains tag/release-triggered and does not publish by itself.
+- Sprint 9 Issue [#40](https://github.com/amirali4602/ACDownloader/issues/40) is open. Draft PR [#41](https://github.com/amirali4602/ACDownloader/pull/41) is open on branch `feat/sprint-09-desktop-processing-workflow`; latest known branch head at this documentation update: `de7d73a1204cf9f1b9cc67d99bdb99d20e76cc8d`. Refresh the live PR head and exact-head CI before further edits.
+- Sprint 9 implementation adds `desktop/processing.Service`, which composes the existing `internal/app.InspectService`, `ValidateService`, and `PublishService`. It loads completed jobs internally and does not return absolute asset/output paths to the frontend.
+- Desktop processing UI now exposes read-only asset inventory and FFprobe facts, evidence-based plan/reasons, plan-gated MP4 validation with explicit user-supplied stream counts, and validated byte-preserving publication to `Downloads/ACDownloader/Published/<job-id>/`. Existing source assets are retained.
+- Processing status is persisted separately from acquisition. Publication can be cancelled; normal shutdown cancels and waits. A processing state left running by a prior app lifetime is recovered as an interrupted failed attempt before retry.
+- Desktop CI now includes race tests and vet for `desktop/processing` and still builds/packages the Windows preview. Exact-head Desktop, Go quality-gates and lint runs for the latest PR head are pending; do not claim success until they complete on that exact SHA.
+- Acceptance still requires generated Wails bindings/build, CI green on the final head, Windows preview artifact, manual Windows testing of inspection, blocked FLV/F4V plan, explicit MP4 validation/publication and source preservation, then user review. PR #41 remains draft/unmerged.
+- No FLV/F4V reconstruction is implemented. No segment ordering, stream identity, clock mapping or synchronization is inferred. Do not concatenate assets arbitrarily.
+- Root CLI Go version is unchanged; desktop remains a separate Go module. Never merge PR #41 or publish a release without explicit project-owner approval.
+- Sprint 10 remains end-to-end fixture/platform integration; Sprint 11 packaging and releases; Sprint 12 optional AI.
+
+## Final Sprint 9 implementation validation — 2026-12-26
+
+- Validated implementation commit: `0a898482dcb6480e111bd46762a995f2b8daef47`.
+- Exact-commit workflows all passed: Desktop (Wails + React) run [52000932675](https://github.com/amirali4602/ACDownloader/actions/runs/52000932675), Go quality gates [52000932658](https://github.com/amirali4602/ACDownloader/actions/runs/52000932658), and lint [52000932636](https://github.com/amirali4602/ACDownloader/actions/runs/52000932636).
+- Desktop run passed Wails binding generation, 10 frontend behavior tests, TypeScript build, Go formatting, race tests for history/acquisition/processing, vet, dependency license audit, Windows x64 native build, packaged ZIP checksum verification and artifact upload.
+- Windows preview artifact: `ACDownloader-Windows-x64`, artifact ID `17932707044`, 5,103,789 bytes, archive SHA-256 `992ec62e31d1c7759fddee71ef0d81a2b486a8cc5c2eeb8339276c9e1aa1ae8c`, expires 2027-01-25. Download from [successful Actions run](https://github.com/amirali4602/ACDownloader/actions/runs/52000932675).
+- The desktop processing adapter now returns a deliberately narrow `InspectionView`: asset manifest, XML evidence count, allowlisted media facts, evidence plan and safe diagnostics. Raw XML evidence and correlation payloads remain inside Go and are not serialized to the frontend.
+- PR #41 remains draft and unmerged. Issue #40 remains open until the project owner completes the manual Windows smoke test and explicitly approves merge.
+- Manual Windows acceptance remains outstanding: inspect a completed download, verify unsupported FLV/F4V remains blocked, validate and publish a supported single-MP4 case with explicit stream expectations, verify source preservation, overwrite protection, cancellation and persisted stage separation.
