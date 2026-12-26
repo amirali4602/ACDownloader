@@ -2,13 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'\nimport { inspectRecording, publishMP4, validateMP4 } from './services/processing'
+import { cancelDownload, getJob, getProgress, listJobs, startDownload } from './services/jobHistory'
+import { inspectRecording, publishMP4, validateMP4 } from './services/processing'
 
 vi.mock('@wailsio/runtime', () => ({
   Events: { On: vi.fn(() => vi.fn()) },
 }))
 
-vi.mock('./services/processing', () => ({\n  cancelProcessing: vi.fn(),\n  inspectRecording: vi.fn(),\n  publishMP4: vi.fn(),\n  validateMP4: vi.fn(),\n}))\n\nvi.mock('./services/jobHistory', () => ({
+vi.mock('./services/processing', () => ({
+  cancelProcessing: vi.fn(),
+  inspectRecording: vi.fn(),
+  publishMP4: vi.fn(),
+  validateMP4: vi.fn(),
+}))
+
+vi.mock('./services/jobHistory', () => ({
   cancelDownload: vi.fn(),
   getJob: vi.fn(),
   getProgress: vi.fn(),
@@ -219,7 +227,8 @@ describe('desktop download jobs', () => {
     }, false)
     expect(await screen.findByText(/Published Lecture 01.mp4/)).toBeInTheDocument()
   })
-\n  it('refreshes history on explicit user action', async () => {
+
+  it('refreshes history on explicit user action', async () => {
     const user = userEvent.setup()
     vi.mocked(listJobs).mockResolvedValue([summary] as never)
     vi.mocked(getJob).mockResolvedValue(details as never)
